@@ -73,6 +73,38 @@ export async function POST(request) {
       uploadStream.end(buffer);
     });
 
+    // Generate video thumbnail URL for Cloudinary videos
+    let thumbnailUrl = null;
+    if (uploadResult.resource_type === 'video' && uploadResult.secure_url) {
+      try {
+        // Cloudinary video thumbnail: add so_0 transformation and change extension to jpg
+        // Format: https://res.cloudinary.com/cloud/video/upload/v123/folder/file.mp4
+        // Thumbnail: https://res.cloudinary.com/cloud/video/upload/so_0/v123/folder/file.jpg
+        const urlParts = uploadResult.secure_url.split('/upload/');
+        if (urlParts.length === 2) {
+          let path = urlParts[1];
+          // Remove query params
+          if (path.includes('?')) {
+            path = path.split('?')[0];
+          }
+          
+          // Extract version if present
+          const versionMatch = path.match(/^(v\d+\/)/);
+          const version = versionMatch ? versionMatch[1] : '';
+          const pathWithoutVersion = version ? path.substring(version.length) : path;
+          
+          // Build thumbnail path
+          const thumbnailPath = version
+            ? `so_0/${version}${pathWithoutVersion.replace(/\.(mp4|webm|mov|avi|mkv)$/i, '.jpg')}`
+            : `so_0/${pathWithoutVersion.replace(/\.(mp4|webm|mov|avi|mkv)$/i, '.jpg')}`;
+          
+          thumbnailUrl = urlParts[0] + '/upload/' + thumbnailPath;
+        }
+      } catch (error) {
+        console.warn('[Upload API] Error generating thumbnail URL:', error);
+      }
+    }
+
     // Return media URL and metadata
     return Response.json({
       success: true,
@@ -84,7 +116,7 @@ export async function POST(request) {
       height: uploadResult.height,
       bytes: uploadResult.bytes,
       duration: uploadResult.duration, // For videos
-      thumbnailUrl: uploadResult.resource_type === 'video' ? uploadResult.secure_url.replace(/\.(mp4|webm|mov)$/i, '.jpg') : null,
+      thumbnailUrl: thumbnailUrl,
     }, { status: 200 });
 
   } catch (error) {

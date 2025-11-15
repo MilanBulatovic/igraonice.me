@@ -10,6 +10,7 @@ import {
   Map as MapIcon,
   Users,
   X,
+  Play,
 } from "lucide-react";
 import { APIProvider, Map, Marker } from "@vis.gl/react-google-maps";
 import { useNavigate, useLocation } from "react-router";
@@ -19,6 +20,53 @@ import { showSuccessToast } from "@/utils/toast.jsx";
 import { PlayroomCardSkeleton } from "./components/SkeletonLoader";
 import useFavorites from "@/utils/useFavorites";
 import { getOptimizedImageUrl } from "@/utils/imageOptimization";
+
+// Helper function to detect if URL is a video
+const isVideoUrl = (url) => {
+  if (!url) return false;
+  return /\.(mp4|webm|mov|avi|mkv)$/i.test(url) || 
+         /\/video\/upload\//.test(url) ||
+         /resource_type=video/.test(url);
+};
+
+// Helper function to get video thumbnail from Cloudinary
+const getVideoThumbnail = (videoUrl) => {
+  if (!videoUrl || !isVideoUrl(videoUrl)) return null;
+  
+  if (/res\.cloudinary\.com/.test(videoUrl)) {
+    try {
+      // Remove query parameters
+      let cleanUrl = videoUrl.split('?')[0];
+      
+      // Extract base URL (everything before /upload/)
+      const uploadIndex = cleanUrl.indexOf('/upload/');
+      if (uploadIndex === -1) return null;
+      
+      let baseUrl = cleanUrl.substring(0, uploadIndex);
+      // Replace /video/ with /image/ in base URL
+      baseUrl = baseUrl.replace('/video/', '/image/');
+      
+      const pathAfterUpload = cleanUrl.substring(uploadIndex + '/upload/'.length);
+      
+      // Extract version if present
+      const versionMatch = pathAfterUpload.match(/^(v\d+\/)/);
+      const version = versionMatch ? versionMatch[1] : '';
+      const pathWithoutVersion = version ? pathAfterUpload.substring(version.length) : pathAfterUpload;
+      
+      // Remove video extension
+      const cleanPublicId = pathWithoutVersion.replace(/\.(mp4|webm|mov|avi|mkv)$/i, '');
+      
+      // Build thumbnail URL: add so_0 transformation
+      const thumbnailUrl = `${baseUrl}/upload/so_0/${version}${cleanPublicId}.jpg`;
+      
+      return thumbnailUrl;
+    } catch (error) {
+      console.warn('[VideoThumbnail] Error:', error);
+    }
+  }
+  
+  return null;
+};
 
 
 
@@ -68,8 +116,14 @@ export default function PlayroomsPage() {
     // Sort images by order if available
     images.sort((a, b) => (a.order || 0) - (b.order || 0));
     
-    const firstImage = images.length > 0 && images[0]?.url 
-      ? getOptimizedImageUrl(images[0].url, 'thumbnail')
+    // Get first media (image or video)
+    const firstMedia = images.length > 0 && images[0]?.url ? images[0].url : null;
+    const isFirstVideo = firstMedia && isVideoUrl(firstMedia);
+    const videoThumbnail = isFirstVideo ? getVideoThumbnail(firstMedia) : null;
+    
+    // For images, optimize; for videos, use as-is
+    const firstImage = firstMedia 
+      ? (isFirstVideo ? firstMedia : getOptimizedImageUrl(firstMedia, 'thumbnail'))
       : null;
     
     // Parse amenities - could be JSON string or array
@@ -120,6 +174,8 @@ export default function PlayroomsPage() {
       reviews: playroom.reviews_count || 0,
       price: parseFloat(playroom.price) || 0,
       image: firstImage,
+      isFirstVideo: isFirstVideo,
+      videoThumbnail: videoThumbnail,
       images: images.map(img => img.url).filter(Boolean),
       coordinates: playroom.coordinates_lat && playroom.coordinates_lng 
         ? { lat: parseFloat(playroom.coordinates_lat), lng: parseFloat(playroom.coordinates_lng) }
@@ -594,11 +650,30 @@ export default function PlayroomsPage() {
                 <div className="relative mb-3">
                   <div className="aspect-square rounded-xl overflow-hidden bg-gray-200">
                     {playroom.image ? (
-                      <img
-                        src={playroom.image}
-                        alt={playroom.name}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
+                      playroom.isFirstVideo ? (
+                        <div className="relative w-full h-full">
+                          <video
+                            src={playroom.image}
+                            poster={playroom.videoThumbnail || undefined}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                            muted
+                            playsInline
+                            preload="metadata"
+                          />
+                          {/* Play icon overlay */}
+                          <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
+                            <div className="bg-black/50 rounded-full p-2 backdrop-blur-sm">
+                              <Play size={20} className="text-white fill-white ml-0.5" />
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        <img
+                          src={playroom.image}
+                          alt={playroom.name}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                      )
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-gray-400">
                         <span>No image</span>

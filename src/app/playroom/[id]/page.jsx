@@ -23,6 +23,7 @@ import {
   Baby,
   Check,
   Loader2,
+  Play,
 } from "lucide-react";
 import { APIProvider, Map, Marker } from "@vis.gl/react-google-maps";
 import { useNavigate } from "react-router";
@@ -55,6 +56,98 @@ const SAMPLE_REVIEWS = [
   },
 ];
 
+// Helper function to detect if URL is a video
+const isVideoUrl = (url) => {
+  if (!url) return false;
+  return /\.(mp4|webm|mov|avi|mkv)$/i.test(url) || 
+         /\/video\/upload\//.test(url) ||
+         /resource_type=video/.test(url);
+};
+
+// Helper function to get video thumbnail from Cloudinary
+const getVideoThumbnail = (videoUrl) => {
+  if (!videoUrl || !isVideoUrl(videoUrl)) return null;
+  
+  if (/res\.cloudinary\.com/.test(videoUrl)) {
+    try {
+      // Remove query parameters
+      let cleanUrl = videoUrl.split('?')[0];
+      
+      // Extract base URL (everything before /upload/)
+      const uploadIndex = cleanUrl.indexOf('/upload/');
+      if (uploadIndex === -1) return null;
+      
+      let baseUrl = cleanUrl.substring(0, uploadIndex);
+      // Replace /video/ with /image/ in base URL
+      baseUrl = baseUrl.replace('/video/', '/image/');
+      
+      const pathAfterUpload = cleanUrl.substring(uploadIndex + '/upload/'.length);
+      
+      // Extract version if present
+      const versionMatch = pathAfterUpload.match(/^(v\d+\/)/);
+      const version = versionMatch ? versionMatch[1] : '';
+      const pathWithoutVersion = version ? pathAfterUpload.substring(version.length) : pathAfterUpload;
+      
+      // Remove video extension
+      const cleanPublicId = pathWithoutVersion.replace(/\.(mp4|webm|mov|avi|mkv)$/i, '');
+      
+      // Build thumbnail URL: add so_0 transformation
+      const thumbnailUrl = `${baseUrl}/upload/so_0/${version}${cleanPublicId}.jpg`;
+      
+      return thumbnailUrl;
+    } catch (error) {
+      console.warn('[VideoThumbnail] Error:', error);
+    }
+  }
+  
+  return null;
+};
+
+// Helper component to render image or video thumbnail
+const MediaThumbnail = ({ src, alt, className, onClick, showVideoBadge = true }) => {
+  const isVideo = isVideoUrl(src);
+  const videoThumbnail = isVideo ? getVideoThumbnail(src) : null;
+  
+  return (
+    <div className="relative w-full h-full">
+      {isVideo ? (
+        <>
+          <video
+            src={src}
+            poster={videoThumbnail || undefined}
+            className={className}
+            style={{ height: 'inherit' }}
+            muted
+            playsInline
+            onClick={onClick}
+            preload="metadata"
+          />
+          {/* Play icon overlay */}
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
+            <div className="bg-black/50 rounded-full p-3 backdrop-blur-sm">
+              <Play size={24} className="text-white fill-white ml-1" />
+            </div>
+          </div>
+          {showVideoBadge && (
+            <div className="absolute top-2 left-2 bg-black/70 text-white text-xs px-2 py-1 rounded flex items-center gap-1 z-20">
+              <Camera size={12} />
+              <span>Video</span>
+            </div>
+          )}
+        </>
+      ) : (
+        <img
+          src={src}
+          alt={alt}
+          className={className}
+          style={{ height: 'inherit' }}
+          onClick={onClick}
+        />
+      )}
+    </div>
+  );
+};
+
 export default function PlayroomDetailPage({ params }) {
   const navigate = useNavigate();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -62,6 +155,7 @@ export default function PlayroomDetailPage({ params }) {
   const [popupImageIndex, setPopupImageIndex] = useState(0);
   const [mobileImageIndex, setMobileImageIndex] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(false);
+  const [isPopupTransitioning, setIsPopupTransitioning] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [playroom, setPlayroom] = useState(null);
   const [error, setError] = useState(null);
@@ -162,7 +256,7 @@ export default function PlayroomDetailPage({ params }) {
           }
         }
         
-        // Extract just URLs and optimize them for display
+        // Extract URLs and detect if they're videos
         const imageUrls = images
           .map(img => {
             const url = img.url || img;
@@ -174,6 +268,12 @@ export default function PlayroomDetailPage({ params }) {
           })
           .filter(Boolean)
           .map(url => {
+            // Check if URL is a video
+            if (isVideoUrl(url)) {
+              return url; // Return video URL as-is
+            }
+            
+            // Optimize image URLs
             try {
               const optimized = getOptimizedImageUrl(url, 'large');
               return optimized || url; // Fallback to original if optimization fails
@@ -276,19 +376,21 @@ export default function PlayroomDetailPage({ params }) {
     fetchPlayroom();
   }, [params.id]);
 
-  const nextImage = () => {
+  const nextImage = (e) => {
+    if (e) e.stopPropagation();
     if (playroom && playroom.images) {
-    setPopupImageIndex((prev) =>
-      prev === playroom.images.length - 1 ? 0 : prev + 1,
-    );
+      setPopupImageIndex((prev) =>
+        prev === playroom.images.length - 1 ? 0 : prev + 1,
+      );
     }
   };
 
-  const prevImage = () => {
+  const prevImage = (e) => {
+    if (e) e.stopPropagation();
     if (playroom && playroom.images) {
-    setPopupImageIndex((prev) =>
-      prev === 0 ? playroom.images.length - 1 : prev - 1,
-    );
+      setPopupImageIndex((prev) =>
+        prev === 0 ? playroom.images.length - 1 : prev - 1,
+      );
     }
   };
 
@@ -444,25 +546,61 @@ export default function PlayroomDetailPage({ params }) {
             </button>
 
             <button
-              onClick={prevImage}
-              className="absolute left-6 top-1/2 transform -translate-y-1/2 text-white bg-gray-800 rounded-full w-10 h-10 flex items-center justify-center hover:bg-gray-700 transition-colors z-10"
+              onClick={(e) => {
+                e.stopPropagation();
+                prevImage(e);
+              }}
+              className="absolute left-6 top-1/2 transform -translate-y-1/2 text-white bg-gray-800 rounded-full w-10 h-10 flex items-center justify-center hover:bg-gray-700 transition-colors z-20"
             >
               <ChevronLeft size={20} />
             </button>
 
             <button
-              onClick={nextImage}
-              className="absolute right-6 top-1/2 transform -translate-y-1/2 text-white bg-gray-800 rounded-full w-10 h-10 flex items-center justify-center hover:bg-gray-700 transition-colors z-10"
+              onClick={(e) => {
+                e.stopPropagation();
+                nextImage(e);
+              }}
+              className="absolute right-6 top-1/2 transform -translate-y-1/2 text-white bg-gray-800 rounded-full w-10 h-10 flex items-center justify-center hover:bg-gray-700 transition-colors z-20"
             >
               <ChevronRight size={20} />
             </button>
 
-            <div className="w-full h-full flex items-center justify-center p-8">
-              <img
-                src={playroom.images[popupImageIndex]}
-                alt={`${playroom.name} - Image ${popupImageIndex + 1}`}
-                className="max-w-full max-h-full object-contain"
-              />
+            <div className="w-full h-full flex items-center justify-center relative overflow-hidden">
+              {/* Fade + Scale transition wrapper */}
+              <div className="relative w-full h-full flex items-center justify-center">
+                {playroom.images.map((image, index) => {
+                  const isActive = index === popupImageIndex;
+                  const isVideo = isVideoUrl(image);
+                  
+                  return (
+                    <div
+                      key={index}
+                      className={`absolute w-full h-full flex items-center justify-center transition-all duration-500 ease-in-out ${
+                        isActive 
+                          ? 'opacity-100 scale-100 z-10' 
+                          : 'opacity-0 scale-95 z-0 pointer-events-none'
+                      }`}
+                    >
+                      {isVideo ? (
+                        <video
+                          src={image}
+                          controls
+                          autoPlay
+                          className="max-w-full max-h-full object-contain"
+                          playsInline
+                          controlsList="nodownload"
+                        />
+                      ) : (
+                        <img
+                          src={image}
+                          alt={`${playroom.name} - Image ${index + 1}`}
+                          className="max-w-full max-h-full object-contain"
+                        />
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
             </div>
 
             <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 text-white text-sm">
@@ -480,10 +618,10 @@ export default function PlayroomDetailPage({ params }) {
           {/* Desktop Grid Layout */}
           <div className="hidden md:block">
             <div className="grid grid-cols-2 gap-2 rounded-none" style={{ height: "80vh" }}>
-              {/* Left side - Full height main image */}
+              {/* Left side - Full height main image/video */}
               {playroom.images[0] && (
-                <div className="relative overflow-hidden rounded-lg">
-                  <img
+                <div className="relative overflow-hidden rounded-lg h-full w-full">
+                  <MediaThumbnail
                     src={playroom.images[0]}
                     alt={`${playroom.name} - Main image`}
                     className="w-full h-full object-cover object-center hover:brightness-90 transition-all cursor-pointer"
@@ -491,6 +629,7 @@ export default function PlayroomDetailPage({ params }) {
                       setPopupImageIndex(0);
                       setShowAllPhotos(true);
                     }}
+                    showVideoBadge={true}
                   />
                 </div>
               )}
@@ -500,7 +639,7 @@ export default function PlayroomDetailPage({ params }) {
                 {/* Top left - Image 2 */}
                 <div className="relative overflow-hidden rounded-lg" style={{ height: "calc((80vh - 0.5rem) / 2)" }}>
                   {playroom.images[1] ? (
-                    <img
+                    <MediaThumbnail
                       src={playroom.images[1]}
                       alt={`${playroom.name} - Image 2`}
                       className="w-full h-full object-cover object-center hover:brightness-90 transition-all cursor-pointer"
@@ -508,6 +647,7 @@ export default function PlayroomDetailPage({ params }) {
                         setPopupImageIndex(1);
                         setShowAllPhotos(true);
                       }}
+                      showVideoBadge={true}
                     />
                   ) : (
                     <div className="w-full h-full bg-gray-200"></div>
@@ -517,7 +657,7 @@ export default function PlayroomDetailPage({ params }) {
                 {/* Top right - Image 3 */}
                 <div className="relative overflow-hidden rounded-lg" style={{ height: "calc((80vh - 0.5rem) / 2)" }}>
                   {playroom.images[2] ? (
-                    <img
+                    <MediaThumbnail
                       src={playroom.images[2]}
                       alt={`${playroom.name} - Image 3`}
                       className="w-full h-full object-cover object-center hover:brightness-90 transition-all cursor-pointer"
@@ -525,6 +665,7 @@ export default function PlayroomDetailPage({ params }) {
                         setPopupImageIndex(2);
                         setShowAllPhotos(true);
                       }}
+                      showVideoBadge={true}
                     />
                   ) : (
                     <div className="w-full h-full bg-gray-200"></div>
@@ -534,7 +675,7 @@ export default function PlayroomDetailPage({ params }) {
                 {/* Bottom left - Image 4 */}
                 <div className="relative overflow-hidden rounded-lg" style={{ height: "calc((80vh - 0.5rem) / 2)" }}>
                   {playroom.images[3] ? (
-                    <img
+                    <MediaThumbnail
                       src={playroom.images[3]}
                       alt={`${playroom.name} - Image 4`}
                       className="w-full h-full object-cover object-center hover:brightness-90 transition-all cursor-pointer"
@@ -542,6 +683,7 @@ export default function PlayroomDetailPage({ params }) {
                         setPopupImageIndex(3);
                         setShowAllPhotos(true);
                       }}
+                      showVideoBadge={true}
                     />
                   ) : (
                     <div className="w-full h-full bg-gray-200"></div>
@@ -553,7 +695,7 @@ export default function PlayroomDetailPage({ params }) {
                   {playroom.images.length > 4 ? (
                     <>
                       {playroom.images[4] ? (
-                        <img
+                        <MediaThumbnail
                           src={playroom.images[4]}
                           alt={`${playroom.name} - Image 5`}
                           className="w-full h-full object-cover object-center hover:brightness-90 transition-all cursor-pointer"
@@ -561,20 +703,21 @@ export default function PlayroomDetailPage({ params }) {
                             setPopupImageIndex(4);
                             setShowAllPhotos(true);
                           }}
+                          showVideoBadge={true}
                         />
                       ) : null}
                       <button
-                        className="absolute inset-0 bg-black bg-opacity-50 text-white font-medium text-sm hover:bg-opacity-60 transition-all flex items-center justify-center"
+                        className="absolute inset-0 bg-black bg-opacity-50 text-white font-medium text-sm hover:bg-opacity-60 transition-all flex items-center justify-center z-10"
                         onClick={() => {
                           setPopupImageIndex(playroom.images[4] ? 4 : 0);
                           setShowAllPhotos(true);
                         }}
                       >
-                        Show all {playroom.images.length} photos
+                        Show all {playroom.images.length} {playroom.images.length === 1 ? 'photo/video' : 'photos/videos'}
                       </button>
                     </>
                   ) : playroom.images[4] ? (
-                    <img
+                    <MediaThumbnail
                       src={playroom.images[4]}
                       alt={`${playroom.name} - Image 5`}
                       className="w-full h-full object-cover object-center hover:brightness-90 transition-all cursor-pointer"
@@ -582,6 +725,7 @@ export default function PlayroomDetailPage({ params }) {
                         setPopupImageIndex(4);
                         setShowAllPhotos(true);
                       }}
+                      showVideoBadge={true}
                     />
                   ) : (
                     <div className="w-full h-full bg-gray-200"></div>
@@ -594,25 +738,55 @@ export default function PlayroomDetailPage({ params }) {
           {/* Mobile Slider Layout */}
           <div className="md:hidden relative">
             <div className="relative w-full" style={{ height: "400px" }}>
-              {/* Images with fade transition */}
-              {playroom.images.map((image, index) => (
-                <div
-                  key={index}
-                  className={`absolute inset-0 transition-opacity duration-300 ${
-                    index === mobileImageIndex ? 'opacity-100 z-10' : 'opacity-0 z-0'
-                  }`}
-                >
-                  <img
-                    src={image}
-                    alt={`${playroom.name} - Image ${index + 1}`}
-                    className="w-full h-full object-cover object-center"
-                    onClick={() => {
-                      setPopupImageIndex(index);
-                      setShowAllPhotos(true);
-                    }}
-                  />
-                </div>
-              ))}
+              {/* Images/Videos with fade transition */}
+              {playroom.images.map((image, index) => {
+                const isVideo = isVideoUrl(image);
+                return (
+                  <div
+                    key={index}
+                    className={`absolute inset-0 transition-opacity duration-300 ${
+                      index === mobileImageIndex ? 'opacity-100 z-10' : 'opacity-0 z-0'
+                    }`}
+                  >
+                    {isVideo ? (
+                      <>
+                        <video
+                          src={image}
+                          poster={getVideoThumbnail(image) || undefined}
+                          className="w-full h-full object-cover object-center"
+                          muted
+                          playsInline
+                          preload="metadata"
+                          onClick={() => {
+                            setPopupImageIndex(index);
+                            setShowAllPhotos(true);
+                          }}
+                        />
+                        {/* Play icon overlay */}
+                        <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
+                          <div className="bg-black/50 rounded-full p-3 backdrop-blur-sm">
+                            <Play size={24} className="text-white fill-white ml-1" />
+                          </div>
+                        </div>
+                        <div className="absolute top-4 left-4 bg-black/70 text-white text-xs px-2 py-1 rounded flex items-center gap-1 z-20">
+                          <Camera size={12} />
+                          <span>Video</span>
+                        </div>
+                      </>
+                    ) : (
+                      <img
+                        src={image}
+                        alt={`${playroom.name} - Image ${index + 1}`}
+                        className="w-full h-full object-cover object-center"
+                        onClick={() => {
+                          setPopupImageIndex(index);
+                          setShowAllPhotos(true);
+                        }}
+                      />
+                    )}
+                  </div>
+                );
+              })}
 
               {/* Navigation Buttons - Left */}
               {playroom.images.length > 1 && (

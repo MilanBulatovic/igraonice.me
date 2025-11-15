@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router";
-import { Heart, Star, MapPin } from "lucide-react";
+import { Heart, Star, MapPin, Play } from "lucide-react";
 import useFavorites from "@/utils/useFavorites";
 import useRouteGuard from "@/utils/useRouteGuard";
 import { authFetch } from "@/utils/fetch";
@@ -10,6 +10,53 @@ import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import { PlayroomCardSkeleton } from "../../components/SkeletonLoader";
 import { getOptimizedImageUrl } from "@/utils/imageOptimization";
+
+// Helper function to detect if URL is a video
+const isVideoUrl = (url) => {
+  if (!url) return false;
+  return /\.(mp4|webm|mov|avi|mkv)$/i.test(url) || 
+         /\/video\/upload\//.test(url) ||
+         /resource_type=video/.test(url);
+};
+
+// Helper function to get video thumbnail from Cloudinary
+const getVideoThumbnail = (videoUrl) => {
+  if (!videoUrl || !isVideoUrl(videoUrl)) return null;
+  
+  if (/res\.cloudinary\.com/.test(videoUrl)) {
+    try {
+      // Remove query parameters
+      let cleanUrl = videoUrl.split('?')[0];
+      
+      // Extract base URL (everything before /upload/)
+      const uploadIndex = cleanUrl.indexOf('/upload/');
+      if (uploadIndex === -1) return null;
+      
+      let baseUrl = cleanUrl.substring(0, uploadIndex);
+      // Replace /video/ with /image/ in base URL
+      baseUrl = baseUrl.replace('/video/', '/image/');
+      
+      const pathAfterUpload = cleanUrl.substring(uploadIndex + '/upload/'.length);
+      
+      // Extract version if present
+      const versionMatch = pathAfterUpload.match(/^(v\d+\/)/);
+      const version = versionMatch ? versionMatch[1] : '';
+      const pathWithoutVersion = version ? pathAfterUpload.substring(version.length) : pathAfterUpload;
+      
+      // Remove video extension
+      const cleanPublicId = pathWithoutVersion.replace(/\.(mp4|webm|mov|avi|mkv)$/i, '');
+      
+      // Build thumbnail URL: add so_0 transformation
+      const thumbnailUrl = `${baseUrl}/upload/so_0/${version}${cleanPublicId}.jpg`;
+      
+      return thumbnailUrl;
+    } catch (error) {
+      console.warn('[VideoThumbnail] Error:', error);
+    }
+  }
+  
+  return null;
+};
 
 export default function FavoritesPage() {
   const navigate = useNavigate();
@@ -194,8 +241,14 @@ export default function FavoritesPage() {
                 // Sort images by order if available
                 images.sort((a, b) => (a.order || 0) - (b.order || 0));
                 
-                const firstImage = images.length > 0 && images[0]?.url 
-                  ? getOptimizedImageUrl(images[0].url, 'thumbnail')
+                // Get first media (image or video)
+                const firstMedia = images.length > 0 && images[0]?.url ? images[0].url : null;
+                const isFirstVideo = firstMedia && isVideoUrl(firstMedia);
+                const videoThumbnail = isFirstVideo ? getVideoThumbnail(firstMedia) : null;
+                
+                // For images, optimize; for videos, use as-is
+                const firstImage = firstMedia 
+                  ? (isFirstVideo ? firstMedia : getOptimizedImageUrl(firstMedia, 'thumbnail'))
                   : null;
 
                 const playroomId = favorite.playroom_id || favorite.playroom_id_full;
@@ -208,11 +261,36 @@ export default function FavoritesPage() {
                   >
                     <div className="relative mb-3">
                       <div className="aspect-square rounded-xl overflow-hidden">
-                        <img
-                          src={firstImage}
-                          alt={favorite.name}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        />
+                        {firstImage ? (
+                          isFirstVideo ? (
+                            <div className="relative w-full h-full">
+                              <video
+                                src={firstImage}
+                                poster={videoThumbnail || undefined}
+                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                muted
+                                playsInline
+                                preload="metadata"
+                              />
+                              {/* Play icon overlay */}
+                              <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
+                                <div className="bg-black/50 rounded-full p-2 backdrop-blur-sm">
+                                  <Play size={20} className="text-white fill-white ml-0.5" />
+                                </div>
+                              </div>
+                            </div>
+                          ) : (
+                            <img
+                              src={firstImage}
+                              alt={favorite.name}
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                            />
+                          )
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center text-gray-400">
+                            <span>No image</span>
+                          </div>
+                        )}
                       </div>
                       <button
                         onClick={async (e) => {
