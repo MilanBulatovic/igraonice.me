@@ -1,0 +1,143 @@
+"use client";
+
+import { useState } from "react";
+import { useNavigate } from "react-router";
+import Header from "../../components/Header";
+import Footer from "../../components/Footer";
+import { showErrorToast, showSuccessToast } from "@/utils/toast.jsx";
+import { signup } from "@/utils/auth";
+
+export default function SignUpPage() {
+  const navigate = useNavigate();
+  const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [name, setName] = useState("");
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError(null);
+    setLoading(true);
+
+    if (!email || !password) {
+      setError("Please fill in all fields");
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const user = await signup(email, password, name || null);
+      
+      showSuccessToast("Account created successfully!");
+      
+      // Dispatch event for useUser hook to pick up
+      window.dispatchEvent(new CustomEvent('user:login-success'));
+      
+      // Redirect after successful signup
+      window.location.href = "/";
+    } catch (err) {
+      console.error("Signup error:", err);
+      const errorMessage = err.message || "Something went wrong. Please try again.";
+      setError(errorMessage);
+      showErrorToast(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-white flex flex-col">
+      <Header />
+      <div className="flex-1 flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-50 py-12 px-4">
+        <form
+        noValidate
+        onSubmit={handleSubmit}
+        className="w-full max-w-md rounded-xl bg-white p-10 shadow-xl"
+      >
+        <h1 className="mb-8 text-center text-3xl font-bold text-gray-800">
+          Create Account
+        </h1>
+
+          <div className="space-y-6">
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-gray-700">
+                Name (Optional)
+              </label>
+              <div className="overflow-hidden rounded-[0.4rem] border border-gray-200 bg-white px-4 py-2 focus-within:border-[#357AFF] focus-within:ring-1 focus-within:ring-[#357AFF]">
+                <input
+                  name="name"
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Enter your name"
+                  className="w-full bg-transparent text-lg outline-none"
+                />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-gray-700">
+                Email
+              </label>
+              <div className="overflow-hidden rounded-[0.4rem] border border-gray-200 bg-white px-4 py-2 focus-within:border-[#357AFF] focus-within:ring-1 focus-within:ring-[#357AFF]">
+                <input
+                  required
+                  name="email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Enter your email"
+                  className="w-full bg-transparent text-lg outline-none"
+                />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-gray-700">
+                Password
+              </label>
+              <div className="overflow-hidden rounded-[0.4rem] border border-gray-200 bg-white px-4 py-2 focus-within:border-[#357AFF] focus-within:ring-1 focus-within:ring-[#357AFF]">
+                <input
+                  required
+                  name="password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full rounded-[0.4rem] bg-transparent text-lg outline-none"
+                  placeholder="Enter your password"
+                  minLength={6}
+                />
+              </div>
+              <p className="text-xs text-gray-500">Password must be at least 6 characters</p>
+            </div>
+
+          {error && (
+            <div className="rounded-xl bg-red-50 p-3 text-sm text-red-500">
+              {error}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full rounded-[0.4rem] bg-[#357AFF] px-4 py-3 text-base font-medium text-white transition-colors hover:bg-[#2E69DE] focus:outline-none focus:ring-2 focus:ring-[#357AFF] focus:ring-offset-2 disabled:opacity-50"
+          >
+            {loading ? "Creating account..." : "Sign Up"}
+          </button>
+          <p className="text-center text-sm text-gray-600">
+            Already have an account?{" "}
+            <a
+              href={`/account/signin${
+                typeof window !== "undefined" ? window.location.search : ""
+              }`}
+              className="text-[#357AFF] hover:text-[#2E69DE]"
+            >
+              Sign in
+            </a>
+          </p>
+        </div>
+      </form>
+      </div>
+      <Footer />
+    </div>
+  );
+}

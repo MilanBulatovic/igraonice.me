@@ -1,0 +1,25 @@
+CHECKPOINT: Signup Working
+Date: 2025-11-15
+Status: ✅ Complete
+
+React Version: 19.0.0
+Auth System: Custom JWT (jose library)
+Database: Neon Database (auth_users, auth_accounts tables)
+Password Hashing: argon2
+
+Working Features:
+- Login endpoint (/api/auth/login)
+- Signup endpoint (/api/auth/signup)
+- JWT token generation and storage
+- Global fetch interceptor for auth
+- useUser hook with localStorage
+- Custom route handlers bypassing Auth.js
+
+Key Files:
+- src/app/api/auth/login/route.js
+- src/app/api/auth/signup/route.js
+- src/utils/auth.js
+- src/utils/jwt.js
+- src/utils/useUser.js
+- __create/index.ts (custom endpoints)
+
