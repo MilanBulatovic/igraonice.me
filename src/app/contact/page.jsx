@@ -1,0 +1,280 @@
+"use client";
+
+import React, { useState } from "react";
+import { useNavigate } from "react-router";
+import Header from "../components/Header";
+import Footer from "../components/Footer";
+import { useTranslation } from "@/i18n/useTranslation";
+import { Mail, Phone, MapPin, Send, Loader2 } from "lucide-react";
+
+export const meta = () => {
+  const baseUrl = "https://igraonice.me";
+  return [
+    { title: "Kontakt - igraonice.me" },
+    { name: "description", content: "Kontaktirajte nas na igraonice.me. Imate pitanja, prijedloge ili želite da postavite svoju igraonicu? Javite nam se!" },
+    { name: "keywords", content: "kontakt, igraonice.me, pitanja, podrška, saradnja" },
+    { rel: "canonical", href: `${baseUrl}/contact` },
+    
+    // Open Graph
+    { property: "og:title", content: "Kontakt - igraonice.me" },
+    { property: "og:description", content: "Kontaktirajte nas na igraonice.me. Imate pitanja, prijedloge ili želite da postavite svoju igraonicu?" },
+    { property: "og:url", content: `${baseUrl}/contact` },
+    { property: "og:type", content: "website" },
+    
+    // Twitter Card
+    { name: "twitter:title", content: "Kontakt - igraonice.me" },
+    { name: "twitter:description", content: "Kontaktirajte nas na igraonice.me. Imate pitanja, prijedloge ili želite da postavite svoju igraonicu?" },
+  ];
+};
+
+export default function ContactPage() {
+  const navigate = useNavigate();
+  const { t } = useTranslation();
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    subject: "",
+    message: "",
+  });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState(null); // 'success' | 'error' | null
+  const [errorMessage, setErrorMessage] = useState("");
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+    // Clear status when user starts typing
+    if (submitStatus) {
+      setSubmitStatus(null);
+      setErrorMessage("");
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    setSubmitStatus(null);
+    setErrorMessage("");
+
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          subject: formData.subject,
+          message: formData.message,
+          submissionType: "general_inquiry",
+        }),
+      });
+
+      if (!response.ok) {
+        const contentType = response.headers.get("content-type");
+        if (contentType && contentType.includes("application/json")) {
+          const errorData = await response.json();
+          throw new Error(errorData.error || t("contact.errors.submitFailed"));
+        } else {
+          const text = await response.text();
+          throw new Error(`Server error: ${response.status} ${response.statusText}`);
+        }
+      }
+
+      const result = await response.json();
+      
+      if (result.success) {
+        setSubmitStatus("success");
+        setFormData({
+          name: "",
+          email: "",
+          subject: "",
+          message: "",
+        });
+      } else {
+        throw new Error(result.error || t("contact.errors.submitFailed"));
+      }
+    } catch (err) {
+      setSubmitStatus("error");
+      setErrorMessage(err.message || t("contact.errors.somethingWentWrong"));
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-white flex flex-col">
+      <Header />
+      <div className="flex-1">
+        <div className="max-w-4xl mx-auto px-6 py-12">
+          <h1 className="text-4xl font-semibold text-gray-900 mb-4">
+            {t("contact.title")}
+          </h1>
+          <p className="text-lg text-gray-600 mb-8">
+            {t("contact.description")}
+          </p>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            {/* Contact Info */}
+            <div className="lg:col-span-1">
+              <div className="bg-gray-50 rounded-lg p-6 space-y-6">
+                <div>
+                  <h2 className="text-xl font-semibold text-gray-900 mb-4">
+                    {t("contact.info.title")}
+                  </h2>
+                </div>
+                
+                <div className="space-y-4">
+                  <div className="flex items-start space-x-3">
+                    <Mail className="w-5 h-5 text-[#FF5A5F] mt-1 flex-shrink-0" />
+                    <div>
+                      <p className="text-sm font-medium text-gray-900">{t("contact.info.email")}</p>
+                      <a 
+                        href={`mailto:${t("footer.email")}`}
+                        className="text-sm text-gray-600 hover:text-[#FF5A5F]"
+                      >
+                        {t("footer.email")}
+                      </a>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start space-x-3">
+                    <Phone className="w-5 h-5 text-[#FF5A5F] mt-1 flex-shrink-0" />
+                    <div>
+                      <p className="text-sm font-medium text-gray-900">{t("contact.info.phone")}</p>
+                      <a 
+                        href={`tel:${t("footer.phone")}`}
+                        className="text-sm text-gray-600 hover:text-[#FF5A5F]"
+                      >
+                        {t("footer.phone")}
+                      </a>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start space-x-3">
+                    <MapPin className="w-5 h-5 text-[#FF5A5F] mt-1 flex-shrink-0" />
+                    <div>
+                      <p className="text-sm font-medium text-gray-900">{t("contact.info.address")}</p>
+                      <p className="text-sm text-gray-600">
+                        {t("footer.address")}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Contact Form */}
+            <div className="lg:col-span-2">
+              <form onSubmit={handleSubmit} className="bg-white border border-gray-200 rounded-lg p-6 space-y-6">
+                {submitStatus === "success" && (
+                  <div className="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-lg">
+                    {t("contact.success.message")}
+                  </div>
+                )}
+
+                {submitStatus === "error" && (
+                  <div className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg">
+                    {errorMessage || t("contact.errors.somethingWentWrong")}
+                  </div>
+                )}
+
+                <div>
+                  <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
+                    {t("contact.form.name")} <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    required
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent"
+                    placeholder={t("contact.form.namePlaceholder")}
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
+                    {t("contact.form.email")} <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    required
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent"
+                    placeholder={t("contact.form.emailPlaceholder")}
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="subject" className="block text-sm font-medium text-gray-700 mb-2">
+                    {t("contact.form.subject")} <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    id="subject"
+                    name="subject"
+                    value={formData.subject}
+                    onChange={handleChange}
+                    required
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent"
+                    placeholder={t("contact.form.subjectPlaceholder")}
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="message" className="block text-sm font-medium text-gray-700 mb-2">
+                    {t("contact.form.message")}
+                  </label>
+                  <textarea
+                    id="message"
+                    name="message"
+                    value={formData.message}
+                    onChange={handleChange}
+                    rows={6}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent resize-none"
+                    placeholder={t("contact.form.messagePlaceholder")}
+                  />
+                </div>
+
+                <div className="flex flex-col items-end space-y-2">
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="bg-[#FF5A5F] text-white px-6 py-3 rounded-lg font-medium hover:bg-[#E74C3C] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-2"
+                  >
+                    {isSubmitting ? (
+                      <>
+                        <Loader2 className="w-5 h-5 animate-spin" />
+                        <span>{t("contact.form.submitting")}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Send className="w-5 h-5" />
+                        <span>{t("contact.form.submit")}</span>
+                      </>
+                    )}
+                  </button>
+                  <p className="text-sm text-gray-500">
+                    <span className="text-red-500">*</span> {t("contact.form.required")}
+                  </p>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+      <Footer />
+    </div>
+  );
+}
+

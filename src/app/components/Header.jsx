@@ -22,19 +22,19 @@ export default function Header({ showSearch = false, searchTerm = "", onSearchCh
 
   const cities = [
     "all",
-    "Podgorica, Montenegro",
-    "Budva, Montenegro",
-    "Kotor, Montenegro",
-    "Tivat, Montenegro",
-    "Nikšić, Montenegro",
-    "Herceg Novi, Montenegro",
-    "Cetinje, Montenegro",
-    "Bar, Montenegro",
+    "Podgorica",
+    "Budva",
+    "Kotor",
+    "Tivat",
+    "Nikšić",
+    "Herceg Novi",
+    "Cetinje",
+    "Bar",
   ];
 
   // Map of neighborhoods by city
   const neighborhoodsByCity = {
-    "Podgorica, Montenegro": [
+    "Podgorica": [
       "all",
       "Centar",
       "Stara Varoš",
@@ -47,7 +47,7 @@ export default function Header({ showSearch = false, searchTerm = "", onSearchCh
       "Konik",
       "Donja Gorica",
     ],
-    "Budva, Montenegro": [
+    "Budva": [
       "all",
       "Stari Grad",
       "Bečići",
@@ -58,7 +58,7 @@ export default function Header({ showSearch = false, searchTerm = "", onSearchCh
       "Jaz",
       "Mogren",
     ],
-    "Kotor, Montenegro": [
+    "Kotor": [
       "all",
       "Stari Grad",
       "Dobrota",
@@ -68,7 +68,7 @@ export default function Header({ showSearch = false, searchTerm = "", onSearchCh
       "Risan",
       "Orahovac",
     ],
-    "Tivat, Montenegro": [
+    "Tivat": [
       "all",
       "Centar",
       "Krtoli",
@@ -78,7 +78,7 @@ export default function Header({ showSearch = false, searchTerm = "", onSearchCh
       "Donja Lastva",
       "Gornja Lastva",
     ],
-    "Nikšić, Montenegro": [
+    "Nikšić": [
       "all",
       "Centar",
       "Trebaljevo",
@@ -87,7 +87,7 @@ export default function Header({ showSearch = false, searchTerm = "", onSearchCh
       "Humci",
       "Gradac",
     ],
-    "Herceg Novi, Montenegro": [
+    "Herceg Novi": [
       "all",
       "Stari Grad",
       "Igalo",
@@ -97,14 +97,14 @@ export default function Header({ showSearch = false, searchTerm = "", onSearchCh
       "Topla",
       "Savina",
     ],
-    "Cetinje, Montenegro": [
+    "Cetinje": [
       "all",
       "Centar",
       "Rijeka Crnojevića",
       "Njeguši",
       "Lovćen",
     ],
-    "Bar, Montenegro": [
+    "Bar": [
       "all",
       "Stari Bar",
       "Centar",
@@ -116,8 +116,12 @@ export default function Header({ showSearch = false, searchTerm = "", onSearchCh
   };
 
   // Get neighborhoods for selected city
-  const availableNeighborhoods = selectedCity && selectedCity !== "all" 
-    ? neighborhoodsByCity[selectedCity] || ["all"]
+  // Remove ", Montenegro" from selectedCity to match neighborhoodsByCity keys
+  const cityKey = selectedCity && selectedCity !== "all" 
+    ? selectedCity.replace(/, Montenegro$/, "")
+    : null;
+  const availableNeighborhoods = cityKey
+    ? neighborhoodsByCity[cityKey] || ["all"]
     : ["all"];
 
   const handleSignOut = async () => {
@@ -170,8 +174,8 @@ export default function Header({ showSearch = false, searchTerm = "", onSearchCh
             </button>
           </div>
 
-          {/* Search Bar - Desktop */}
-          {showSearch && (
+          {/* Search Bar - Desktop - Hidden, moved to Filter Bar */}
+          {false && showSearch && (
             <div className="hidden md:flex items-center border border-gray-300 rounded-full shadow-sm hover:shadow-md transition-shadow">
               <div className="flex items-center px-6 py-3 border-r border-gray-300">
                 <input
@@ -193,7 +197,7 @@ export default function Header({ showSearch = false, searchTerm = "", onSearchCh
                   className="text-sm font-medium focus:outline-none bg-transparent"
                 >
                   {cities.map((city) => (
-                    <option key={city} value={city}>
+                    <option key={city} value={city === "all" ? "all" : `${city}, Montenegro`}>
                       {city === "all" ? t("common.labels.anyCity") : city}
                     </option>
                   ))}
@@ -227,7 +231,7 @@ export default function Header({ showSearch = false, searchTerm = "", onSearchCh
                     {!isOnHostPage && (
                       <button
                         onClick={() => navigate("/host")}
-                        className="flex items-center space-x-2 text-sm font-semibold text-white bg-[#FF5A5F] hover:bg-[#E74C3C] px-5 py-2.5 rounded-[0.4rem] transition-all"
+                        className="hidden md:flex items-center space-x-2 text-sm font-semibold text-white bg-[#FF5A5F] hover:bg-[#E74C3C] px-5 py-2.5 rounded-[0.4rem] transition-all"
                       >
                         <Store size={18} />
                         <span>{t("navigation.host")}</span>
@@ -330,7 +334,7 @@ export default function Header({ showSearch = false, searchTerm = "", onSearchCh
                         <>
                           <button
                             onClick={() => navigate("/account/signin?callbackUrl=/host")}
-                            className="flex items-center space-x-2 text-sm font-semibold text-white bg-[#FF5A5F] hover:bg-[#E74C3C] px-5 py-2.5 rounded-[0.4rem] transition-all"
+                            className="hidden md:flex items-center space-x-2 text-sm font-semibold text-white bg-[#FF5A5F] hover:bg-[#E74C3C] px-5 py-2.5 rounded-[0.4rem] transition-all"
                           >
                             <Store size={18} />
                             <span>{t("navigation.host")}</span>

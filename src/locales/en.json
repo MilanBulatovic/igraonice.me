@@ -35,7 +35,7 @@
       "search": "Search",
       "city": "City",
       "neighborhood": "Neighborhood",
-      "anyCity": "Any city",
+      "anyCity": "All cities",
       "anyNeighborhood": "Any neighborhood",
       "price": "Price",
       "perHour": "per hour",
@@ -79,10 +79,12 @@
     "allPhotos": "All Photos",
     "video": "Video",
     "noImage": "No image",
+    "noCoordinates": "Coordinates not available",
     "bookNow": "Book Now",
     "contactHost": "Contact Host",
     "share": "Share",
-    "favorite": "Favorite"
+    "favorite": "Favorite",
+    "openInMaps": "Open in Google Maps"
   },
   "auth": {
     "signIn": "Sign In",
@@ -104,7 +106,12 @@
     "approve": "Approve",
     "reject": "Reject",
     "view": "View",
-    "noPending": "No pending playrooms"
+    "noPending": "No pending playrooms",
+    "updateCoordinates": "Update Coordinates",
+    "updatingCoordinates": "Updating...",
+    "coordinatesUpdated": "Coordinates updated",
+    "updated": "updated",
+    "failed": "failed"
   },
   "host": {
     "title": "Add Playroom",
@@ -127,6 +134,7 @@
     "hostName": "Host name",
     "additionalInfo": "Additional Information",
     "additionalInfoOptional": "Additional Information (optional)",
+    "socialMedia": "Social Media",
     "photos": "Photos",
     "video": "Video",
     "cancel": "Cancel",
@@ -172,11 +180,17 @@
     "hosting": "Hosting",
     "hostYourSpace": "Host your space",
     "contactForListing": "Contact us for listing",
+    "contactForCooperation": "Contact for cooperation",
     "resourceCenter": "Resource center",
-    "newsroom": "Newsroom",
+    "newsroom": "News",
     "newFeatures": "New features",
     "careers": "Careers",
     "about": "About Us",
+    "links": "Links",
+    "contact": "Contact",
+    "email": "info@igraonice.me",
+    "phone": "+382 XX XXX-XXX",
+    "address": "Montenegro",
     "copyright": "© 2024 Playbnb, Inc. · Privacy · Terms · Sitemap"
   },
   "profile": {
@@ -288,6 +302,36 @@
     "cta": {
       "viewList": "View list of all playrooms",
       "findNearest": "Find the nearest playroom"
+    }
+  },
+  "contact": {
+    "title": "Contact Us",
+    "description": "Have questions, suggestions, or want to list your playroom? Get in touch! We'll respond as soon as possible.",
+    "info": {
+      "title": "Contact Information",
+      "email": "Email",
+      "phone": "Phone",
+      "address": "Address"
+    },
+    "form": {
+      "name": "Name",
+      "namePlaceholder": "Your name",
+      "email": "Email",
+      "emailPlaceholder": "your@email.com",
+      "subject": "Subject",
+      "subjectPlaceholder": "What would you like to discuss?",
+      "message": "Message",
+      "messagePlaceholder": "Your message...",
+      "required": "Required fields",
+      "submit": "Send Message",
+      "submitting": "Sending..."
+    },
+    "success": {
+      "message": "Thank you! Your message has been sent successfully. We'll get back to you soon."
+    },
+    "errors": {
+      "submitFailed": "Failed to send message. Please try again.",
+      "somethingWentWrong": "Something went wrong. Please try again."
     }
   }
 }

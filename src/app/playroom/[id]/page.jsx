@@ -19,6 +19,10 @@ import {
   Check,
   Loader2,
   Play,
+  Mail,
+  Phone,
+  Instagram,
+  Facebook,
 } from "lucide-react";
 import { APIProvider, Map, Marker } from "@vis.gl/react-google-maps";
 import { useNavigate } from "react-router";
@@ -87,6 +91,142 @@ const isVideoUrl = (url) => {
          /resource_type=video/.test(url);
 };
 
+// Component to handle map display with geocoding fallback
+function PlayroomMapInner({ playroom, t }) {
+  const [mapCoordinates, setMapCoordinates] = useState(null);
+  const [isGeocoding, setIsGeocoding] = useState(false);
+  const [geocodeError, setGeocodeError] = useState(false);
+
+  useEffect(() => {
+    // If coordinates exist, use them directly
+    if (playroom.coordinates && playroom.coordinates.lat && playroom.coordinates.lng) {
+      setMapCoordinates(playroom.coordinates);
+      return;
+    }
+
+    // Otherwise, try to geocode the address
+    if (!playroom.address && !playroom.location) {
+      setGeocodeError(true);
+      return;
+    }
+
+    setIsGeocoding(true);
+    const geocodeAddress = async () => {
+      try {
+        const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+        if (!apiKey) {
+          setGeocodeError(true);
+          setIsGeocoding(false);
+          return;
+        }
+
+        // Try multiple address combinations
+        const addressOptions = [];
+        
+        // Option 1: Full address with location (most specific)
+        if (playroom.address && playroom.location) {
+          addressOptions.push(`${playroom.address}, ${playroom.location}`);
+        }
+        
+        // Option 2: Just location (city)
+        if (playroom.location && playroom.location.trim()) {
+          addressOptions.push(playroom.location);
+        }
+        
+        // Option 3: Just address if it's complete (fallback)
+        if (playroom.address && playroom.address.trim()) {
+          addressOptions.push(playroom.address);
+        }
+
+        // Try each address option until one works
+        for (const addressOption of addressOptions) {
+          try {
+            const encodedAddress = encodeURIComponent(addressOption);
+            const geocodingUrl = `https://maps.googleapis.com/maps/api/geocode/json?address=${encodedAddress}&key=${apiKey}`;
+            
+            const geocodeResponse = await fetch(geocodingUrl);
+            const geocodeData = await geocodeResponse.json();
+
+            if (geocodeData.status === 'OK' && geocodeData.results && geocodeData.results.length > 0) {
+              const geoLocation = geocodeData.results[0].geometry.location;
+              const coordinates = {
+                lat: parseFloat(geoLocation.lat),
+                lng: parseFloat(geoLocation.lng),
+              };
+              setMapCoordinates(coordinates);
+              setIsGeocoding(false);
+              return;
+            }
+          } catch (error) {
+            // Continue to next address option
+            continue;
+          }
+        }
+
+        // All address options failed
+        setGeocodeError(true);
+        setIsGeocoding(false);
+      } catch (error) {
+        console.error('Geocoding error:', error);
+        setGeocodeError(true);
+        setIsGeocoding(false);
+      }
+    };
+
+    geocodeAddress();
+  }, [playroom.coordinates, playroom.address, playroom.location]);
+
+  // Show loading state while geocoding
+  if (isGeocoding) {
+    return (
+      <div className="w-full h-full flex flex-col items-center justify-center bg-gray-100 text-gray-500">
+        <Loader2 size={48} className="mb-4 text-gray-400 animate-spin" />
+        <p className="text-lg">{t("playroom.loadingMap") || "Učitavanje mape..."}</p>
+      </div>
+    );
+  }
+
+  // Show error state if geocoding failed
+  if (geocodeError || !mapCoordinates) {
+    return (
+      <div className="w-full h-full flex flex-col items-center justify-center bg-gray-100 text-gray-500">
+        <MapPin size={48} className="mb-4 text-gray-400" />
+        <p className="text-lg">{t("playroom.noCoordinates")}</p>
+        <p className="text-sm mt-2 text-gray-400">{playroom.address || playroom.location}</p>
+      </div>
+    );
+  }
+
+  // Show map with coordinates
+  return (
+    <Map
+      style={{ width: "100%", height: "100%" }}
+      defaultCenter={mapCoordinates}
+      defaultZoom={15}
+      gestureHandling={"greedy"}
+      mapTypeControl={true}
+      fullscreenControl={true}
+      streetViewControl={true}
+      zoomControl={true}
+    >
+      <Marker 
+        position={mapCoordinates}
+        title={playroom.name}
+      />
+    </Map>
+  );
+}
+
+function PlayroomMap({ playroom }) {
+  const { t } = useTranslation();
+  
+  return (
+    <APIProvider apiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}>
+      <PlayroomMapInner playroom={playroom} t={t} />
+    </APIProvider>
+  );
+}
+
 // Helper function to get video thumbnail from Cloudinary
 const getVideoThumbnail = (videoUrl) => {
   if (!videoUrl || !isVideoUrl(videoUrl)) return null;
@@ -130,6 +270,9 @@ const getVideoThumbnail = (videoUrl) => {
 const MediaThumbnail = ({ src, alt, className, onClick, showVideoBadge = true }) => {
   const isVideo = isVideoUrl(src);
   const videoThumbnail = isVideo ? getVideoThumbnail(src) : null;
+  // Optimize image for banner (800x800)
+  const optimizedSrc = !isVideo ? getOptimizedImageUrl(src, 'medium') : src;
+  const optimizedThumbnail = videoThumbnail ? getOptimizedImageUrl(videoThumbnail, 'medium') : null;
   
   return (
     <div className="relative w-full h-full">
@@ -137,7 +280,7 @@ const MediaThumbnail = ({ src, alt, className, onClick, showVideoBadge = true })
         <>
           <video
             src={src}
-            poster={videoThumbnail || undefined}
+            poster={optimizedThumbnail || undefined}
             className={className}
             style={{ height: 'inherit' }}
             muted
@@ -160,7 +303,7 @@ const MediaThumbnail = ({ src, alt, className, onClick, showVideoBadge = true })
         </>
       ) : (
         <img
-          src={src}
+          src={optimizedSrc}
           alt={alt}
           className={className}
           style={{ height: 'inherit' }}
@@ -338,6 +481,7 @@ export default function PlayroomDetailPage({ params }) {
           id: data.id,
           name: data.name || "Unnamed Playroom",
           location: data.location || "Unknown Location",
+          neighborhood: data.neighborhood || "",
           address: data.address || "",
           coordinates: data.coordinates_lat && data.coordinates_lng 
             ? { lat: parseFloat(data.coordinates_lat), lng: parseFloat(data.coordinates_lng) }
@@ -346,7 +490,10 @@ export default function PlayroomDetailPage({ params }) {
           reviews: data.reviews_count || 0,
           price: parseFloat(data.price) || 0,
           phone: data.phone || "",
+          hostEmail: data.host_email || "",
           hostName: data.host_name || data.hostName || "Host",
+          instagramUrl: data.instagram_url || "",
+          facebookUrl: data.facebook_url || "",
           hostJoinedDate: "Joined recently", // Not in database
           hostRating: parseFloat(data.rating) || 0,
           hostReviews: data.reviews_count || 0,
@@ -880,7 +1027,7 @@ export default function PlayroomDetailPage({ params }) {
                       </>
                     ) : (
                       <img
-                        src={image}
+                        src={getOptimizedImageUrl(image, 'medium')}
                         alt={`${playroom.name} - Image ${index + 1}`}
                         className="w-full h-full object-cover object-center"
                         loading={index < 4 ? "eager" : "lazy"}
@@ -967,7 +1114,7 @@ export default function PlayroomDetailPage({ params }) {
             <span className="font-medium">{playroom.rating}</span>
             <span className="text-gray-500">({playroom.reviews} {t("common.labels.reviews")})</span>
             <span className="text-gray-500">•</span>
-            <span className="text-gray-500 underline">{playroom.location}</span>
+            <span className="text-gray-500 underline">{playroom.location?.replace(/, Montenegro$/, "").trim() || playroom.location}</span>
           </div>
           
           {/* Admin Status Badge and Controls */}
@@ -1127,7 +1274,8 @@ export default function PlayroomDetailPage({ params }) {
                 <span className="text-gray-600"> {t("common.labels.perHour")}</span>
               </div>
 
-              <div className="space-y-4 mb-6">
+              {/* Hours and Guests fields - commented out for now */}
+              {/* <div className="space-y-4 mb-6">
                 <div className="border border-gray-300 rounded-[0.4rem] p-3">
                   <label className="block text-xs font-semibold text-gray-900 mb-1">
                     {t("common.labels.hours")}
@@ -1150,22 +1298,18 @@ export default function PlayroomDetailPage({ params }) {
                     <option>4 {t("common.labels.guestsPlural")}</option>
                   </select>
                 </div>
-              </div>
-
-              <button className="w-full bg-[#FF5A5F] text-white py-3 rounded-[0.4rem] font-medium mb-6 hover:bg-[#E74C3C] transition-colors">
-                {t("playroom.contact")}
-              </button>
+              </div> */}
 
               {/* What this place offers */}
-              <div className="border-t border-gray-200 pt-6">
+              <div className="border-t border-gray-200 pt-6 mb-6">
                   <h4 className="text-lg font-semibold text-gray-900 mb-4">
                   {t("playroom.amenities")}
                 </h4>
-                <div className="space-y-3">
+                <div className="flex flex-wrap gap-3">
                   {playroom.amenities.map((amenity, index) => {
                     const IconComponent = amenity.icon;
                     return (
-                      <div key={index} className="flex items-center space-x-3">
+                      <div key={index} className="flex items-center space-x-2">
                         <IconComponent size={18} className="text-gray-600" />
                         <span className="text-gray-700 text-sm">
                           {amenity.name}
@@ -1175,38 +1319,128 @@ export default function PlayroomDetailPage({ params }) {
                   })}
                 </div>
               </div>
+
+              {/* Contact Buttons */}
+              <div className="space-y-2 mb-6">
+                {playroom.phone && (
+                  <>
+                    {/* WhatsApp */}
+                    <a
+                      href={`https://wa.me/${playroom.phone.replace(/[^0-9]/g, '')}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full flex items-center justify-center gap-2 bg-transparent border-2 border-gray-700 text-gray-700 py-3 rounded-[0.4rem] font-medium hover:bg-[#25D366] hover:text-white hover:border-[#25D366] transition-all"
+                    >
+                      <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" fill="currentColor"/>
+                      </svg>
+                      <span>WhatsApp</span>
+                    </a>
+                    
+                    {/* Viber */}
+                    <a
+                      href={`viber://chat?number=${playroom.phone.replace(/[^0-9]/g, '')}`}
+                      className="w-full flex items-center justify-center gap-2 bg-transparent border-2 border-gray-700 text-gray-700 py-3 rounded-[0.4rem] font-medium hover:bg-[#665CAC] hover:text-white hover:border-[#665CAC] transition-all"
+                    >
+                      <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M13.066 0C8.606 0 5.055 3.615 5.055 8.145c0 1.528.406 2.972 1.105 4.22L.057 24l11.89-6.09c1.248.699 2.692 1.105 4.22 1.105 4.46 0 8.011-3.615 8.011-8.145S17.526 0 13.066 0zm.02 14.305c-.305 0-.61-.046-.915-.137l-2.494-.682-2.494.682c-.305.091-.61.137-.915.137-1.676 0-3.048-1.372-3.048-3.048 0-1.676 1.372-3.048 3.048-3.048.305 0 .61.046.915.137l2.494.682 2.494-.682c.305-.091.61-.137.915-.137 1.676 0 3.048 1.372 3.048 3.048 0 1.676-1.372 3.048-3.048 3.048z" fill="currentColor"/>
+                      </svg>
+                      <span>Viber</span>
+                    </a>
+                    
+                    {/* Phone Call */}
+                    <a
+                      href={`tel:${playroom.phone}`}
+                      className="w-full flex items-center justify-center gap-2 bg-transparent border-2 border-gray-700 text-gray-700 py-3 rounded-[0.4rem] font-medium hover:bg-[#FF5A5F] hover:text-white hover:border-[#FF5A5F] transition-all"
+                    >
+                      <Phone size={20} />
+                      <span>{t("playroom.contact")}</span>
+                    </a>
+                  </>
+                )}
+                
+                {/* Email */}
+                {playroom.hostEmail && (
+                  <a
+                    href={`mailto:${playroom.hostEmail}?subject=${encodeURIComponent(t("playroom.contact") + " - " + playroom.name)}`}
+                    className="w-full flex items-center justify-center gap-2 bg-transparent border-2 border-gray-700 text-gray-700 py-3 rounded-[0.4rem] font-medium hover:bg-gray-700 hover:text-white hover:border-gray-700 transition-all"
+                  >
+                    <Mail size={20} />
+                    <span>Email</span>
+                  </a>
+                )}
+                
+                {/* Social Media */}
+                {playroom.instagramUrl && (
+                  <a
+                    href={playroom.instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full flex items-center justify-center gap-2 bg-transparent border-2 border-gray-700 text-gray-700 py-3 rounded-[0.4rem] font-medium hover:bg-gradient-to-r hover:from-[#E4405F] hover:to-[#C13584] hover:text-white hover:border-[#E4405F] transition-all"
+                  >
+                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path fillRule="evenodd" d="M12.315 2c2.43 0 2.784.013 3.808.06 1.064.049 1.791.218 2.427.465a4.902 4.902 0 011.772 1.153 4.902 4.902 0 011.153 1.772c.247.636.416 1.363.465 2.427.048 1.024.06 1.379.06 3.808 0 2.43-.013 2.784-.06 3.808-.049 1.064-.218 1.791-.465 2.427a4.902 4.902 0 01-1.153 1.772 4.902 4.902 0 01-1.772 1.153c-.636.247-1.363.416-2.427.465-1.024.048-1.379.06-3.808.06-2.43 0-2.784-.013-3.808-.06-1.064-.049-1.791-.218-2.427-.465a4.902 4.902 0 01-1.772-1.153 4.902 4.902 0 01-1.153-1.772c-.247-.636-.416-1.363-.465-2.427-.047-1.024-.06-1.379-.06-3.808 0-2.43.013-2.784.06-3.808.049-1.064.218-1.791.465-2.427a4.902 4.902 0 011.153-1.772A4.902 4.902 0 015.45 2.525c.636-.247 1.363-.416 2.427-.465C9.901 2.013 10.256 2 12.315 2zm0-2a9.985 9.985 0 00-1.567.12C9.064.24 8.13.38 7.26.617a6.904 6.904 0 00-2.498 1.625A6.904 6.904 0 00.617 7.26C.38 8.13.24 9.064.12 10.748.04 11.8 0 12.156 0 12.315s.04.515.12 1.567c.12 1.684.26 2.618.497 3.488a6.904 6.904 0 001.625 2.498 6.904 6.904 0 002.498 1.625c.87.237 1.804.377 3.488.497 1.052.08 1.408.12 1.567.12s.515-.04 1.567-.12c1.684-.12 2.618-.26 3.488-.497a6.904 6.904 0 002.498-1.625 6.904 6.904 0 001.625-2.498c.237-.87.377-1.804.497-3.488.08-1.052.12-1.408.12-1.567s-.04-.515-.12-1.567c-.12-1.684-.26-2.618-.497-3.488a6.904 6.904 0 00-1.625-2.498A6.904 6.904 0 0018.74.617c-.87-.237-1.804-.377-3.488-.497C13.8.04 13.444 0 13.285 0h-.57z" clipRule="evenodd"/>
+                      <path fillRule="evenodd" d="M12.315 5.838a6.477 6.477 0 100 12.954 6.477 6.477 0 000-12.954zM8.23 12.315a4.085 4.085 0 118.17 0 4.085 4.085 0 01-8.17 0z" clipRule="evenodd"/>
+                      <path d="M16.714 5.285a1.532 1.532 0 11-3.064 0 1.532 1.532 0 013.064 0z"/>
+                    </svg>
+                    <span>Instagram</span>
+                  </a>
+                )}
+                
+                {playroom.facebookUrl && (
+                  <a
+                    href={playroom.facebookUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full flex items-center justify-center gap-2 bg-transparent border-2 border-gray-700 text-gray-700 py-3 rounded-[0.4rem] font-medium hover:bg-[#1877F2] hover:text-white hover:border-[#1877F2] transition-all"
+                  >
+                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path fillRule="evenodd" d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" clipRule="evenodd"/>
+                    </svg>
+                    <span>Facebook</span>
+                  </a>
+                )}
+              </div>
+
+            
             </div>
           </div>
         </div>
 
         {/* Location */}
         <div className="mt-16 pt-8 border-t border-gray-200">
-          <h3 className="text-xl font-semibold text-gray-900 mb-4">
-            {t("playroom.location")}
-          </h3>
-          <p className="text-gray-700 mb-4">{playroom.location}</p>
-          <p className="text-sm text-gray-600 mb-6">{playroom.distance}</p>
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <h3 className="text-2xl font-semibold text-gray-900 mb-2">
+                {t("playroom.location")}
+              </h3>
+              <p className="text-gray-700 mb-1">
+                {playroom.location?.replace(/, Montenegro$/, "").trim() || playroom.location}
+                {playroom.neighborhood && (
+                  <span className="text-gray-600"> • {playroom.neighborhood}</span>
+                )}
+              </p>
+              <p className="text-sm text-gray-600">{playroom.address}</p>
+            </div>
+            {playroom.coordinates && playroom.coordinates.lat && playroom.coordinates.lng && (
+              <a
+                href={`https://www.google.com/maps?q=${playroom.coordinates.lat},${playroom.coordinates.lng}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center space-x-2 px-4 py-2 bg-[#FF5A5F] text-white rounded-lg hover:bg-[#E74C3C] transition-colors"
+              >
+                <MapPin size={18} />
+                <span className="text-sm font-medium">{t("playroom.openInMaps")}</span>
+              </a>
+            )}
+          </div>
 
           {/* Map */}
           <div
-            className="bg-white rounded-xl overflow-hidden border border-gray-200"
-            style={{ height: "400px" }}
+            className="bg-white rounded-xl overflow-hidden border border-gray-200 shadow-lg"
+            style={{ height: "500px" }}
           >
-            <APIProvider apiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}>
-              <Map
-                style={{ width: "100%", height: "100%" }}
-                defaultCenter={playroom.coordinates}
-                defaultZoom={15}
-                gestureHandling={"greedy"}
-              >
-                <Marker position={playroom.coordinates} />
-              </Map>
-            </APIProvider>
-          </div>
-
-          <div className="mt-4 text-sm text-gray-600">
-            <p className="font-medium">{playroom.address}</p>
-            <p>{playroom.distance}</p>
+            <PlayroomMap playroom={playroom} />
           </div>
         </div>
       </div>

@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router";
+import { APIProvider, useMapsLibrary, Map, Marker } from "@vis.gl/react-google-maps";
 import {
   MapPin,
   Camera,
@@ -14,6 +15,7 @@ import {
   UserCheck,
   Wrench,
   Baby,
+  Loader2,
 } from "lucide-react";
 import useUser from "@/utils/useUser";
 import useRouteGuard from "@/utils/useRouteGuard";
@@ -44,6 +46,150 @@ export const meta = () => {
   ];
 };
 
+// Google Places Autocomplete Component
+function AddressAutocompleteInner({ value, onChange, placeholder, disabled }) {
+  const inputRef = useRef(null);
+  const places = useMapsLibrary('places');
+  const autocompleteRef = useRef(null);
+
+  useEffect(() => {
+    if (!places || !inputRef.current) return;
+
+    // Cleanup previous autocomplete
+    if (autocompleteRef.current) {
+      // Autocomplete cleanup
+    }
+
+    const autocompleteInstance = new places.Autocomplete(inputRef.current, {
+      fields: ['formatted_address', 'geometry'],
+      types: ['address'],
+      componentRestrictions: { country: 'me' }, // Restrict to Montenegro
+    });
+
+    const listener = autocompleteInstance.addListener('place_changed', () => {
+      const place = autocompleteInstance.getPlace();
+      if (place.formatted_address && place.geometry?.location) {
+        const address = place.formatted_address;
+        const coordinates = {
+          lat: place.geometry.location.lat(),
+          lng: place.geometry.location.lng(),
+        };
+        // Update input value directly
+        if (inputRef.current) {
+          inputRef.current.value = address;
+        }
+        // Call onChange to update form state
+        onChange(address, coordinates);
+      }
+    });
+
+    autocompleteRef.current = autocompleteInstance;
+
+    return () => {
+      if (autocompleteRef.current && listener) {
+        // Listener cleanup is handled by Google Maps
+      }
+    };
+  }, [places, onChange]);
+
+  return (
+    <input
+      ref={inputRef}
+      type="text"
+      value={value}
+      onChange={(e) => onChange(e.target.value, null)}
+      placeholder={placeholder}
+      className="w-full rounded-[0.4rem] border border-gray-300 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
+      required
+      disabled={disabled}
+    />
+  );
+}
+
+// Map component to show selected location
+function LocationMap({ coordinates, address }) {
+  const [mapCenter, setMapCenter] = React.useState(
+    coordinates && coordinates.lat && coordinates.lng 
+      ? { lat: parseFloat(coordinates.lat), lng: parseFloat(coordinates.lng) }
+      : { lat: 42.4304, lng: 18.7717 }
+  );
+
+  React.useEffect(() => {
+    if (coordinates && coordinates.lat && coordinates.lng) {
+      const lat = parseFloat(coordinates.lat);
+      const lng = parseFloat(coordinates.lng);
+      setMapCenter({ lat, lng });
+    }
+  }, [coordinates]);
+
+  if (!coordinates || !coordinates.lat || !coordinates.lng) {
+    // If address is provided but no coordinates, show link to Google Maps
+    if (address && address.trim()) {
+      const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+      return (
+        <div className="w-full h-64 bg-gray-100 rounded-[0.4rem] flex flex-col items-center justify-center border border-gray-300 space-y-3">
+          <p className="text-gray-500 text-sm text-center px-4">Izaberite adresu iz liste da vidite lokaciju na mapi</p>
+          <a
+            href={googleMapsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center space-x-2 px-4 py-2 bg-[#FF5A5F] text-white rounded-[0.4rem] hover:bg-[#E74C3C] transition-colors text-sm font-medium"
+          >
+            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+            </svg>
+            <span>Otvori u Google Maps</span>
+          </a>
+        </div>
+      );
+    }
+    return (
+      <div className="w-full h-64 bg-gray-100 rounded-[0.4rem] flex items-center justify-center border border-gray-300">
+        <p className="text-gray-500 text-sm">Izaberite adresu da vidite lokaciju na mapi</p>
+      </div>
+    );
+  }
+
+  // Convert to numbers to ensure proper format
+  const lat = parseFloat(coordinates.lat);
+  const lng = parseFloat(coordinates.lng);
+  const position = { lat, lng };
+
+  return (
+    <APIProvider apiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}>
+      <div className="w-full h-64 rounded-[0.4rem] overflow-hidden border border-gray-300">
+        <Map
+          key={`${lat}-${lng}`} // Force re-render when coordinates change
+          style={{ width: "100%", height: "100%" }}
+          defaultCenter={mapCenter}
+          defaultZoom={15}
+          gestureHandling={"greedy"}
+          disableDefaultUI={false}
+        >
+          <Marker
+            position={position}
+            title="Izabrana lokacija"
+          />
+        </Map>
+      </div>
+    </APIProvider>
+  );
+}
+
+// Wrapper component with APIProvider
+function AddressAutocomplete({ value, onChange, placeholder, disabled }) {
+  return (
+    <APIProvider apiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}>
+      <AddressAutocompleteInner
+        value={value}
+        onChange={onChange}
+        placeholder={placeholder}
+        disabled={disabled}
+      />
+    </APIProvider>
+  );
+}
+
 export default function HostPage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
@@ -62,7 +208,12 @@ export default function HostPage() {
     hostName: "",
     amenities: [],
     additionalInfo: "",
+    instagramUrl: "",
+    facebookUrl: "",
   });
+
+  const [selectedCoordinates, setSelectedCoordinates] = useState({ lat: null, lng: null });
+  const addressInputRef = useRef(null);
 
   const [selectedAmenities, setSelectedAmenities] = useState([]);
   const [error, setError] = useState(null);
@@ -83,19 +234,19 @@ export default function HostPage() {
   ];
 
   const cities = [
-    "Podgorica, Montenegro",
-    "Budva, Montenegro",
-    "Kotor, Montenegro",
-    "Tivat, Montenegro",
-    "Nikšić, Montenegro",
-    "Herceg Novi, Montenegro",
-    "Cetinje, Montenegro",
-    "Bar, Montenegro",
+    "Podgorica",
+    "Budva",
+    "Kotor",
+    "Tivat",
+    "Nikšić",
+    "Herceg Novi",
+    "Cetinje",
+    "Bar",
   ];
 
   // Map of neighborhoods by city
   const neighborhoodsByCity = {
-    "Podgorica, Montenegro": [
+    "Podgorica": [
       "Centar",
       "Stara Varoš",
       "Blok 5",
@@ -107,7 +258,7 @@ export default function HostPage() {
       "Konik",
       "Donja Gorica",
     ],
-    "Budva, Montenegro": [
+    "Budva": [
       "Stari Grad",
       "Bečići",
       "Petrovac",
@@ -117,7 +268,7 @@ export default function HostPage() {
       "Jaz",
       "Mogren",
     ],
-    "Kotor, Montenegro": [
+    "Kotor": [
       "Stari Grad",
       "Dobrota",
       "Muo",
@@ -126,7 +277,7 @@ export default function HostPage() {
       "Risan",
       "Orahovac",
     ],
-    "Tivat, Montenegro": [
+    "Tivat": [
       "Centar",
       "Krtoli",
       "Lepetane",
@@ -135,7 +286,7 @@ export default function HostPage() {
       "Donja Lastva",
       "Gornja Lastva",
     ],
-    "Nikšić, Montenegro": [
+    "Nikšić": [
       "Centar",
       "Trebaljevo",
       "Ozimice",
@@ -143,7 +294,7 @@ export default function HostPage() {
       "Humci",
       "Gradac",
     ],
-    "Herceg Novi, Montenegro": [
+    "Herceg Novi": [
       "Stari Grad",
       "Igalo",
       "Bijela",
@@ -152,13 +303,13 @@ export default function HostPage() {
       "Topla",
       "Savina",
     ],
-    "Cetinje, Montenegro": [
+    "Cetinje": [
       "Centar",
       "Rijeka Crnojevića",
       "Njeguši",
       "Lovćen",
     ],
-    "Bar, Montenegro": [
+    "Bar": [
       "Stari Bar",
       "Centar",
       "Sutomore",
@@ -342,17 +493,24 @@ export default function HostPage() {
       return;
     }
 
-    // Combine neighborhood and address if neighborhood is selected
-    let finalAddress = formData.address;
-    if (formData.neighborhood) {
-      finalAddress = `${formData.neighborhood}, ${formData.address}`;
-    }
+    // Use only the address from Google Maps autocomplete (no neighborhood)
+    const finalAddress = formData.address;
 
-    // Map amenity IDs to names
-    const amenityNames = selectedAmenities.map(amenityId => {
-      const amenity = availableAmenities.find(a => a.id === amenityId);
-      return amenity ? amenity.name : amenityId;
-    });
+    // Map amenity IDs to string names
+    const amenityIdToNameMap = {
+      'wifi': 'WiFi',
+      'parking': 'Parking',
+      'snack': 'Snack bar',
+      'camera': 'Security cameras',
+      'birthdays': 'Rođendani',
+      'animators': 'Animatori',
+      'workshops': 'Radionice',
+      'daycare': 'Dnevni boravak',
+    };
+    
+    const amenityNames = selectedAmenities
+      .filter(amenityId => amenityId !== null && amenityId !== undefined && amenityId !== '')
+      .map(amenityId => amenityIdToNameMap[amenityId] || amenityId);
 
     try {
       // Send data to API
@@ -364,8 +522,9 @@ export default function HostPage() {
         body: JSON.stringify({
           userId: user.id,
           name: formData.name,
-          location: formData.location,
-          address: finalAddress, // Use combined address with neighborhood
+          location: formData.location ? `${formData.location}, Montenegro` : formData.location,
+          address: finalAddress, // Address from Google Maps autocomplete
+          neighborhood: formData.neighborhood || null, // Neighborhood as separate field
           description: formData.description,
           ageRange: formData.ageRange,
           capacity: parseInt(formData.capacity),
@@ -373,12 +532,14 @@ export default function HostPage() {
           phone: formData.phone,
           hostName: formData.hostName,
           coordinates: {
-            lat: null, // You can add a map picker later
-            lng: null,
+            lat: selectedCoordinates.lat,
+            lng: selectedCoordinates.lng,
           },
           images: uploadedImageUrls,
           amenities: amenityNames, // Send amenity names instead of IDs
           additionalInfo: formData.additionalInfo || null,
+          instagramUrl: formData.instagramUrl || null,
+          facebookUrl: formData.facebookUrl || null,
         }),
       });
 
@@ -499,43 +660,48 @@ export default function HostPage() {
                   </select>
                 </div>
 
-                {formData.location && availableNeighborhoods.length > 0 && (
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      {t("common.labels.neighborhood")}
-                    </label>
-                    <select
-                      name="neighborhood"
-                      value={formData.neighborhood}
-                      onChange={handleInputChange}
-                      className="w-full rounded-[0.4rem] border border-gray-300 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
-                      disabled={isSubmitting}
-                    >
-                      <option value="">{t("common.labels.neighborhood")}</option>
-                      {availableNeighborhoods.map((neighborhood) => (
-                        <option key={neighborhood} value={neighborhood}>
-                          {neighborhood}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    {t("common.labels.neighborhood")}
+                  </label>
+                  <select
+                    name="neighborhood"
+                    value={formData.neighborhood}
+                    onChange={handleInputChange}
+                    className="w-full rounded-[0.4rem] border border-gray-300 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
+                    disabled={isSubmitting || !formData.location || availableNeighborhoods.length === 0}
+                  >
+                    <option value="">{t("common.labels.neighborhood")}</option>
+                    {availableNeighborhoods.map((neighborhood) => (
+                      <option key={neighborhood} value={neighborhood}>
+                        {neighborhood}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
 
               <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                   {t("host.address")} *
                 </label>
-                <input
-                  type="text"
-                  name="address"
+                <AddressAutocomplete
                   value={formData.address}
-                  onChange={handleInputChange}
+                  onChange={(address, coordinates) => {
+                    setFormData(prev => ({ ...prev, address }));
+                    if (coordinates) {
+                      setSelectedCoordinates(coordinates);
+                    } else {
+                      // Clear coordinates if address is cleared
+                      setSelectedCoordinates({ lat: null, lng: null });
+                    }
+                  }}
                   placeholder={t("host.placeholders.address")}
-                  className="w-full rounded-[0.4rem] border border-gray-300 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
-                  required
                   disabled={isSubmitting}
                 />
+                <div className="mt-3">
+                  <LocationMap coordinates={selectedCoordinates} address={formData.address} />
+                </div>
               </div>
 
               <div>
@@ -695,6 +861,47 @@ export default function HostPage() {
                   </button>
                 );
               })}
+            </div>
+          </div>
+
+          {/* Social Media */}
+          <div className="border-b border-gray-200 pb-8">
+            <h2 className="text-2xl font-semibold text-gray-900 mb-6">
+              {t("host.socialMedia") || "Društvene mreže (opciono)"}
+            </h2>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Instagram URL (opciono)
+                </label>
+                <input
+                  type="url"
+                  value={formData.instagramUrl}
+                  onChange={(e) =>
+                    setFormData({ ...formData, instagramUrl: e.target.value })
+                  }
+                  placeholder="https://instagram.com/yourpage"
+                  className="w-full rounded-[0.4rem] border border-gray-300 px-4 py-3 focus:border-[#FF5A5F] focus:ring-1 focus:ring-[#FF5A5F] outline-none disabled:bg-gray-100 disabled:cursor-not-allowed"
+                  disabled={isSubmitting}
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Facebook URL (opciono)
+                </label>
+                <input
+                  type="url"
+                  value={formData.facebookUrl}
+                  onChange={(e) =>
+                    setFormData({ ...formData, facebookUrl: e.target.value })
+                  }
+                  placeholder="https://facebook.com/yourpage"
+                  className="w-full rounded-[0.4rem] border border-gray-300 px-4 py-3 focus:border-[#FF5A5F] focus:ring-1 focus:ring-[#FF5A5F] outline-none disabled:bg-gray-100 disabled:cursor-not-allowed"
+                  disabled={isSubmitting}
+                />
+              </div>
             </div>
           </div>
 

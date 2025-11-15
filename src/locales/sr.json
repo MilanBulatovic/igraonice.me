@@ -35,7 +35,7 @@
       "search": "Pretraži",
       "city": "Grad",
       "neighborhood": "Naselje",
-      "anyCity": "Bilo koji grad",
+      "anyCity": "Svi gradovi",
       "anyNeighborhood": "Bilo koje naselje",
       "price": "Cena",
       "perHour": "po satu",
@@ -79,10 +79,12 @@
     "allPhotos": "Sve fotografije",
     "video": "Video",
     "noImage": "Nema slike",
+    "noCoordinates": "Koordinate nisu dostupne",
     "bookNow": "Rezerviši sada",
     "contactHost": "Kontaktiraj domaćina",
     "share": "Podeli",
-    "favorite": "Omiljeni"
+    "favorite": "Omiljeni",
+    "openInMaps": "Otvori u Google Maps"
   },
   "auth": {
     "signIn": "Prijavi se",
@@ -104,7 +106,12 @@
     "approve": "Odobri",
     "reject": "Odbij",
     "view": "Pregled",
-    "noPending": "Nema igraonica na čekanju"
+    "noPending": "Nema igraonica na čekanju",
+    "updateCoordinates": "Ažuriraj koordinate",
+    "updatingCoordinates": "Ažuriranje...",
+    "coordinatesUpdated": "Koordinate ažurirane",
+    "updated": "ažurirano",
+    "failed": "neuspešno"
   },
   "host": {
     "title": "Dodaj igraonicu",
@@ -127,6 +134,7 @@
     "hostName": "Ime domaćina",
     "additionalInfo": "Dodatne informacije",
     "additionalInfoOptional": "Dodatne informacije (opciono)",
+    "socialMedia": "Društvene mreže",
     "photos": "Fotografije",
     "video": "Video",
     "cancel": "Otkaži",
@@ -172,11 +180,17 @@
     "hosting": "Hosting",
     "hostYourSpace": "Postavite svoj prostor",
     "contactForListing": "Kontaktirajte nas za prikaz na sajtu",
+    "contactForCooperation": "Kontakt za saradnju",
     "resourceCenter": "Resursni centar",
-    "newsroom": "Vesti",
+    "newsroom": "Vijesti",
     "newFeatures": "Nove funkcije",
     "careers": "Karijere",
     "about": "O nama",
+    "links": "Linkovi",
+    "contact": "Kontakt",
+    "email": "info@igraonice.me",
+    "phone": "+382 XX XXX-XXX",
+    "address": "Crna Gora",
     "copyright": "© 2024 Playbnb, Inc. · Privatnost · Uslovi · Mapa sajta"
   },
   "profile": {
@@ -288,6 +302,36 @@
     "cta": {
       "viewList": "Pogledajte listu svih igraonica",
       "findNearest": "Pronađite najbližu igraonicu"
+    }
+  },
+  "contact": {
+    "title": "Kontaktirajte nas",
+    "description": "Imate pitanja, prijedloge ili želite da postavite svoju igraonicu? Javite nam se! Odgovorit ćemo vam što je prije moguće.",
+    "info": {
+      "title": "Kontakt informacije",
+      "email": "Email",
+      "phone": "Telefon",
+      "address": "Adresa"
+    },
+    "form": {
+      "name": "Ime",
+      "namePlaceholder": "Vaše ime",
+      "email": "Email",
+      "emailPlaceholder": "vas@email.com",
+      "subject": "Predmet",
+      "subjectPlaceholder": "O čemu želite da razgovaramo?",
+      "message": "Poruka",
+      "messagePlaceholder": "Vaša poruka...",
+      "required": "Obavezna polja",
+      "submit": "Pošalji poruku",
+      "submitting": "Šalje se..."
+    },
+    "success": {
+      "message": "Hvala vam! Vaša poruka je uspješno poslata. Odgovorit ćemo vam uskoro."
+    },
+    "errors": {
+      "submitFailed": "Neuspješno slanje poruke. Molimo pokušajte ponovo.",
+      "somethingWentWrong": "Nešto je pošlo po zlu. Molimo pokušajte ponovo."
     }
   }
 }

@@ -12,79 +12,14 @@ export default function Footer() {
     <footer className="border-t border-gray-200 bg-gray-50">
       <div className="max-w-7xl mx-auto px-6 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+          {/* Prva kolona - Logo */}
           <div>
-            <h3 className="font-semibold text-gray-900 mb-4">{t("footer.support")}</h3>
-            <ul className="space-y-2 text-sm text-gray-600">
-              <li>
-                <a href="#" className="hover:text-gray-900">
-                  {t("footer.helpCenter")}
-                </a>
-              </li>
-              <li>
-                <a href="#" className="hover:text-gray-900">
-                  {t("footer.safetyInfo")}
-                </a>
-              </li>
-              <li>
-                <a href="#" className="hover:text-gray-900">
-                  {t("footer.cancellationOptions")}
-                </a>
-              </li>
-            </ul>
+            <h3 className="font-semibold text-gray-900 mb-4 text-2xl">igraonice.me</h3>
           </div>
+
+          {/* Druga kolona - Linkovi */}
           <div>
-            <h3 className="font-semibold text-gray-900 mb-4">{t("footer.community")}</h3>
-            <ul className="space-y-2 text-sm text-gray-600">
-              <li>
-                <a href="#" className="hover:text-gray-900">
-                  Playbnb.org
-                </a>
-              </li>
-              <li>
-                <a href="#" className="hover:text-gray-900">
-                  {t("footer.hostingResources")}
-                </a>
-              </li>
-              <li>
-                <a href="#" className="hover:text-gray-900">
-                  {t("footer.communityForum")}
-                </a>
-              </li>
-            </ul>
-          </div>
-          <div>
-            <h3 className="font-semibold text-gray-900 mb-4">{t("footer.hosting")}</h3>
-            <ul className="space-y-2 text-sm text-gray-600">
-              <li>
-                <button
-                  onClick={() => navigate("/host")}
-                  className="hover:text-gray-900"
-                >
-                  {t("footer.hostYourSpace")}
-                </button>
-              </li>
-              <li>
-                <a 
-                  href="mailto:info@playbnb.com?subject=Zahtjev za prikaz playroom-a na sajtu" 
-                  className="hover:text-gray-900 font-medium text-[#FF5A5F]"
-                >
-                  {t("footer.contactForListing")}
-                </a>
-              </li>
-              <li>
-                <a href="#" className="hover:text-gray-900">
-                  {t("footer.resourceCenter")}
-                </a>
-              </li>
-              <li>
-                <a href="#" className="hover:text-gray-900">
-                  {t("footer.communityForum")}
-                </a>
-              </li>
-            </ul>
-          </div>
-          <div>
-            <h3 className="font-semibold text-gray-900 mb-4">igraonice.me</h3>
+            <h3 className="font-semibold text-gray-900 mb-4">{t("footer.links")}</h3>
             <ul className="space-y-2 text-sm text-gray-600">
               <li>
                 <button
@@ -95,19 +30,63 @@ export default function Footer() {
                 </button>
               </li>
               <li>
+                <button
+                  onClick={() => navigate("/contact")}
+                  className="hover:text-gray-900 text-left"
+                >
+                  {t("footer.contact")}
+                </button>
+              </li>
+              <li>
                 <a href="#" className="hover:text-gray-900">
                   {t("footer.newsroom")}
                 </a>
               </li>
+            </ul>
+          </div>
+
+          {/* Treća kolona - Hosting */}
+          <div>
+            <h3 className="font-semibold text-gray-900 mb-4">{t("footer.hosting")}</h3>
+            <ul className="space-y-2 text-sm text-gray-600">
               <li>
-                <a href="#" className="hover:text-gray-900">
-                  {t("footer.newFeatures")}
+                <button
+                  onClick={() => navigate("/host")}
+                  className="hover:text-gray-900 text-left"
+                >
+                  {t("footer.hostYourSpace")}
+                </button>
+              </li>
+              <li>
+                <a 
+                  href={`mailto:${t("footer.email")}?subject=${t("footer.contactForCooperation")}`}
+                  className="hover:text-gray-900"
+                >
+                  {t("footer.contactForCooperation")}
                 </a>
               </li>
               <li>
-                <a href="#" className="hover:text-gray-900">
-                  {t("footer.careers")}
+                <span className="text-gray-600">Web sajtovi i aplikacije izrada</span>
+              </li>
+            </ul>
+          </div>
+
+          {/* Četvrta kolona - Kontakt */}
+          <div>
+            <h3 className="font-semibold text-gray-900 mb-4">{t("footer.contact")}</h3>
+            <ul className="space-y-2 text-sm text-gray-600">
+              <li>
+                <a href={`mailto:${t("footer.email")}`} className="hover:text-gray-900">
+                  {t("footer.email")}
                 </a>
+              </li>
+              <li>
+                <a href={`tel:${t("footer.phone")}`} className="hover:text-gray-900">
+                  {t("footer.phone")}
+                </a>
+              </li>
+              <li className="text-gray-600">
+                {t("footer.address")}
               </li>
             </ul>
           </div>
@@ -116,7 +95,7 @@ export default function Footer() {
         <div className="border-t border-gray-200 mt-8 pt-8">
           <div className="flex flex-col md:flex-row justify-between items-center">
             <div className="text-sm text-gray-600">
-              <span>© 2024 igraonice.me</span>
+              <span>© {new Date().getFullYear()} igraonice.me</span>
               <span className="mx-2">·</span>
               <a href="/privacy" className="hover:text-gray-900 hover:underline">
                 {t("sitemap.privacy")}
@@ -125,14 +104,6 @@ export default function Footer() {
               <a href="/terms" className="hover:text-gray-900 hover:underline">
                 {t("sitemap.terms")}
               </a>
-            </div>
-            <div className="flex items-center space-x-4 mt-4 md:mt-0">
-              <button className="text-sm text-gray-600 hover:text-gray-900">
-                English (US)
-              </button>
-              <button className="text-sm text-gray-600 hover:text-gray-900">
-                $ USD
-              </button>
             </div>
           </div>
         </div>

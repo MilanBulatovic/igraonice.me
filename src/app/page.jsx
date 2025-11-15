@@ -11,7 +11,7 @@ import {
   X,
   Play,
 } from "lucide-react";
-import { APIProvider, Map, Marker } from "@vis.gl/react-google-maps";
+import { APIProvider, Map, Marker, AdvancedMarker } from "@vis.gl/react-google-maps";
 import { useNavigate, useLocation } from "react-router";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
@@ -94,7 +94,7 @@ const getVideoThumbnail = (videoUrl) => {
 
 
 
-const ITEMS_PER_PAGE = 4; // Number of playrooms per page
+const ITEMS_PER_PAGE = 12; // Number of playrooms per page
 
 export default function PlayroomsPage() {
   const navigate = useNavigate();
@@ -114,6 +114,8 @@ export default function PlayroomsPage() {
   const [currentOffset, setCurrentOffset] = useState(0);
   const observerTarget = useRef(null);
   const isFetchingRef = useRef(false);
+  const [allPlayroomsForMap, setAllPlayroomsForMap] = useState([]);
+  const [isLoadingMapPlayrooms, setIsLoadingMapPlayrooms] = useState(false);
 
   // Test skeleton loader - remove this in production
   // Set to true to see skeleton loaders
@@ -164,31 +166,23 @@ export default function PlayroomsPage() {
       amenities = playroom.amenities;
     }
     
-    // Format location: remove country and show only city and neighborhood/address
-    const formatLocation = (location, address) => {
+    // Format location: show city and neighborhood
+    const formatLocation = (location, neighborhood) => {
       if (!location) return "Unknown Location";
       
       // Remove ", Montenegro" from location
       const city = location.replace(/, Montenegro$/, "").trim();
       
-      // Extract neighborhood from address (format: "Neighborhood, Street Address")
-      if (address) {
-        const addressParts = address.split(',').map(part => part.trim());
-        if (addressParts.length > 1) {
-          // Has neighborhood: "Neighborhood, Street"
-          const neighborhood = addressParts[0];
-          return `${city} • ${neighborhood}`;
-        } else {
-          // No neighborhood, just street
-          return `${city} • ${address}`;
-        }
+      // Show neighborhood if available
+      if (neighborhood && neighborhood.trim()) {
+        return `${city} • ${neighborhood.trim()}`;
       }
       
-      // No address, just city
+      // No neighborhood, just city
       return city;
     };
     
-    const formattedLocation = formatLocation(playroom.location, playroom.address);
+    const formattedLocation = formatLocation(playroom.location, playroom.neighborhood);
     
     return {
       id: playroom.id,
@@ -216,13 +210,11 @@ export default function PlayroomsPage() {
   // Fetch playrooms from API
   const fetchPlayrooms = useCallback(async (offset = 0, append = false) => {
     if (isFetchingRef.current) {
-      console.log('[Playrooms] Already fetching, skipping...');
       return;
     }
     
     try {
       isFetchingRef.current = true;
-      console.log('[Playrooms] Starting fetch:', { offset, append, selectedCity, selectedNeighborhood, searchTerm });
       
       if (append) {
         setIsLoadingMore(true);
@@ -238,7 +230,7 @@ export default function PlayroomsPage() {
       });
       
       if (selectedCity && selectedCity !== 'all') {
-        queryParams.append('location', selectedCity);
+        queryParams.append('location', `${selectedCity}, Montenegro`);
       }
       
       if (selectedNeighborhood && selectedNeighborhood !== 'all') {
@@ -250,15 +242,7 @@ export default function PlayroomsPage() {
       }
       
       const apiUrl = `/api/playrooms?${queryParams.toString()}`;
-      console.log('[Playrooms] Fetching from:', apiUrl);
-      
       const response = await fetch(apiUrl);
-      
-      console.log('[Playrooms] Response status:', response.status, response.statusText);
-      console.log('[Playrooms] Response headers:', {
-        contentType: response.headers.get('content-type'),
-        contentLength: response.headers.get('content-length')
-      });
       
       if (!response.ok) {
         const errorText = await response.text();
@@ -275,13 +259,6 @@ export default function PlayroomsPage() {
       }
       
       const data = await response.json();
-      console.log('[Playrooms] Raw API data:', data);
-      console.log('[Playrooms] API response:', { 
-        count: Array.isArray(data) ? data.length : 'not an array',
-        isArray: Array.isArray(data),
-        dataType: typeof data,
-        firstItem: Array.isArray(data) && data.length > 0 ? data[0] : null
-      });
       
       // Handle case where API returns error object instead of array
       if (!Array.isArray(data)) {
@@ -294,7 +271,6 @@ export default function PlayroomsPage() {
       
       // Transform API data
       const transformedPlayrooms = data.map(transformPlayroom);
-      console.log('[Playrooms] Transformed playrooms:', transformedPlayrooms.length);
       
       // Check if we have more data
       if (data.length < ITEMS_PER_PAGE) {
@@ -325,24 +301,82 @@ export default function PlayroomsPage() {
 
   // Initial fetch - debounced for search
   useEffect(() => {
-    console.log('[Playrooms] useEffect triggered:', { selectedCity, selectedNeighborhood, searchTerm });
     setCurrentOffset(0);
     setHasMore(true);
-    // Reset playrooms state before fetching
+    // Reset playrooms state before fetching and show loading
     setPlayrooms([]);
+    setIsLoadingPlayrooms(true); // Show skeleton immediately when filters change
     
     // Debounce search to avoid too many API calls
     const timeoutId = setTimeout(() => {
-      console.log('[Playrooms] Calling fetchPlayrooms after debounce');
       fetchPlayrooms(0, false);
     }, searchTerm ? 500 : 0); // 500ms delay for search, immediate for city change
     
     return () => {
-      console.log('[Playrooms] Cleanup timeout');
       clearTimeout(timeoutId);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedCity, selectedNeighborhood, searchTerm]); // Re-fetch when city, neighborhood or search changes
+
+  // Fetch all playrooms with coordinates for map view
+  const fetchAllPlayroomsForMap = useCallback(async () => {
+    if (isLoadingMapPlayrooms) return;
+    
+    try {
+      setIsLoadingMapPlayrooms(true);
+      
+      // Fetch all playrooms with coordinates in batches to get all results
+      let allPlayrooms = [];
+      let offset = 0;
+      const batchSize = 200; // Increased batch size for better performance
+      let hasMore = true;
+      
+      while (hasMore) {
+        // Use hasCoordinates=true parameter to filter on backend
+        const url = `/api/playrooms?status=approved&hasCoordinates=true&limit=${batchSize}&offset=${offset}`;
+        
+        const response = await fetch(url);
+        
+        if (!response.ok) {
+          throw new Error(`Failed to fetch playrooms for map: ${response.status}`);
+        }
+        
+        const data = await response.json();
+        if (!Array.isArray(data)) {
+          throw new Error('Invalid response format from API');
+        }
+        
+        if (data.length === 0) {
+          hasMore = false;
+        } else {
+          // Transform API data - all returned playrooms already have coordinates
+          const transformedPlayrooms = data.map(transformPlayroom);
+          allPlayrooms = [...allPlayrooms, ...transformedPlayrooms];
+          offset += batchSize;
+          
+          // If we got less than batchSize, we've reached the end
+          if (data.length < batchSize) {
+            hasMore = false;
+          }
+        }
+      }
+      
+      // All playrooms from API already have coordinates, no need to filter
+      setAllPlayroomsForMap(allPlayrooms);
+    } catch (error) {
+      console.error('Error fetching playrooms for map:', error);
+      setAllPlayroomsForMap([]);
+    } finally {
+      setIsLoadingMapPlayrooms(false);
+    }
+  }, [transformPlayroom, isLoadingMapPlayrooms]);
+
+  // Fetch all playrooms for map when switching to map view
+  useEffect(() => {
+    if (viewMode === 'map' && allPlayroomsForMap.length === 0 && !isLoadingMapPlayrooms) {
+      fetchAllPlayroomsForMap();
+    }
+  }, [viewMode, allPlayroomsForMap.length, isLoadingMapPlayrooms, fetchAllPlayroomsForMap]);
 
   // Load more playrooms
   const loadMore = useCallback(() => {
@@ -392,19 +426,19 @@ export default function PlayroomsPage() {
 
   const cities = [
     "all",
-    "Podgorica, Montenegro",
-    "Budva, Montenegro",
-    "Kotor, Montenegro",
-    "Tivat, Montenegro",
-    "Nikšić, Montenegro",
-    "Herceg Novi, Montenegro",
-    "Cetinje, Montenegro",
-    "Bar, Montenegro",
+    "Podgorica",
+    "Budva",
+    "Kotor",
+    "Tivat",
+    "Nikšić",
+    "Herceg Novi",
+    "Cetinje",
+    "Bar",
   ];
 
   // Map of neighborhoods by city
   const neighborhoodsByCity = {
-    "Podgorica, Montenegro": [
+    "Podgorica": [
       "all",
       "Centar",
       "Stara Varoš",
@@ -417,7 +451,7 @@ export default function PlayroomsPage() {
       "Konik",
       "Donja Gorica",
     ],
-    "Budva, Montenegro": [
+    "Budva": [
       "all",
       "Stari Grad",
       "Bečići",
@@ -428,7 +462,7 @@ export default function PlayroomsPage() {
       "Jaz",
       "Mogren",
     ],
-    "Kotor, Montenegro": [
+    "Kotor": [
       "all",
       "Stari Grad",
       "Dobrota",
@@ -438,7 +472,7 @@ export default function PlayroomsPage() {
       "Risan",
       "Orahovac",
     ],
-    "Tivat, Montenegro": [
+    "Tivat": [
       "all",
       "Centar",
       "Krtoli",
@@ -448,7 +482,7 @@ export default function PlayroomsPage() {
       "Donja Lastva",
       "Gornja Lastva",
     ],
-    "Nikšić, Montenegro": [
+    "Nikšić": [
       "all",
       "Centar",
       "Trebaljevo",
@@ -457,7 +491,7 @@ export default function PlayroomsPage() {
       "Humci",
       "Gradac",
     ],
-    "Herceg Novi, Montenegro": [
+    "Herceg Novi": [
       "all",
       "Stari Grad",
       "Igalo",
@@ -467,14 +501,14 @@ export default function PlayroomsPage() {
       "Topla",
       "Savina",
     ],
-    "Cetinje, Montenegro": [
+    "Cetinje": [
       "all",
       "Centar",
       "Rijeka Crnojevića",
       "Njeguši",
       "Lovćen",
     ],
-    "Bar, Montenegro": [
+    "Bar": [
       "all",
       "Stari Bar",
       "Centar",
@@ -571,11 +605,14 @@ export default function PlayroomsPage() {
                   className="w-full rounded-[0.4rem] border border-gray-300 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <option value="all">{t("common.labels.anyNeighborhood")}</option>
-                  {selectedCity && selectedCity !== "all" && neighborhoodsByCity[selectedCity]?.filter(n => n !== "all").map((neighborhood) => (
-                    <option key={neighborhood} value={neighborhood}>
-                      {neighborhood}
-                    </option>
-                  ))}
+                  {selectedCity && selectedCity !== "all" && (() => {
+                    const cityKey = selectedCity.replace(/, Montenegro$/, "");
+                    return neighborhoodsByCity[cityKey]?.filter(n => n !== "all").map((neighborhood) => (
+                      <option key={neighborhood} value={neighborhood}>
+                        {neighborhood}
+                      </option>
+                    ));
+                  })()}
                 </select>
               </div>
             </div>
@@ -585,14 +622,61 @@ export default function PlayroomsPage() {
       )}
 
       {/* Filter Bar */}
-      <div className="sticky top-20 z-40 bg-white border-b border-gray-200">
+      <div className="sticky top-16 md:top-16 z-40 bg-white border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-6 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-8">
-                  <div className="flex items-center space-x-2 text-sm text-gray-600">
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center space-x-4 lg:space-x-8 flex-1 min-w-0">
+              <div className="flex items-center space-x-2 text-sm text-gray-600">
                 <span className="font-medium">
                   {filteredPlayrooms.length} {t("playroom.title")}s
                 </span>
+              </div>
+
+              {/* Desktop Filters - same design as Header */}
+              <div className="hidden md:flex items-center border border-gray-300 rounded-full shadow-sm hover:shadow-md transition-shadow flex-shrink-0">
+                <div className="flex items-center px-4 lg:px-6 py-3 border-r border-gray-300">
+                  <input
+                    type="text"
+                    placeholder={t("common.labels.search")}
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="text-sm font-medium focus:outline-none bg-transparent w-24 lg:min-w-[100px]"
+                  />
+                </div>
+                <div className="px-4 lg:px-6 py-3 border-r border-gray-300">
+                  <select
+                    value={selectedCity}
+                    onChange={(e) => {
+                      setSelectedCity(e.target.value);
+                      setSelectedNeighborhood("all");
+                    }}
+                    className="text-sm font-medium focus:outline-none bg-transparent"
+                  >
+                    {cities.map((city) => (
+                      <option key={city} value={city}>
+                        {city === "all" ? t("common.labels.anyCity") : city}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="px-4 lg:px-6 py-3">
+                  <select
+                    value={selectedNeighborhood}
+                    onChange={(e) => setSelectedNeighborhood(e.target.value)}
+                    disabled={!selectedCity || selectedCity === "all"}
+                    className="text-sm font-medium focus:outline-none bg-transparent disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <option value="all">{t("common.labels.anyNeighborhood")}</option>
+                    {selectedCity && selectedCity !== "all" && (() => {
+                      const cityKey = selectedCity.replace(/, Montenegro$/, "");
+                      return neighborhoodsByCity[cityKey]?.filter(n => n !== "all").map((neighborhood) => (
+                        <option key={neighborhood} value={neighborhood}>
+                          {neighborhood}
+                        </option>
+                      ));
+                    })()}
+                  </select>
+                </div>
               </div>
             </div>
 
@@ -697,7 +781,7 @@ export default function PlayroomsPage() {
                 <>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                     {isLoadingPlayrooms ? (
-                      // Show skeleton loaders while loading
+                      // Show skeleton loaders while loading/filtering
                       Array.from({ length: 8 }).map((_, index) => (
                         <PlayroomCardSkeleton key={`skeleton-${index}`} />
                       ))
@@ -774,7 +858,10 @@ export default function PlayroomsPage() {
                     </div>
                   </div>
 
-                  <p className="text-sm text-gray-600">{playroom.distance}</p>
+                  <div className="flex items-center gap-1.5">
+                    <MapPin size={14} className="text-gray-500 flex-shrink-0" />
+                    <p className="text-sm text-gray-600">{playroom.distance}</p>
+                  </div>
 
                   <div className="pt-1">
                     <span className="text-sm font-semibold text-gray-900">
@@ -817,16 +904,27 @@ export default function PlayroomsPage() {
               <Map
                 style={{ width: "100%", height: "100%" }}
                 defaultCenter={{ lat: 42.4304, lng: 18.7717 }}
-                defaultZoom={8}
+                defaultZoom={7}
+                minZoom={6}
+                maxZoom={18}
                 gestureHandling={"greedy"}
               >
-                {filteredPlayrooms.map((playroom) => (
-                  <Marker
-                    key={playroom.id}
-                    position={playroom.coordinates}
-                    onClick={() => navigateToDetails(playroom.id)}
-                  />
-                ))}
+                {allPlayroomsForMap.length > 0 ? (
+                  allPlayroomsForMap.map((playroom) => (
+                    <Marker
+                      key={`marker-${playroom.id}`}
+                      position={playroom.coordinates}
+                      title={playroom.name}
+                      onClick={() => navigateToDetails(playroom.id)}
+                    />
+                  ))
+                ) : !isLoadingMapPlayrooms ? (
+                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                    <div className="bg-white/90 px-4 py-2 rounded-lg shadow-md">
+                      <p className="text-gray-600 text-sm">{t("common.messages.noPlayroomsFound")}</p>
+                    </div>
+                  </div>
+                ) : null}
               </Map>
             </APIProvider>
           </div>

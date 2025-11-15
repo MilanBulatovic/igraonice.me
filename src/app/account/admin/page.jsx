@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router";
-import { Check, X, Eye, Loader2, X as XIcon } from "lucide-react";
+import { Check, X, Eye, Loader2, X as XIcon, MapPin } from "lucide-react";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import useUser from "@/utils/useUser";
@@ -18,6 +18,7 @@ export default function AdminPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState(null);
   const [selectedPlayroom, setSelectedPlayroom] = useState(null);
+  const [isUpdatingCoordinates, setIsUpdatingCoordinates] = useState(false);
 
   // Redirect if not admin
   useEffect(() => {
@@ -92,6 +93,34 @@ export default function AdminPage() {
     setSelectedPlayroom(playroom);
   };
 
+  const updateCoordinates = async () => {
+    try {
+      setIsUpdatingCoordinates(true);
+      const response = await fetch("/api/admin/update-coordinates", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Failed to update coordinates");
+      }
+
+      const data = await response.json();
+      showSuccessToast(
+        `${t("admin.coordinatesUpdated")}: ${data.updated} ${t("admin.updated")}, ${data.failed} ${t("admin.failed")}`
+      );
+    } catch (error) {
+      console.error("Error updating coordinates:", error);
+      showErrorToast(error.message || t("common.messages.error"));
+    } finally {
+      setIsUpdatingCoordinates(false);
+    }
+  };
+
+
   // Show loading while checking user
   if (userLoading) {
     return (
@@ -117,12 +146,33 @@ export default function AdminPage() {
       <Header />
       <div className="max-w-7xl mx-auto px-3 sm:px-4 py-4 sm:py-6">
         <div className="mb-3 sm:mb-4">
-          <h1 className="text-xl sm:text-2xl font-semibold text-gray-900 mb-1">
-            {t("admin.title")}
-          </h1>
-          <p className="text-xs sm:text-sm text-gray-600">
-            {t("admin.pendingPlayrooms")}
-          </p>
+          <div className="flex items-center justify-between mb-1">
+            <div>
+              <h1 className="text-xl sm:text-2xl font-semibold text-gray-900">
+                {t("admin.title")}
+              </h1>
+              <p className="text-xs sm:text-sm text-gray-600 mt-1">
+                {t("admin.pendingPlayrooms")}
+              </p>
+            </div>
+            <button
+              onClick={updateCoordinates}
+              disabled={isUpdatingCoordinates}
+              className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {isUpdatingCoordinates ? (
+                <>
+                  <Loader2 size={18} className="animate-spin" />
+                  <span>{t("admin.updatingCoordinates")}</span>
+                </>
+              ) : (
+                <>
+                  <MapPin size={18} />
+                  <span>{t("admin.updateCoordinates")}</span>
+                </>
+              )}
+            </button>
+          </div>
         </div>
 
         {isLoading ? (

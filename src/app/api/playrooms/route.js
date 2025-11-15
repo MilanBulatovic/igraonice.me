@@ -7,6 +7,7 @@ export async function GET(request) {
     const location = searchParams.get("location");
     const neighborhood = searchParams.get("neighborhood"); // Neighborhood filter
     const search = searchParams.get("search"); // Search term for name, address, location
+    const hasCoordinates = searchParams.get("hasCoordinates") === "true"; // Filter for playrooms with coordinates
     const limit = parseInt(searchParams.get("limit") || "50");
     const offset = parseInt(searchParams.get("offset") || "0");
 
@@ -31,254 +32,508 @@ export async function GET(request) {
     // Case 1: location + neighborhood + search
     if (location && location !== "all" && neighborhood && neighborhood !== "all" && search && search.trim()) {
       const searchTerm = `%${search.trim()}%`;
-      const neighborhoodTerm = `%${neighborhood}%`;
-      query = sql`
-        WITH paginated_playrooms AS (
-          SELECT p.*
-          FROM playrooms p
-          WHERE p.status = ANY(${statuses}) 
-            AND p.location = ${location}
-            AND p.address ILIKE ${neighborhoodTerm}
-            AND (
-              p.name ILIKE ${searchTerm} OR 
-              p.address ILIKE ${searchTerm} OR 
-              p.location ILIKE ${searchTerm}
-            )
-          ORDER BY p.created_at DESC
-          LIMIT ${limit} OFFSET ${offset}
-        )
-        SELECT 
-          p.*,
-          u.name as host_name,
-          u.email as host_email,
-          COALESCE(
-            json_agg(
-              DISTINCT jsonb_build_object(
-                'id', pi.id,
-                'url', pi.image_url,
-                'order', pi.image_order
+      if (hasCoordinates) {
+        query = sql`
+          WITH paginated_playrooms AS (
+            SELECT p.*
+            FROM playrooms p
+            WHERE p.status = ANY(${statuses}) 
+              AND p.location = ${location}
+              AND p.neighborhood = ${neighborhood}
+              AND (
+                p.name ILIKE ${searchTerm} OR 
+                p.address ILIKE ${searchTerm} OR 
+                p.location ILIKE ${searchTerm}
               )
-            ) FILTER (WHERE pi.id IS NOT NULL),
-            '[]'::json
-          ) as images,
-          COALESCE(
-            json_agg(
-              DISTINCT pa.amenity_type
-            ) FILTER (WHERE pa.amenity_type IS NOT NULL),
-            '[]'::json
-          ) as amenities
-        FROM paginated_playrooms p
-        LEFT JOIN auth_users u ON p.user_id = u.id
-        LEFT JOIN playroom_images pi ON p.id = pi.playroom_id
-        LEFT JOIN playroom_amenities pa ON p.id = pa.playroom_id
-        GROUP BY p.id, p.name, p.location, p.address, p.description, p.age_range, p.capacity, p.price, p.phone, p.host_name, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.additional_info, u.name, u.email
-        ORDER BY p.created_at DESC
-      `;
+              AND p.coordinates_lat IS NOT NULL AND p.coordinates_lng IS NOT NULL
+            ORDER BY p.created_at DESC
+            LIMIT ${limit} OFFSET ${offset}
+          )
+          SELECT 
+            p.*,
+            u.name as host_name,
+            u.email as host_email,
+            COALESCE(
+              json_agg(
+                DISTINCT jsonb_build_object(
+                  'id', pi.id,
+                  'url', pi.image_url,
+                  'order', pi.image_order
+                )
+              ) FILTER (WHERE pi.id IS NOT NULL),
+              '[]'::json
+            ) as images,
+            COALESCE(
+              json_agg(
+                DISTINCT pa.amenity_type
+              ) FILTER (WHERE pa.amenity_type IS NOT NULL),
+              '[]'::json
+            ) as amenities
+          FROM paginated_playrooms p
+          LEFT JOIN auth_users u ON p.user_id = u.id
+          LEFT JOIN playroom_images pi ON p.id = pi.playroom_id
+          LEFT JOIN playroom_amenities pa ON p.id = pa.playroom_id
+          GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.host_name, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.additional_info, p.instagram_url, p.facebook_url, u.name, u.email
+          ORDER BY p.created_at DESC
+        `;
+      } else {
+        query = sql`
+          WITH paginated_playrooms AS (
+            SELECT p.*
+            FROM playrooms p
+            WHERE p.status = ANY(${statuses}) 
+              AND p.location = ${location}
+              AND p.neighborhood = ${neighborhood}
+              AND (
+                p.name ILIKE ${searchTerm} OR 
+                p.address ILIKE ${searchTerm} OR 
+                p.location ILIKE ${searchTerm}
+              )
+            ORDER BY p.created_at DESC
+            LIMIT ${limit} OFFSET ${offset}
+          )
+          SELECT 
+            p.*,
+            u.name as host_name,
+            u.email as host_email,
+            COALESCE(
+              json_agg(
+                DISTINCT jsonb_build_object(
+                  'id', pi.id,
+                  'url', pi.image_url,
+                  'order', pi.image_order
+                )
+              ) FILTER (WHERE pi.id IS NOT NULL),
+              '[]'::json
+            ) as images,
+            COALESCE(
+              json_agg(
+                DISTINCT pa.amenity_type
+              ) FILTER (WHERE pa.amenity_type IS NOT NULL),
+              '[]'::json
+            ) as amenities
+          FROM paginated_playrooms p
+          LEFT JOIN auth_users u ON p.user_id = u.id
+          LEFT JOIN playroom_images pi ON p.id = pi.playroom_id
+          LEFT JOIN playroom_amenities pa ON p.id = pa.playroom_id
+          GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.host_name, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.additional_info, p.instagram_url, p.facebook_url, u.name, u.email
+          ORDER BY p.created_at DESC
+        `;
+      }
     } 
     // Case 2: location + neighborhood (no search)
     else if (location && location !== "all" && neighborhood && neighborhood !== "all") {
       const neighborhoodTerm = `%${neighborhood}%`;
-      query = sql`
-        WITH paginated_playrooms AS (
-          SELECT p.*
-          FROM playrooms p
-          WHERE p.status = ANY(${statuses}) 
-            AND p.location = ${location}
-            AND p.address ILIKE ${neighborhoodTerm}
+      if (hasCoordinates) {
+        query = sql`
+          WITH paginated_playrooms AS (
+            SELECT p.*
+            FROM playrooms p
+            WHERE p.status = ANY(${statuses}) 
+              AND p.location = ${location}
+              AND p.neighborhood = ${neighborhood}
+              AND p.coordinates_lat IS NOT NULL AND p.coordinates_lng IS NOT NULL
+            ORDER BY p.created_at DESC
+            LIMIT ${limit} OFFSET ${offset}
+          )
+          SELECT 
+            p.*,
+            u.name as host_name,
+            u.email as host_email,
+            COALESCE(
+              json_agg(
+                DISTINCT jsonb_build_object(
+                  'id', pi.id,
+                  'url', pi.image_url,
+                  'order', pi.image_order
+                )
+              ) FILTER (WHERE pi.id IS NOT NULL),
+              '[]'::json
+            ) as images,
+            COALESCE(
+              json_agg(
+                DISTINCT pa.amenity_type
+              ) FILTER (WHERE pa.amenity_type IS NOT NULL),
+              '[]'::json
+            ) as amenities
+          FROM paginated_playrooms p
+          LEFT JOIN auth_users u ON p.user_id = u.id
+          LEFT JOIN playroom_images pi ON p.id = pi.playroom_id
+          LEFT JOIN playroom_amenities pa ON p.id = pa.playroom_id
+          GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.host_name, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.additional_info, p.instagram_url, p.facebook_url, u.name, u.email
           ORDER BY p.created_at DESC
-          LIMIT ${limit} OFFSET ${offset}
-        )
-        SELECT 
-          p.*,
-          u.name as host_name,
-          u.email as host_email,
-          COALESCE(
-            json_agg(
-              DISTINCT jsonb_build_object(
-                'id', pi.id,
-                'url', pi.image_url,
-                'order', pi.image_order
-              )
-            ) FILTER (WHERE pi.id IS NOT NULL),
-            '[]'::json
-          ) as images,
-          COALESCE(
-            json_agg(
-              DISTINCT pa.amenity_type
-            ) FILTER (WHERE pa.amenity_type IS NOT NULL),
-            '[]'::json
-          ) as amenities
-        FROM paginated_playrooms p
-        LEFT JOIN auth_users u ON p.user_id = u.id
-        LEFT JOIN playroom_images pi ON p.id = pi.playroom_id
-        LEFT JOIN playroom_amenities pa ON p.id = pa.playroom_id
-        GROUP BY p.id, p.name, p.location, p.address, p.description, p.age_range, p.capacity, p.price, p.phone, p.host_name, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.additional_info, u.name, u.email
-        ORDER BY p.created_at DESC
-      `;
+        `;
+      } else {
+        query = sql`
+          WITH paginated_playrooms AS (
+            SELECT p.*
+            FROM playrooms p
+            WHERE p.status = ANY(${statuses}) 
+              AND p.location = ${location}
+              AND p.neighborhood = ${neighborhood}
+            ORDER BY p.created_at DESC
+            LIMIT ${limit} OFFSET ${offset}
+          )
+          SELECT 
+            p.*,
+            u.name as host_name,
+            u.email as host_email,
+            COALESCE(
+              json_agg(
+                DISTINCT jsonb_build_object(
+                  'id', pi.id,
+                  'url', pi.image_url,
+                  'order', pi.image_order
+                )
+              ) FILTER (WHERE pi.id IS NOT NULL),
+              '[]'::json
+            ) as images,
+            COALESCE(
+              json_agg(
+                DISTINCT pa.amenity_type
+              ) FILTER (WHERE pa.amenity_type IS NOT NULL),
+              '[]'::json
+            ) as amenities
+          FROM paginated_playrooms p
+          LEFT JOIN auth_users u ON p.user_id = u.id
+          LEFT JOIN playroom_images pi ON p.id = pi.playroom_id
+          LEFT JOIN playroom_amenities pa ON p.id = pa.playroom_id
+          GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.host_name, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.additional_info, p.instagram_url, p.facebook_url, u.name, u.email
+          ORDER BY p.created_at DESC
+        `;
+      }
     }
     // Case 3: location + search (no neighborhood)
     else if (location && location !== "all" && search && search.trim()) {
       // Both location and search filters
       const searchTerm = `%${search.trim()}%`;
-      query = sql`
-        WITH paginated_playrooms AS (
-          SELECT p.*
-          FROM playrooms p
-          WHERE p.status = ANY(${statuses}) 
-            AND p.location = ${location}
-            AND (
-              p.name ILIKE ${searchTerm} OR 
-              p.address ILIKE ${searchTerm} OR 
-              p.location ILIKE ${searchTerm}
-            )
-          ORDER BY p.created_at DESC
-          LIMIT ${limit} OFFSET ${offset}
-        )
-        SELECT 
-          p.*,
-          u.name as host_name,
-          u.email as host_email,
-          COALESCE(
-            json_agg(
-              DISTINCT jsonb_build_object(
-                'id', pi.id,
-                'url', pi.image_url,
-                'order', pi.image_order
+      if (hasCoordinates) {
+        query = sql`
+          WITH paginated_playrooms AS (
+            SELECT p.*
+            FROM playrooms p
+            WHERE p.status = ANY(${statuses}) 
+              AND p.location = ${location}
+              AND (
+                p.name ILIKE ${searchTerm} OR 
+                p.address ILIKE ${searchTerm} OR 
+                p.location ILIKE ${searchTerm}
               )
-            ) FILTER (WHERE pi.id IS NOT NULL),
-            '[]'::json
-          ) as images,
-          COALESCE(
-            json_agg(
-              DISTINCT pa.amenity_type
-            ) FILTER (WHERE pa.amenity_type IS NOT NULL),
-            '[]'::json
-          ) as amenities
-        FROM paginated_playrooms p
-        LEFT JOIN auth_users u ON p.user_id = u.id
-        LEFT JOIN playroom_images pi ON p.id = pi.playroom_id
-        LEFT JOIN playroom_amenities pa ON p.id = pa.playroom_id
-        GROUP BY p.id, p.name, p.location, p.address, p.description, p.age_range, p.capacity, p.price, p.phone, p.host_name, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.additional_info, u.name, u.email
-        ORDER BY p.created_at DESC
-      `;
+              AND p.coordinates_lat IS NOT NULL AND p.coordinates_lng IS NOT NULL
+            ORDER BY p.created_at DESC
+            LIMIT ${limit} OFFSET ${offset}
+          )
+          SELECT 
+            p.*,
+            u.name as host_name,
+            u.email as host_email,
+            COALESCE(
+              json_agg(
+                DISTINCT jsonb_build_object(
+                  'id', pi.id,
+                  'url', pi.image_url,
+                  'order', pi.image_order
+                )
+              ) FILTER (WHERE pi.id IS NOT NULL),
+              '[]'::json
+            ) as images,
+            COALESCE(
+              json_agg(
+                DISTINCT pa.amenity_type
+              ) FILTER (WHERE pa.amenity_type IS NOT NULL),
+              '[]'::json
+            ) as amenities
+          FROM paginated_playrooms p
+          LEFT JOIN auth_users u ON p.user_id = u.id
+          LEFT JOIN playroom_images pi ON p.id = pi.playroom_id
+          LEFT JOIN playroom_amenities pa ON p.id = pa.playroom_id
+          GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.host_name, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.additional_info, p.instagram_url, p.facebook_url, u.name, u.email
+          ORDER BY p.created_at DESC
+        `;
+      } else {
+        query = sql`
+          WITH paginated_playrooms AS (
+            SELECT p.*
+            FROM playrooms p
+            WHERE p.status = ANY(${statuses}) 
+              AND p.location = ${location}
+              AND (
+                p.name ILIKE ${searchTerm} OR 
+                p.address ILIKE ${searchTerm} OR 
+                p.location ILIKE ${searchTerm}
+              )
+            ORDER BY p.created_at DESC
+            LIMIT ${limit} OFFSET ${offset}
+          )
+          SELECT 
+            p.*,
+            u.name as host_name,
+            u.email as host_email,
+            COALESCE(
+              json_agg(
+                DISTINCT jsonb_build_object(
+                  'id', pi.id,
+                  'url', pi.image_url,
+                  'order', pi.image_order
+                )
+              ) FILTER (WHERE pi.id IS NOT NULL),
+              '[]'::json
+            ) as images,
+            COALESCE(
+              json_agg(
+                DISTINCT pa.amenity_type
+              ) FILTER (WHERE pa.amenity_type IS NOT NULL),
+              '[]'::json
+            ) as amenities
+          FROM paginated_playrooms p
+          LEFT JOIN auth_users u ON p.user_id = u.id
+          LEFT JOIN playroom_images pi ON p.id = pi.playroom_id
+          LEFT JOIN playroom_amenities pa ON p.id = pa.playroom_id
+          GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.host_name, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.additional_info, p.instagram_url, p.facebook_url, u.name, u.email
+          ORDER BY p.created_at DESC
+        `;
+      }
     } else if (location && location !== "all") {
       // Only location filter
-      query = sql`
-        WITH paginated_playrooms AS (
-          SELECT p.*
-          FROM playrooms p
-          WHERE p.status = ANY(${statuses}) 
-            AND p.location = ${location}
+      if (hasCoordinates) {
+        query = sql`
+          WITH paginated_playrooms AS (
+            SELECT p.*
+            FROM playrooms p
+            WHERE p.status = ANY(${statuses}) 
+              AND p.location = ${location}
+              AND p.coordinates_lat IS NOT NULL AND p.coordinates_lng IS NOT NULL
+            ORDER BY p.created_at DESC
+            LIMIT ${limit} OFFSET ${offset}
+          )
+          SELECT 
+            p.*,
+            u.name as host_name,
+            u.email as host_email,
+            COALESCE(
+              json_agg(
+                DISTINCT jsonb_build_object(
+                  'id', pi.id,
+                  'url', pi.image_url,
+                  'order', pi.image_order
+                )
+              ) FILTER (WHERE pi.id IS NOT NULL),
+              '[]'::json
+            ) as images,
+            COALESCE(
+              json_agg(
+                DISTINCT pa.amenity_type
+              ) FILTER (WHERE pa.amenity_type IS NOT NULL),
+              '[]'::json
+            ) as amenities
+          FROM paginated_playrooms p
+          LEFT JOIN auth_users u ON p.user_id = u.id
+          LEFT JOIN playroom_images pi ON p.id = pi.playroom_id
+          LEFT JOIN playroom_amenities pa ON p.id = pa.playroom_id
+          GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.host_name, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.additional_info, p.instagram_url, p.facebook_url, u.name, u.email
           ORDER BY p.created_at DESC
-          LIMIT ${limit} OFFSET ${offset}
-        )
-        SELECT 
-          p.*,
-          u.name as host_name,
-          u.email as host_email,
-          COALESCE(
-            json_agg(
-              DISTINCT jsonb_build_object(
-                'id', pi.id,
-                'url', pi.image_url,
-                'order', pi.image_order
-              )
-            ) FILTER (WHERE pi.id IS NOT NULL),
-            '[]'::json
-          ) as images,
-          COALESCE(
-            json_agg(
-              DISTINCT pa.amenity_type
-            ) FILTER (WHERE pa.amenity_type IS NOT NULL),
-            '[]'::json
-          ) as amenities
-        FROM paginated_playrooms p
-        LEFT JOIN auth_users u ON p.user_id = u.id
-        LEFT JOIN playroom_images pi ON p.id = pi.playroom_id
-        LEFT JOIN playroom_amenities pa ON p.id = pa.playroom_id
-        GROUP BY p.id, p.name, p.location, p.address, p.description, p.age_range, p.capacity, p.price, p.phone, p.host_name, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.additional_info, u.name, u.email
-        ORDER BY p.created_at DESC
-      `;
+        `;
+      } else {
+        query = sql`
+          WITH paginated_playrooms AS (
+            SELECT p.*
+            FROM playrooms p
+            WHERE p.status = ANY(${statuses}) 
+              AND p.location = ${location}
+            ORDER BY p.created_at DESC
+            LIMIT ${limit} OFFSET ${offset}
+          )
+          SELECT 
+            p.*,
+            u.name as host_name,
+            u.email as host_email,
+            COALESCE(
+              json_agg(
+                DISTINCT jsonb_build_object(
+                  'id', pi.id,
+                  'url', pi.image_url,
+                  'order', pi.image_order
+                )
+              ) FILTER (WHERE pi.id IS NOT NULL),
+              '[]'::json
+            ) as images,
+            COALESCE(
+              json_agg(
+                DISTINCT pa.amenity_type
+              ) FILTER (WHERE pa.amenity_type IS NOT NULL),
+              '[]'::json
+            ) as amenities
+          FROM paginated_playrooms p
+          LEFT JOIN auth_users u ON p.user_id = u.id
+          LEFT JOIN playroom_images pi ON p.id = pi.playroom_id
+          LEFT JOIN playroom_amenities pa ON p.id = pa.playroom_id
+          GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.host_name, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.additional_info, p.instagram_url, p.facebook_url, u.name, u.email
+          ORDER BY p.created_at DESC
+        `;
+      }
     } else if (search && search.trim()) {
       // Only search filter
       const searchTerm = `%${search.trim()}%`;
-      query = sql`
-        WITH paginated_playrooms AS (
-          SELECT p.*
-          FROM playrooms p
-          WHERE p.status = ANY(${statuses})
-            AND (
-              p.name ILIKE ${searchTerm} OR 
-              p.address ILIKE ${searchTerm} OR 
-              p.location ILIKE ${searchTerm}
-            )
-          ORDER BY p.created_at DESC
-          LIMIT ${limit} OFFSET ${offset}
-        )
-        SELECT 
-          p.*,
-          u.name as host_name,
-          u.email as host_email,
-          COALESCE(
-            json_agg(
-              DISTINCT jsonb_build_object(
-                'id', pi.id,
-                'url', pi.image_url,
-                'order', pi.image_order
+      if (hasCoordinates) {
+        query = sql`
+          WITH paginated_playrooms AS (
+            SELECT p.*
+            FROM playrooms p
+            WHERE p.status = ANY(${statuses})
+              AND (
+                p.name ILIKE ${searchTerm} OR 
+                p.address ILIKE ${searchTerm} OR 
+                p.location ILIKE ${searchTerm}
               )
-            ) FILTER (WHERE pi.id IS NOT NULL),
-            '[]'::json
-          ) as images,
-          COALESCE(
-            json_agg(
-              DISTINCT pa.amenity_type
-            ) FILTER (WHERE pa.amenity_type IS NOT NULL),
-            '[]'::json
-          ) as amenities
-        FROM paginated_playrooms p
-        LEFT JOIN auth_users u ON p.user_id = u.id
-        LEFT JOIN playroom_images pi ON p.id = pi.playroom_id
-        LEFT JOIN playroom_amenities pa ON p.id = pa.playroom_id
-        GROUP BY p.id, p.name, p.location, p.address, p.description, p.age_range, p.capacity, p.price, p.phone, p.host_name, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.additional_info, u.name, u.email
-        ORDER BY p.created_at DESC
-      `;
+              AND p.coordinates_lat IS NOT NULL AND p.coordinates_lng IS NOT NULL
+            ORDER BY p.created_at DESC
+            LIMIT ${limit} OFFSET ${offset}
+          )
+          SELECT 
+            p.*,
+            u.name as host_name,
+            u.email as host_email,
+            COALESCE(
+              json_agg(
+                DISTINCT jsonb_build_object(
+                  'id', pi.id,
+                  'url', pi.image_url,
+                  'order', pi.image_order
+                )
+              ) FILTER (WHERE pi.id IS NOT NULL),
+              '[]'::json
+            ) as images,
+            COALESCE(
+              json_agg(
+                DISTINCT pa.amenity_type
+              ) FILTER (WHERE pa.amenity_type IS NOT NULL),
+              '[]'::json
+            ) as amenities
+          FROM paginated_playrooms p
+          LEFT JOIN auth_users u ON p.user_id = u.id
+          LEFT JOIN playroom_images pi ON p.id = pi.playroom_id
+          LEFT JOIN playroom_amenities pa ON p.id = pa.playroom_id
+          GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.host_name, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.additional_info, p.instagram_url, p.facebook_url, u.name, u.email
+          ORDER BY p.created_at DESC
+        `;
+      } else {
+        query = sql`
+          WITH paginated_playrooms AS (
+            SELECT p.*
+            FROM playrooms p
+            WHERE p.status = ANY(${statuses})
+              AND (
+                p.name ILIKE ${searchTerm} OR 
+                p.address ILIKE ${searchTerm} OR 
+                p.location ILIKE ${searchTerm}
+              )
+            ORDER BY p.created_at DESC
+            LIMIT ${limit} OFFSET ${offset}
+          )
+          SELECT 
+            p.*,
+            u.name as host_name,
+            u.email as host_email,
+            COALESCE(
+              json_agg(
+                DISTINCT jsonb_build_object(
+                  'id', pi.id,
+                  'url', pi.image_url,
+                  'order', pi.image_order
+                )
+              ) FILTER (WHERE pi.id IS NOT NULL),
+              '[]'::json
+            ) as images,
+            COALESCE(
+              json_agg(
+                DISTINCT pa.amenity_type
+              ) FILTER (WHERE pa.amenity_type IS NOT NULL),
+              '[]'::json
+            ) as amenities
+          FROM paginated_playrooms p
+          LEFT JOIN auth_users u ON p.user_id = u.id
+          LEFT JOIN playroom_images pi ON p.id = pi.playroom_id
+          LEFT JOIN playroom_amenities pa ON p.id = pa.playroom_id
+          GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.host_name, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.additional_info, p.instagram_url, p.facebook_url, u.name, u.email
+          ORDER BY p.created_at DESC
+        `;
+      }
     } else {
       // No filters - only status
-      query = sql`
-        WITH paginated_playrooms AS (
-          SELECT p.*
-          FROM playrooms p
-          WHERE p.status = ANY(${statuses})
+      if (hasCoordinates) {
+        query = sql`
+          WITH paginated_playrooms AS (
+            SELECT p.*
+            FROM playrooms p
+            WHERE p.status = ANY(${statuses})
+              AND p.coordinates_lat IS NOT NULL AND p.coordinates_lng IS NOT NULL
+            ORDER BY p.created_at DESC
+            LIMIT ${limit} OFFSET ${offset}
+          )
+          SELECT 
+            p.*,
+            u.name as host_name,
+            u.email as host_email,
+            COALESCE(
+              json_agg(
+                DISTINCT jsonb_build_object(
+                  'id', pi.id,
+                  'url', pi.image_url,
+                  'order', pi.image_order
+                )
+              ) FILTER (WHERE pi.id IS NOT NULL),
+              '[]'::json
+            ) as images,
+            COALESCE(
+              json_agg(
+                DISTINCT pa.amenity_type
+              ) FILTER (WHERE pa.amenity_type IS NOT NULL),
+              '[]'::json
+            ) as amenities
+          FROM paginated_playrooms p
+          LEFT JOIN auth_users u ON p.user_id = u.id
+          LEFT JOIN playroom_images pi ON p.id = pi.playroom_id
+          LEFT JOIN playroom_amenities pa ON p.id = pa.playroom_id
+          GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.host_name, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.additional_info, p.instagram_url, p.facebook_url, u.name, u.email
           ORDER BY p.created_at DESC
-          LIMIT ${limit} OFFSET ${offset}
-        )
-        SELECT 
-          p.*,
-          u.name as host_name,
-          u.email as host_email,
-          COALESCE(
-            json_agg(
-              DISTINCT jsonb_build_object(
-                'id', pi.id,
-                'url', pi.image_url,
-                'order', pi.image_order
-              )
-            ) FILTER (WHERE pi.id IS NOT NULL),
-            '[]'::json
-          ) as images,
-          COALESCE(
-            json_agg(
-              DISTINCT pa.amenity_type
-            ) FILTER (WHERE pa.amenity_type IS NOT NULL),
-            '[]'::json
-          ) as amenities
-        FROM paginated_playrooms p
-        LEFT JOIN auth_users u ON p.user_id = u.id
-        LEFT JOIN playroom_images pi ON p.id = pi.playroom_id
-        LEFT JOIN playroom_amenities pa ON p.id = pa.playroom_id
-        GROUP BY p.id, p.name, p.location, p.address, p.description, p.age_range, p.capacity, p.price, p.phone, p.host_name, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.additional_info, u.name, u.email
-        ORDER BY p.created_at DESC
-      `;
+        `;
+      } else {
+        query = sql`
+          WITH paginated_playrooms AS (
+            SELECT p.*
+            FROM playrooms p
+            WHERE p.status = ANY(${statuses})
+            ORDER BY p.created_at DESC
+            LIMIT ${limit} OFFSET ${offset}
+          )
+          SELECT 
+            p.*,
+            u.name as host_name,
+            u.email as host_email,
+            COALESCE(
+              json_agg(
+                DISTINCT jsonb_build_object(
+                  'id', pi.id,
+                  'url', pi.image_url,
+                  'order', pi.image_order
+                )
+              ) FILTER (WHERE pi.id IS NOT NULL),
+              '[]'::json
+            ) as images,
+            COALESCE(
+              json_agg(
+                DISTINCT pa.amenity_type
+              ) FILTER (WHERE pa.amenity_type IS NOT NULL),
+              '[]'::json
+            ) as amenities
+          FROM paginated_playrooms p
+          LEFT JOIN auth_users u ON p.user_id = u.id
+          LEFT JOIN playroom_images pi ON p.id = pi.playroom_id
+          LEFT JOIN playroom_amenities pa ON p.id = pa.playroom_id
+          GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.host_name, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.additional_info, p.instagram_url, p.facebook_url, u.name, u.email
+          ORDER BY p.created_at DESC
+        `;
+      }
     }
 
     const result = await query;
@@ -317,6 +572,7 @@ export async function POST(request) {
       name,
       location,
       address,
+      neighborhood,
       description,
       ageRange,
       capacity,
@@ -327,6 +583,8 @@ export async function POST(request) {
       images,
       amenities,
       additionalInfo,
+      instagramUrl,
+      facebookUrl,
     } = body;
 
     // Validate required fields
@@ -365,19 +623,22 @@ export async function POST(request) {
     
     // Cloudinary URLs (res.cloudinary.com) and regular HTTP/HTTPS URLs are allowed
 
+    // Use coordinates from frontend (already geocoded)
+    const finalCoordinates = coordinates;
+
     // Start transaction
     const playroomResult = await sql`
       INSERT INTO playrooms (
-        user_id, name, location, address, description,
+        user_id, name, location, address, neighborhood, description,
         age_range, capacity, price, phone, host_name,
         coordinates_lat, coordinates_lng, status,
-        additional_info
+        additional_info, instagram_url, facebook_url
       )
       VALUES (
-        ${userId}, ${name}, ${location}, ${address}, ${description},
+        ${userId}, ${name}, ${location}, ${address}, ${neighborhood || null}, ${description},
         ${ageRange}, ${capacity}, ${price}, ${phone}, ${hostName},
-        ${coordinates?.lat || null}, ${coordinates?.lng || null}, 'pending',
-        ${additionalInfo || null}
+        ${finalCoordinates?.lat || null}, ${finalCoordinates?.lng || null}, 'pending',
+        ${additionalInfo || null}, ${instagramUrl || null}, ${facebookUrl || null}
       )
       RETURNING *
     `;
@@ -400,9 +661,16 @@ export async function POST(request) {
       }
     }
 
-    // Insert amenities
+    // Insert amenities - filter out null/undefined/empty values
     if (amenities && amenities.length > 0) {
-      for (const amenity of amenities) {
+      const validAmenities = amenities.filter(amenity => 
+        amenity !== null && 
+        amenity !== undefined && 
+        amenity !== '' && 
+        typeof amenity === 'string'
+      );
+      
+      for (const amenity of validAmenities) {
         await sql`
           INSERT INTO playroom_amenities (playroom_id, amenity_type)
           VALUES (${playroom.id}, ${amenity})
