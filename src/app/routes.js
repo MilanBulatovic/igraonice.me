@@ -2,25 +2,26 @@ import { readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-	type RouteConfigEntry,
 	index,
 	route,
 } from '@react-router/dev/routes';
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
 
-type Tree = {
-	path: string;
-	children: Tree[];
-	hasPage: boolean;
-	isParam: boolean;
-	paramName: string;
-	isCatchAll: boolean;
-};
+// Tree type definition (JSDoc for type hints)
+/**
+ * @typedef {Object} Tree
+ * @property {string} path
+ * @property {Tree[]} children
+ * @property {boolean} hasPage
+ * @property {boolean} isParam
+ * @property {string} paramName
+ * @property {boolean} isCatchAll
+ */
 
-function buildRouteTree(dir: string, basePath = ''): Tree {
+function buildRouteTree(dir, basePath = '') {
 	const files = readdirSync(dir);
-	const node: Tree = {
+	const node = {
 		path: basePath,
 		children: [],
 		hasPage: false,
@@ -60,8 +61,8 @@ function buildRouteTree(dir: string, basePath = ''): Tree {
 	return node;
 }
 
-function generateRoutes(node: Tree): RouteConfigEntry[] {
-	const routes: RouteConfigEntry[] = [];
+function generateRoutes(node) {
+	const routes = [];
 
 	if (node.hasPage) {
 		const componentPath =
@@ -104,6 +105,7 @@ function generateRoutes(node: Tree): RouteConfigEntry[] {
 
 	return routes;
 }
+// @ts-ignore - import.meta.env is provided by Vite
 if (import.meta.env.DEV) {
 	import.meta.glob('./**/page.jsx', {});
 	if (import.meta.hot) {

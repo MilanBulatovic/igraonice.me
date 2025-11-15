@@ -1,5 +1,5 @@
 import sql from "../utils/sql.js";
-import { requireAuth } from "@/app/api/utils/auth.js";
+import { requireAuth } from "../utils/auth.js";
 
 // GET - Get all favorites for the current user
 export async function GET(request) {

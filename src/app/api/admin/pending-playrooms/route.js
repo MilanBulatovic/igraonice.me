@@ -1,5 +1,5 @@
 import sql from "../../utils/sql.js";
-import { requireAdmin } from "@/app/api/utils/auth.js";
+import { requireAdmin } from "../../utils/auth.js";
 
 // GET - Get all pending playrooms (admin only)
 export async function GET(request) {

@@ -1,5 +1,5 @@
 import sql from "../../utils/sql.js";
-import { requireAuth } from "@/app/api/utils/auth.js";
+import { requireAuth } from "../../utils/auth.js";
 
 export async function PUT(request) {
   try {

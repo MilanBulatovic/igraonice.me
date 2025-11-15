@@ -1,5 +1,5 @@
 import sql from "../../../utils/sql.js";
-import { requireAdmin } from "@/app/api/utils/auth.js";
+import { requireAdmin } from "../../../utils/auth.js";
 
 // PUT - Update playroom status (approve/reject)
 export async function PUT(request, { params }) {
