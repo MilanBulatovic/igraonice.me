@@ -34,6 +34,8 @@ export default defineConfig({
   },
   logLevel: 'info',
   plugins: [
+    // React Router plugin must be first
+    reactRouter(),
     stackAuthResolve(),
     nextPublicProcessEnv(),
     restartEnvFileChange(),
@@ -45,7 +47,7 @@ export default defineConfig({
       include: ['src/**/*.{js,jsx,ts,tsx}'], // or RegExp: /src\/.*\.[tj]sx?$/
       exclude: /node_modules/, // skip everything else
       babelConfig: {
-        babelrc: false, // don’t merge other Babel files
+        babelrc: false, // don't merge other Babel files
         configFile: false,
         plugins: ['styled-jsx/babel'],
       },
@@ -63,7 +65,6 @@ export default defineConfig({
     consoleToParent(),
     loadFontsFromTailwindSource(),
     addRenderIds(),
-    reactRouter(),
     tsconfigPaths(),
     aliases(),
     layoutWrapperPlugin(),
