@@ -64,8 +64,8 @@ async function findRouteFiles(dir: string): Promise<string[]> {
 }
 
 // Helper function to transform file path to Hono route path
-function getHonoPath(routeFile: string): { name: string; pattern: string }[] {
-  const relativePath = routeFile.replace(__dirname, '');
+function getHonoPath(routeFile: string, apiDir: string): { name: string; pattern: string }[] {
+  const relativePath = routeFile.replace(apiDir, '');
   const parts = relativePath.split('/').filter(Boolean);
   const routeParts = parts.slice(0, -1); // Remove 'route.js'
   if (routeParts.length === 0) {
@@ -86,6 +86,7 @@ function getHonoPath(routeFile: string): { name: string; pattern: string }[] {
 
 // Import and register all routes
 async function registerRoutes() {
+  __dirname = await getApiDir(); // Initialize __dirname
   const routeFiles = (
     await findRouteFiles(__dirname).catch((error) => {
       console.error('Error finding route files:', error);
@@ -108,7 +109,7 @@ async function registerRoutes() {
       for (const method of methods) {
         try {
           if (route[method]) {
-            const parts = getHonoPath(routeFile);
+            const parts = getHonoPath(routeFile, __dirname);
             const honoPath = `/${parts.map(({ pattern }) => pattern).join('/')}`;
             const handler: Handler = async (c) => {
               const params = c.req.param();
