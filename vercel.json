@@ -1,7 +1,8 @@
 {
-  "buildCommand": "npm install --legacy-peer-deps && npm run build",
+  "buildCommand": "npm run build",
   "installCommand": "npm install --legacy-peer-deps",
   "framework": null,
-  "outputDirectory": "build"
+  "outputDirectory": "build",
+  "nodeVersion": "20.x"
 }
 

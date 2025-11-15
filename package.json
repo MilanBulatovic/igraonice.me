@@ -5,7 +5,7 @@
 	"scripts": {
 		"prepare": "react-router prepare",
 		"dev": "react-router dev",
-		"build": "react-router build",
+		"build": "npx react-router build",
 		"start": "react-router serve",
 		"typecheck": "react-router typegen && tsc --noEmit"
 	},

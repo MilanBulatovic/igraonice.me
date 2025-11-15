@@ -11,7 +11,7 @@ const api = new Hono();
 // Get current directory - resolve from project root
 // In dev: __create/route-builder.ts -> ../src/app/api
 // In production: build/server/assets/index-*.js -> ../../../../src/app/api
-const getApiDir = () => {
+const getApiDir = async () => {
   const currentFile = fileURLToPath(new URL(import.meta.url));
   // Go up from current file location to find project root
   let dir = currentFile;
@@ -19,7 +19,7 @@ const getApiDir = () => {
   for (let i = 0; i < 10; i++) {
     const testPath = join(dir, 'src/app/api');
     try {
-      const stats = require('fs').statSync(testPath);
+      const stats = await stat(testPath);
       if (stats.isDirectory()) {
         return testPath;
       }
@@ -30,7 +30,7 @@ const getApiDir = () => {
   return join(fileURLToPath(new URL('.', import.meta.url)), '../src/app/api');
 };
 
-const __dirname = getApiDir();
+let __dirname: string;
 if (globalThis.fetch) {
   globalThis.fetch = updatedFetch;
 }
