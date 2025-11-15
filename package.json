@@ -3,7 +3,7 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
-		"prepare": "react-router prepare",
+		"prepare": "react-router prepare || true",
 		"dev": "react-router dev",
 		"build": "npx react-router build",
 		"start": "react-router serve",
