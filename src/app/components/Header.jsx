@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { useNavigate, useLocation } from "react-router";
+import { Store } from "lucide-react";
 import useUser from "@/utils/useUser";
 import { clearFavoritesCache } from "@/utils/favoritesCache";
 import { logout } from "@/utils/auth";
@@ -226,9 +227,10 @@ export default function Header({ showSearch = false, searchTerm = "", onSearchCh
                     {!isOnHostPage && (
                       <button
                         onClick={() => navigate("/host")}
-                        className="text-sm font-semibold text-gray-900 bg-gray-100 hover:bg-gray-200 px-5 py-2.5 rounded-[0.4rem] transition-all"
+                        className="flex items-center space-x-2 text-sm font-semibold text-white bg-[#FF5A5F] hover:bg-[#E74C3C] px-5 py-2.5 rounded-[0.4rem] transition-all"
                       >
-                        {t("navigation.host")}
+                        <Store size={18} />
+                        <span>{t("navigation.host")}</span>
                       </button>
                     )}
                     <div className="relative">
@@ -328,9 +330,10 @@ export default function Header({ showSearch = false, searchTerm = "", onSearchCh
                         <>
                           <button
                             onClick={() => navigate("/account/signin?callbackUrl=/host")}
-                            className="text-sm font-semibold text-gray-900 bg-gray-100 hover:bg-gray-200 px-5 py-2.5 rounded-[0.4rem] transition-all"
+                            className="flex items-center space-x-2 text-sm font-semibold text-white bg-[#FF5A5F] hover:bg-[#E74C3C] px-5 py-2.5 rounded-[0.4rem] transition-all"
                           >
-                            {t("navigation.host")}
+                            <Store size={18} />
+                            <span>{t("navigation.host")}</span>
                           </button>
                           <button
                             onClick={() => navigate("/account/signin")}

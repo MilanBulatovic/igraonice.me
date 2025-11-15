@@ -6,6 +6,7 @@ import {
   ScrollRestoration,
   useAsyncError,
   useLocation,
+  useNavigate,
   useRouteError,
 } from 'react-router';
 
@@ -27,7 +28,6 @@ import { SessionProvider } from '@auth/create/react';
 // Temporarily disabled Stack Auth due to ESM module resolution issues
 // import { StackProvider, StackTheme } from "@stackframe/react";
 // import { stackClientApp } from '../stack/client';
-import { useNavigate } from 'react-router';
 import { serializeError } from 'serialize-error';
 import { Toaster } from 'sonner';
 // @ts-ignore
@@ -37,43 +37,43 @@ import { useSandboxStore } from '../__create/hmr-sandbox-store';
 import type { Route } from './+types/root';
 import { useDevServerHeartbeat } from '../__create/useDevServerHeartbeat';
 import { LanguageProvider } from '../i18n/LanguageContext';
+import { SEO_CONFIG } from '../config/seo';
 
 export const links = () => [
-  { rel: "canonical", href: "https://igraonice.me" },
-  { rel: "alternate", hreflang: "sr", href: "https://igraonice.me" },
-  { rel: "alternate", hreflang: "en", href: "https://igraonice.me/en" },
+  { rel: "canonical", href: SEO_CONFIG.baseUrl },
+  { rel: "alternate", hrefLang: SEO_CONFIG.defaultLanguage, href: SEO_CONFIG.baseUrl },
+  { rel: "alternate", hrefLang: SEO_CONFIG.alternateLanguage, href: `${SEO_CONFIG.baseUrl}/${SEO_CONFIG.alternateLanguage}` },
 ];
 
 export const meta = () => {
-  const baseUrl = "https://igraonice.me";
   return [
-    { title: "igraonice.me - Pronađite dječije igraonice u Crnoj Gori" },
+    { title: `${SEO_CONFIG.siteName} - Pronađite dječije igraonice u Crnoj Gori` },
     { name: "description", content: "Pronađite sve dječije igraonice u Crnoj Gori na jednom mjestu. Pretražujte po gradovima, pogledajte lokacije na mapi i planirajte rođendane i zabavne aktivnosti za najmlađe." },
     { name: "keywords", content: "igraonice, dječije igraonice, Crna Gora, rođendani, zabava za djecu, igraonice Podgorica, igraonice Budva, igraonice Kotor" },
-    { name: "author", content: "igraonice.me" },
-    { name: "robots", content: "index, follow" },
-    { name: "language", content: "sr-RS" },
-    { name: "geo.region", content: "ME" },
-    { name: "geo.placename", content: "Crna Gora" },
+    { name: "author", content: SEO_CONFIG.siteName },
+    { name: "robots", content: SEO_CONFIG.robots },
+    { name: "language", content: `${SEO_CONFIG.defaultLanguage}-RS` },
+    { name: "geo.region", content: SEO_CONFIG.geoRegion },
+    { name: "geo.placename", content: SEO_CONFIG.geoPlaceName },
     
     // Open Graph
     { property: "og:type", content: "website" },
-    { property: "og:site_name", content: "igraonice.me" },
-    { property: "og:locale", content: "sr_RS" },
-    { property: "og:locale:alternate", content: "en_US" },
+    { property: "og:site_name", content: SEO_CONFIG.siteName },
+    { property: "og:locale", content: `${SEO_CONFIG.defaultLanguage}_RS` },
+    { property: "og:locale:alternate", content: `${SEO_CONFIG.alternateLanguage}_US` },
     
     // Twitter Card
     { name: "twitter:card", content: "summary_large_image" },
-    { name: "twitter:site", content: "@igraonice" },
+    { name: "twitter:site", content: SEO_CONFIG.twitterHandle },
     
     // Mobile
     { name: "mobile-web-app-capable", content: "yes" },
     { name: "apple-mobile-web-app-capable", content: "yes" },
     { name: "apple-mobile-web-app-status-bar-style", content: "default" },
-    { name: "apple-mobile-web-app-title", content: "igraonice.me" },
+    { name: "apple-mobile-web-app-title", content: SEO_CONFIG.siteName },
     
     // Theme
-    { name: "theme-color", content: "#FF5A5F" },
+    { name: "theme-color", content: SEO_CONFIG.themeColor },
   ];
 };
 

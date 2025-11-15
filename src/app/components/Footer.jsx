@@ -118,23 +118,12 @@ export default function Footer() {
             <div className="text-sm text-gray-600">
               <span>© 2024 igraonice.me</span>
               <span className="mx-2">·</span>
-              <button
-                onClick={() => navigate("/about")}
-                className="hover:text-gray-900 hover:underline"
-              >
-                {t("footer.about")}
-              </button>
-              <span className="mx-2">·</span>
               <a href="/privacy" className="hover:text-gray-900 hover:underline">
                 {t("sitemap.privacy")}
               </a>
               <span className="mx-2">·</span>
               <a href="/terms" className="hover:text-gray-900 hover:underline">
                 {t("sitemap.terms")}
-              </a>
-              <span className="mx-2">·</span>
-              <a href="/sitemap" className="hover:text-gray-900 hover:underline">
-                {t("sitemap.sitemap")}
               </a>
             </div>
             <div className="flex items-center space-x-4 mt-4 md:mt-0">

@@ -8,7 +8,6 @@ import {
   Filter,
   Grid,
   Map as MapIcon,
-  Users,
   X,
   Play,
 } from "lucide-react";

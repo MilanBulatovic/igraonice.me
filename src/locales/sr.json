@@ -25,11 +25,11 @@
       "noResults": "Nema rezultata",
       "error": "Greška",
       "success": "Uspešno",
-      "noPlayroomsFound": "Nema playrooma. Pokušajte da prilagodite filtere pretrage.",
-      "makeSureApproved": "Proverite da li postoje odobreni playroomi u bazi podataka.",
-      "loadingMore": "Učitavanje više playrooma...",
+      "noPlayroomsFound": "Nema igraonica. Pokušajte da prilagodite filtere pretrage.",
+      "makeSureApproved": "Proverite da li postoje odobrene igraonice u bazi podataka.",
+      "loadingMore": "Učitavanje više igraonica...",
       "scrollToLoad": "Skrolujte dole da učitete više",
-      "noMorePlayrooms": "Nema više playrooma za učitavanje"
+      "noMorePlayrooms": "Nema više igraonica za učitavanje"
     },
     "labels": {
       "search": "Pretraži",
@@ -53,7 +53,7 @@
   },
   "navigation": {
     "home": "Početna",
-    "host": "Postavi playroom",
+    "host": "Dodaj",
     "favorites": "Omiljeni",
     "profile": "Profil",
     "admin": "Admin",
@@ -61,7 +61,7 @@
     "signOut": "Odjavi se"
   },
   "playroom": {
-    "title": "Playroom",
+    "title": "Igraonica",
     "details": "Detalji",
     "description": "Opis",
     "amenities": "Sadržaji",
@@ -100,15 +100,15 @@
   },
   "admin": {
     "title": "Admin Panel",
-    "pendingPlayrooms": "Playroomi na čekanju",
+    "pendingPlayrooms": "Igraonice na čekanju",
     "approve": "Odobri",
     "reject": "Odbij",
     "view": "Pregled",
-    "noPending": "Nema playrooma na čekanju"
+    "noPending": "Nema igraonica na čekanju"
   },
   "host": {
-    "title": "Postavi playroom",
-    "name": "Naziv playrooma",
+    "title": "Postavi igraonicu",
+    "name": "Naziv igraonice",
     "description": "Opis",
     "address": "Adresa",
     "location": "Lokacija",
@@ -121,13 +121,13 @@
     "uploadPhotos": "Uploaduj fotografije i video",
     "submit": "Pošalji",
     "submitting": "Slanje...",
-    "success": "Playroom je uspešno poslat! Status: pending (čekanje odobrenja)",
+    "success": "Igraonica je uspešno poslata! Status: pending (čekanje odobrenja)",
     "basicInfo": "Osnovne informacije"
   },
   "favorites": {
     "title": "Moji omiljeni",
-    "subtitle": "Vaši sačuvani playroomi",
-    "noFavorites": "Nemate omiljenih playrooma"
+    "subtitle": "Vaše sačuvane igraonice",
+    "noFavorites": "Nemate omiljenih igraonica"
   },
   "footer": {
     "support": "Podrška",
@@ -214,7 +214,7 @@
     },
     "hosting": {
       "title": "Hosting usluge",
-      "content": "Kada postavljate playroom na našoj platformi, garantujete da imate pravo da iznajmljujete prostor i da su sve informacije koje pružate tačne i kompletne."
+      "content": "Kada postavljate igraonicu na našoj platformi, garantujete da imate pravo da iznajmljujete prostor i da su sve informacije koje pružate tačne i kompletne."
     },
     "bookings": {
       "title": "Rezervacije",

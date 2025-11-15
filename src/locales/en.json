@@ -53,7 +53,7 @@
   },
   "navigation": {
     "home": "Home",
-    "host": "List Playroom",
+    "host": "Add",
     "favorites": "Favorites",
     "profile": "Profile",
     "admin": "Admin",

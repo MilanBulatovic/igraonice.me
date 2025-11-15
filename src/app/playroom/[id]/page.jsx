@@ -2,14 +2,9 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import {
-  ArrowLeft,
   Star,
   MapPin,
-  Clock,
-  Users,
   Heart,
-  Share,
-  Calendar,
   ChevronLeft,
   ChevronRight,
   Wifi,

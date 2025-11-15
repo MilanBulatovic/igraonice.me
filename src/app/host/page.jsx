@@ -5,8 +5,6 @@ import { useNavigate } from "react-router";
 import {
   MapPin,
   Camera,
-  Users,
-  Clock,
   Wifi,
   Car,
   Coffee,
@@ -24,6 +22,27 @@ import Footer from "../components/Footer";
 import { showSuccessToast, showErrorToast } from "@/utils/toast.jsx";
 import { HostFormSkeleton } from "../components/SkeletonLoader";
 import { useTranslation } from "@/i18n/useTranslation";
+import { SEO_CONFIG } from "@/config/seo";
+
+export const meta = () => {
+  const baseUrl = SEO_CONFIG.baseUrl;
+  return [
+    { title: "Dodaj igraonicu - igraonice.me" },
+    { name: "description", content: "Dodajte svoju igraonicu na igraonice.me i dođite do više roditelja i djece. Besplatno dodavanje listinga za sve dječije igraonice u Crnoj Gori." },
+    { name: "keywords", content: "dodaj igraonicu, registracija igraonice, listing igraonice, Crna Gora, dječije igraonice" },
+    { rel: "canonical", href: `${baseUrl}/host` },
+    
+    // Open Graph
+    { property: "og:title", content: "Dodaj igraonicu - igraonice.me" },
+    { property: "og:description", content: "Dodajte svoju igraonicu na igraonice.me i dođite do više roditelja i djece." },
+    { property: "og:url", content: `${baseUrl}/host` },
+    { property: "og:type", content: "website" },
+    
+    // Twitter Card
+    { name: "twitter:title", content: "Dodaj igraonicu - igraonice.me" },
+    { name: "twitter:description", content: "Dodajte svoju igraonicu na igraonice.me i dođite do više roditelja i djece." },
+  ];
+};
 
 export default function HostPage() {
   const navigate = useNavigate();
