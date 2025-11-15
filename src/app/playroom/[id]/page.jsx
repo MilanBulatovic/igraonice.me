@@ -285,8 +285,7 @@ export default function PlayroomDetailPage({ params }) {
           .map(img => {
             const url = img.url || img;
             if (!url) {
-              console.warn('[PlayroomDetail] Empty image URL found:', img);
-              return null;
+                            return null;
             }
             return url;
           })
@@ -307,12 +306,6 @@ export default function PlayroomDetailPage({ params }) {
             }
           })
           .filter(Boolean); // Remove any null values
-        
-        console.log('[PlayroomDetail] Processed images:', {
-          originalCount: images.length,
-          processedCount: imageUrls.length,
-          firstUrl: imageUrls[0]?.substring(0, 100)
-        });
         
         // Parse amenities - could be JSON string or array
         let amenities = [];
@@ -518,7 +511,6 @@ export default function PlayroomDetailPage({ params }) {
     };
   }, [playroom]);
 
-
   // Update playroom status
   const updatePlayroomStatus = async (newStatus) => {
     if (!playroom || isUpdatingStatus) return;
@@ -547,8 +539,7 @@ export default function PlayroomDetailPage({ params }) {
         status: newStatus
       }));
     } catch (error) {
-      console.error("Error updating playroom status:", error);
-      showErrorToast(error.message || "Greška pri ažuriranju statusa");
+            showErrorToast(error.message || "Greška pri ažuriranju statusa");
     } finally {
       setIsUpdatingStatus(false);
     }

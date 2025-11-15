@@ -107,7 +107,7 @@
     "noPending": "Nema igraonica na čekanju"
   },
   "host": {
-    "title": "Postavi igraonicu",
+    "title": "Dodaj igraonicu",
     "name": "Naziv igraonice",
     "description": "Opis",
     "address": "Adresa",
@@ -116,13 +116,45 @@
     "capacity": "Kapacitet",
     "ageRange": "Starosna grupa",
     "phone": "Telefon",
-    "amenities": "Sadržaji",
+    "amenitiesLabel": "Sadržaji",
     "images": "Slike",
-    "uploadPhotos": "Uploaduj fotografije i video",
+    "uploadPhotos": "Dodaj fotografije i video",
     "submit": "Pošalji",
     "submitting": "Slanje...",
     "success": "Igraonica je uspešno poslata! Status: pending (čekanje odobrenja)",
-    "basicInfo": "Osnovne informacije"
+    "basicInfo": "Osnovne informacije",
+    "hostInfo": "Informacije o domaćinu",
+    "hostName": "Ime domaćina",
+    "additionalInfo": "Dodatne informacije",
+    "additionalInfoOptional": "Dodatne informacije (opciono)",
+    "photos": "Fotografije",
+    "video": "Video",
+    "cancel": "Otkaži",
+    "fileFormats": "PNG, JPG, MP4 do 10MB",
+    "placeholders": {
+      "name": "npr. Durmitor Adventure Zone",
+      "address": "Ulica i broj",
+      "description": "Opisite vašu igraonicu, njen sadržaj i šta je čini posebnom...",
+      "ageRange": "npr. 2-14 godina",
+      "capacity": "Maksimalan broj gostiju",
+      "hostName": "Vaše ime",
+      "phone": "+382 XX XXX-XXX",
+      "additionalInfo": "Dodajte bilo koje dodatne informacije o vašoj igraonici..."
+    },
+    "amenities": {
+      "wifi": "WiFi",
+      "parking": "Parking",
+      "snack": "Snack bar",
+      "camera": "Kamere",
+      "birthdays": "Rođendani",
+      "animators": "Animatori",
+      "workshops": "Radionice",
+      "daycare": "Dnevni boravak"
+    },
+    "errors": {
+      "uploadFailed": "Neuspešno učitavanje fajlova. Molimo pokušajte ponovo.",
+      "somethingWentWrong": "Nešto je pošlo po zlu. Molimo pokušajte ponovo."
+    }
   },
   "favorites": {
     "title": "Moji omiljeni",

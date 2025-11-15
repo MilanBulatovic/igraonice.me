@@ -72,14 +72,14 @@ export default function HostPage() {
   const [imagePreviews, setImagePreviews] = useState([]); // Store preview URLs for display
 
   const availableAmenities = [
-    { id: "wifi", name: "WiFi", icon: Wifi },
-    { id: "parking", name: "Parking", icon: Car },
-    { id: "snack", name: "Snack bar", icon: Coffee },
-    { id: "camera", name: "Security cameras", icon: Camera },
-    { id: "birthdays", name: "Rođendani", icon: Cake },
-    { id: "animators", name: "Animatori", icon: UserCheck },
-    { id: "workshops", name: "Radionice", icon: Wrench },
-    { id: "daycare", name: "Dnevni boravak", icon: Baby },
+    { id: "wifi", icon: Wifi },
+    { id: "parking", icon: Car },
+    { id: "snack", icon: Coffee },
+    { id: "camera", icon: Camera },
+    { id: "birthdays", icon: Cake },
+    { id: "animators", icon: UserCheck },
+    { id: "workshops", icon: Wrench },
+    { id: "daycare", icon: Baby },
   ];
 
   const cities = [
@@ -335,8 +335,8 @@ export default function HostPage() {
       console.log(`[Host] Successfully uploaded ${uploadedImageUrls.length} files to Cloudinary`);
     } catch (error) {
       console.error('[Host] Upload error:', error);
-      setError("Failed to upload files. Please try again.");
-      showErrorToast("Failed to upload files. Please try again.");
+      setError(t("host.errors.uploadFailed"));
+      showErrorToast(t("host.errors.uploadFailed"));
       setIsSubmitting(false);
       setUploadProgress(0);
       return;
@@ -416,7 +416,7 @@ export default function HostPage() {
       // Redirect to home - toast will be shown on home page
       navigate("/?success=playroom_submitted");
     } catch (err) {
-      const errorMessage = err.message || "Something went wrong. Please try again.";
+      const errorMessage = err.message || t("host.errors.somethingWentWrong");
       setError(errorMessage);
       showErrorToast(errorMessage);
       setIsSubmitting(false);
@@ -470,7 +470,7 @@ export default function HostPage() {
                   name="name"
                   value={formData.name}
                   onChange={handleInputChange}
-                  placeholder="e.g., Durmitor Adventure Zone"
+                  placeholder={t("host.placeholders.name")}
                   className="w-full rounded-[0.4rem] border border-gray-300 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
                   required
                   disabled={isSubmitting}
@@ -531,7 +531,7 @@ export default function HostPage() {
                   name="address"
                   value={formData.address}
                   onChange={handleInputChange}
-                  placeholder="Street address"
+                  placeholder={t("host.placeholders.address")}
                   className="w-full rounded-[0.4rem] border border-gray-300 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
                   required
                   disabled={isSubmitting}
@@ -546,7 +546,7 @@ export default function HostPage() {
                   name="description"
                   value={formData.description}
                   onChange={handleInputChange}
-                  placeholder="Describe your playroom, its features, and what makes it special..."
+                  placeholder={t("host.placeholders.description")}
                   rows={6}
                   className="w-full rounded-[0.4rem] border border-gray-300 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent resize-none disabled:bg-gray-100 disabled:cursor-not-allowed"
                   required
@@ -572,7 +572,7 @@ export default function HostPage() {
                   name="ageRange"
                   value={formData.ageRange}
                   onChange={handleInputChange}
-                  placeholder="e.g., Ages 2-14"
+                  placeholder={t("host.placeholders.ageRange")}
                   className="w-full rounded-[0.4rem] border border-gray-300 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
                   required
                   disabled={isSubmitting}
@@ -588,7 +588,7 @@ export default function HostPage() {
                   name="capacity"
                   value={formData.capacity}
                   onChange={handleInputChange}
-                  placeholder="Max guests"
+                  placeholder={t("host.placeholders.capacity")}
                   min="1"
                   className="w-full rounded-[0.4rem] border border-gray-300 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
                   required
@@ -619,20 +619,20 @@ export default function HostPage() {
           {/* Host Information */}
           <div className="border-b border-gray-200 pb-8">
             <h2 className="text-2xl font-semibold text-gray-900 mb-6">
-              Host information
+              {t("host.hostInfo")}
             </h2>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Host name *
+                  {t("host.hostName")} *
                 </label>
                 <input
                   type="text"
                   name="hostName"
                   value={formData.hostName}
                   onChange={handleInputChange}
-                  placeholder="Your name"
+                  placeholder={t("host.placeholders.hostName")}
                   className="w-full rounded-[0.4rem] border border-gray-300 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
                   required
                   disabled={isSubmitting}
@@ -648,7 +648,7 @@ export default function HostPage() {
                   name="phone"
                   value={formData.phone}
                   onChange={handleInputChange}
-                  placeholder="+382 XX XXX-XXX"
+                  placeholder={t("host.placeholders.phone")}
                   className="w-full rounded-[0.4rem] border border-gray-300 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
                   required
                   disabled={isSubmitting}
@@ -660,7 +660,7 @@ export default function HostPage() {
           {/* Amenities */}
           <div className="border-b border-gray-200 pb-8">
             <h2 className="text-2xl font-semibold text-gray-900 mb-6">
-              {t("host.amenities")}
+              {t("host.amenitiesLabel")}
             </h2>
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -690,7 +690,7 @@ export default function HostPage() {
                         isSelected ? "text-[#FF5A5F]" : "text-gray-700"
                       }`}
                     >
-                      {amenity.name}
+                      {t(`host.amenities.${amenity.id}`)}
                     </span>
                   </button>
                 );
@@ -701,19 +701,19 @@ export default function HostPage() {
           {/* Additional Information */}
           <div className="border-b border-gray-200 pb-8">
             <h2 className="text-2xl font-semibold text-gray-900 mb-6">
-              Additional Information
+              {t("host.additionalInfo")}
             </h2>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Additional Information (optional)
+                {t("host.additionalInfoOptional")}
               </label>
               <textarea
                 value={formData.additionalInfo}
                 onChange={(e) =>
                   setFormData({ ...formData, additionalInfo: e.target.value })
                 }
-                placeholder="Add any additional information about your playroom..."
+                placeholder={t("host.placeholders.additionalInfo")}
                 rows={6}
                 className="w-full rounded-[0.4rem] border border-gray-300 px-4 py-3 focus:border-[#FF5A5F] focus:ring-1 focus:ring-[#FF5A5F] outline-none resize-none disabled:bg-gray-100 disabled:cursor-not-allowed"
                 disabled={isSubmitting}
@@ -724,7 +724,7 @@ export default function HostPage() {
           {/* Photos */}
           <div className="border-b border-gray-200 pb-8">
             <h2 className="text-2xl font-semibold text-gray-900 mb-6">
-              Photos
+              {t("host.photos")}
             </h2>
 
             <div className="space-y-4">
@@ -739,7 +739,7 @@ export default function HostPage() {
                     {t("host.uploadPhotos")}
                   </span>
                   <span className="text-xs text-gray-500">
-                    {t("host.uploadPhotos")}
+                    {t("host.fileFormats")}
                   </span>
                   <input
                     type="file"
@@ -804,7 +804,7 @@ export default function HostPage() {
                         {isVideo && (
                           <div className="absolute top-2 left-2 bg-black/70 text-white text-xs px-2 py-1 rounded flex items-center gap-1">
                             <Camera size={12} />
-                            <span>Video</span>
+                            <span>{t("host.video")}</span>
                           </div>
                         )}
                         {!isSubmitting && (
@@ -839,7 +839,7 @@ export default function HostPage() {
               disabled={isSubmitting}
               className="px-6 py-3 text-base font-medium text-gray-700 hover:bg-gray-50 rounded-[0.4rem] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Cancel
+              {t("host.cancel")}
             </button>
             <button
               type="submit"

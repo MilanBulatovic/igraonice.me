@@ -107,7 +107,7 @@
     "noPending": "No pending playrooms"
   },
   "host": {
-    "title": "List Playroom",
+    "title": "Add Playroom",
     "name": "Playroom Name",
     "description": "Description",
     "address": "Address",
@@ -116,13 +116,45 @@
     "capacity": "Capacity",
     "ageRange": "Age Range",
     "phone": "Phone",
-    "amenities": "Amenities",
+    "amenitiesLabel": "Amenities",
     "images": "Images",
     "uploadPhotos": "Upload photos & videos",
     "submit": "Submit",
     "submitting": "Submitting...",
     "success": "Playroom submitted successfully! Status: pending (awaiting approval)",
-    "basicInfo": "Basic Information"
+    "basicInfo": "Basic Information",
+    "hostInfo": "Host Information",
+    "hostName": "Host name",
+    "additionalInfo": "Additional Information",
+    "additionalInfoOptional": "Additional Information (optional)",
+    "photos": "Photos",
+    "video": "Video",
+    "cancel": "Cancel",
+    "fileFormats": "PNG, JPG, MP4 up to 10MB",
+    "placeholders": {
+      "name": "e.g., Durmitor Adventure Zone",
+      "address": "Street address",
+      "description": "Describe your playroom, its features, and what makes it special...",
+      "ageRange": "e.g., Ages 2-14",
+      "capacity": "Max guests",
+      "hostName": "Your name",
+      "phone": "+382 XX XXX-XXX",
+      "additionalInfo": "Add any additional information about your playroom..."
+    },
+    "amenities": {
+      "wifi": "WiFi",
+      "parking": "Parking",
+      "snack": "Snack bar",
+      "camera": "Security cameras",
+      "birthdays": "Birthdays",
+      "animators": "Animators",
+      "workshops": "Workshops",
+      "daycare": "Daycare"
+    },
+    "errors": {
+      "uploadFailed": "Failed to upload files. Please try again.",
+      "somethingWentWrong": "Something went wrong. Please try again."
+    }
   },
   "favorites": {
     "title": "My Favorites",
