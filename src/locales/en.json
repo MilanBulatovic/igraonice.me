@@ -1,0 +1,262 @@
+{
+  "common": {
+    "buttons": {
+      "signIn": "Sign In",
+      "signUp": "Sign Up",
+      "signOut": "Sign Out",
+      "save": "Save",
+      "cancel": "Cancel",
+      "submit": "Submit",
+      "filter": "Filters",
+      "search": "Search",
+      "loading": "Loading...",
+      "view": "View",
+      "approve": "Approve",
+      "reject": "Reject",
+      "edit": "Edit",
+      "delete": "Delete",
+      "back": "Back",
+      "next": "Next",
+      "previous": "Previous",
+      "close": "Close"
+    },
+    "messages": {
+      "loading": "Loading...",
+      "noResults": "No results",
+      "error": "Error",
+      "success": "Success",
+      "noPlayroomsFound": "No playrooms found. Try adjusting your search filters.",
+      "makeSureApproved": "Make sure there are approved playrooms in the database.",
+      "loadingMore": "Loading more playrooms...",
+      "scrollToLoad": "Scroll down to load more",
+      "noMorePlayrooms": "No more playrooms to load"
+    },
+    "labels": {
+      "search": "Search",
+      "city": "City",
+      "neighborhood": "Neighborhood",
+      "anyCity": "Any city",
+      "anyNeighborhood": "Any neighborhood",
+      "price": "Price",
+      "perHour": "per hour",
+      "rating": "Rating",
+      "reviews": "Reviews",
+      "capacity": "Capacity",
+      "ageRange": "Age Range",
+      "hours": "Hours",
+      "guests": "Guests",
+      "hour": "hour",
+      "hoursPlural": "hours",
+      "guest": "guest",
+      "guestsPlural": "guests"
+    }
+  },
+  "navigation": {
+    "home": "Home",
+    "host": "List Playroom",
+    "favorites": "Favorites",
+    "profile": "Profile",
+    "admin": "Admin",
+    "signIn": "Sign In",
+    "signOut": "Sign Out"
+  },
+  "playroom": {
+    "title": "Playroom",
+    "details": "Details",
+    "description": "Description",
+    "amenities": "Amenities",
+    "location": "Location",
+    "address": "Address",
+    "host": "Host",
+    "contact": "Contact",
+    "phone": "Phone",
+    "status": "Status",
+    "pending": "Pending",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "createdAt": "Created",
+    "viewPage": "View Page",
+    "allPhotos": "All Photos",
+    "video": "Video",
+    "noImage": "No image",
+    "bookNow": "Book Now",
+    "contactHost": "Contact Host",
+    "share": "Share",
+    "favorite": "Favorite"
+  },
+  "auth": {
+    "signIn": "Sign In",
+    "signUp": "Sign Up",
+    "email": "Email",
+    "password": "Password",
+    "confirmPassword": "Confirm Password",
+    "name": "Name",
+    "signingIn": "Signing in...",
+    "signingUp": "Signing up...",
+    "dontHaveAccount": "Don't have an account?",
+    "alreadyHaveAccount": "Already have an account?",
+    "signUpLink": "Sign up",
+    "signInLink": "Sign in"
+  },
+  "admin": {
+    "title": "Admin Panel",
+    "pendingPlayrooms": "Pending Playrooms",
+    "approve": "Approve",
+    "reject": "Reject",
+    "view": "View",
+    "noPending": "No pending playrooms"
+  },
+  "host": {
+    "title": "List Playroom",
+    "name": "Playroom Name",
+    "description": "Description",
+    "address": "Address",
+    "location": "Location",
+    "price": "Price per hour",
+    "capacity": "Capacity",
+    "ageRange": "Age Range",
+    "phone": "Phone",
+    "amenities": "Amenities",
+    "images": "Images",
+    "uploadPhotos": "Upload photos & videos",
+    "submit": "Submit",
+    "submitting": "Submitting...",
+    "success": "Playroom submitted successfully! Status: pending (awaiting approval)",
+    "basicInfo": "Basic Information"
+  },
+  "favorites": {
+    "title": "My Favorites",
+    "subtitle": "Your saved playrooms",
+    "noFavorites": "You have no favorite playrooms"
+  },
+  "footer": {
+    "support": "Support",
+    "helpCenter": "Help Center",
+    "safetyInfo": "Safety information",
+    "cancellationOptions": "Cancellation options",
+    "community": "Community",
+    "hostingResources": "Hosting resources",
+    "communityForum": "Community forum",
+    "hosting": "Hosting",
+    "hostYourSpace": "Host your space",
+    "contactForListing": "Contact us for listing",
+    "resourceCenter": "Resource center",
+    "newsroom": "Newsroom",
+    "newFeatures": "New features",
+    "careers": "Careers",
+    "about": "About Us",
+    "copyright": "© 2024 Playbnb, Inc. · Privacy · Terms · Sitemap"
+  },
+  "profile": {
+    "title": "Profile Settings",
+    "subtitle": "Manage your account information",
+    "editProfile": "Edit Profile",
+    "fullName": "Full Name",
+    "emailAddress": "Email Address",
+    "emailCannotChange": "Email cannot be changed after account creation",
+    "cancel": "Cancel",
+    "saveChanges": "Save Changes",
+    "saving": "Saving...",
+    "profileUpdated": "Profile updated successfully!",
+    "profileImageUpdated": "Profile image updated successfully!",
+    "uploadImage": "Upload profile image",
+    "selectImageFile": "Please select an image file",
+    "imageSizeLimit": "Image size must be less than 5MB",
+    "failedToUpload": "Failed to upload image",
+    "failedToSave": "Image uploaded but failed to save. Please try again.",
+    "failedToUpdate": "Failed to update profile"
+  },
+  "privacy": {
+    "title": "Privacy Policy",
+    "lastUpdated": "Last updated",
+    "introduction": {
+      "title": "Introduction",
+      "content": "Welcome to Playbnb. This Privacy Policy explains how we collect, use, store, and share your personal data when you use our platform."
+    },
+    "dataCollection": {
+      "title": "Data Collection",
+      "content": "We collect the following types of data:",
+      "item1": "Personal information (name, email address, phone)",
+      "item2": "Profile information (profile picture, biography)",
+      "item3": "Booking and transaction information",
+      "item4": "Technical data (IP address, browser type, device)"
+    },
+    "dataUse": {
+      "title": "Data Use",
+      "content": "We use your data to provide and improve our services, communicate with you, process bookings, and protect the security of the platform."
+    },
+    "dataSharing": {
+      "title": "Data Sharing",
+      "content": "We do not sell your personal data to third parties. We only share data when necessary to provide services or when required by law."
+    },
+    "userRights": {
+      "title": "Your Rights",
+      "content": "You have the right to access, correct, delete, or restrict the processing of your personal data. You may also object to data processing or request data portability."
+    },
+    "contact": {
+      "title": "Contact",
+      "content": "For questions about this Privacy Policy, please contact us at info@playbnb.com"
+    }
+  },
+  "terms": {
+    "title": "Terms of Service",
+    "lastUpdated": "Last updated",
+    "acceptance": {
+      "title": "Acceptance of Terms",
+      "content": "By using the Playbnb platform, you agree to these terms of service. If you do not agree with any part of these terms, please do not use our platform."
+    },
+    "useOfService": {
+      "title": "Use of Service",
+      "content": "You agree to use our platform only for lawful purposes and in accordance with these terms. It is prohibited to:",
+      "item1": "Use the platform for illegal activities",
+      "item2": "Violate the rights of other users",
+      "item3": "Attempt to access unauthorized parts of the platform"
+    },
+    "hosting": {
+      "title": "Hosting Services",
+      "content": "When you list a playroom on our platform, you guarantee that you have the right to rent the space and that all information you provide is accurate and complete."
+    },
+    "bookings": {
+      "title": "Bookings",
+      "content": "Bookings are binding once confirmed. Cancellation of a booking may be subject to our cancellation policies as stated in the booking."
+    },
+    "liability": {
+      "title": "Liability",
+      "content": "Playbnb is not liable for any damages, losses, or injuries that may arise from using our platform or services provided through the platform."
+    },
+    "changes": {
+      "title": "Changes to Terms",
+      "content": "We reserve the right to modify these terms at any time. We will notify you of significant changes via email or platform notifications."
+    }
+  },
+  "sitemap": {
+    "title": "Sitemap",
+    "mainPages": "Main Pages",
+    "account": "Account",
+    "legal": "Legal Documents",
+    "support": "Support",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service",
+    "sitemap": "Sitemap"
+  },
+  "about": {
+    "title": "About Us",
+    "subtitle": "Who we are and why we are here for you and your children",
+    "paragraph1": {
+      "part1": "When it comes to children, safety, fun, and creativity are priorities.",
+      "brand": "Igraonice.me"
+    },
+    "paragraph2": {
+      "content": "Our team is dedicated to collecting and verifying data about all children's playrooms – physical and mobile – throughout the country. Each playroom has confirmed information about location, contacts, services, and amenities. Our guides and listings are designed so parents can easily find what they're looking for and make the best decision for their child."
+    },
+    "paragraph3": {
+      "part1": "We believe that play and fun shape a happy and healthy childhood. That's why we created",
+      "brand": "Igraonice.me"
+    },
+    "cta": {
+      "viewList": "View list of all playrooms",
+      "findNearest": "Find the nearest playroom"
+    }
+  }
+}
+

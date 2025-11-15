@@ -6,9 +6,11 @@ import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import { showErrorToast, showSuccessToast } from "@/utils/toast.jsx";
 import { signup } from "@/utils/auth";
+import { useTranslation } from "@/i18n/useTranslation";
 
 export default function SignUpPage() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
   const [email, setEmail] = useState("");
@@ -121,17 +123,17 @@ export default function SignUpPage() {
             disabled={loading}
             className="w-full rounded-[0.4rem] bg-[#357AFF] px-4 py-3 text-base font-medium text-white transition-colors hover:bg-[#2E69DE] focus:outline-none focus:ring-2 focus:ring-[#357AFF] focus:ring-offset-2 disabled:opacity-50"
           >
-            {loading ? "Creating account..." : "Sign Up"}
+            {loading ? t("auth.signingUp") : t("auth.signUp")}
           </button>
           <p className="text-center text-sm text-gray-600">
-            Already have an account?{" "}
+            {t("auth.alreadyHaveAccount")}{" "}
             <a
               href={`/account/signin${
                 typeof window !== "undefined" ? window.location.search : ""
               }`}
               className="text-[#357AFF] hover:text-[#2E69DE]"
             >
-              Sign in
+              {t("auth.signInLink")}
             </a>
           </p>
         </div>

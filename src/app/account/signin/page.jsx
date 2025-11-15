@@ -6,9 +6,11 @@ import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import { showErrorToast, showSuccessToast } from "@/utils/toast.jsx";
 import { login } from "@/utils/auth";
+import { useTranslation } from "@/i18n/useTranslation";
 
 export default function SignInPage() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -48,13 +50,13 @@ export default function SignInPage() {
           className="w-full max-w-md rounded-xl bg-white p-10 shadow-xl"
         >
           <h1 className="mb-8 text-center text-3xl font-bold text-gray-800">
-            Welcome Back
+            {t("auth.signIn")}
           </h1>
 
           <div className="space-y-6">
             <div className="space-y-2">
               <label className="block text-sm font-medium text-gray-700">
-                Email
+                {t("auth.email")}
               </label>
               <div className="overflow-hidden rounded-[0.4rem] border border-gray-200 bg-white px-4 py-2 focus-within:border-[#357AFF] focus-within:ring-1 focus-within:ring-[#357AFF]">
                 <input
@@ -62,7 +64,7 @@ export default function SignInPage() {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Enter your email"
+                  placeholder={t("auth.email")}
                   className="w-full bg-transparent text-lg outline-none"
                 />
               </div>
@@ -70,7 +72,7 @@ export default function SignInPage() {
 
             <div className="space-y-2">
               <label className="block text-sm font-medium text-gray-700">
-                Password
+                {t("auth.password")}
               </label>
               <div className="overflow-hidden rounded-[0.4rem] border border-gray-200 bg-white px-4 py-2 focus-within:border-[#357AFF] focus-within:ring-1 focus-within:ring-[#357AFF]">
                 <input
@@ -78,7 +80,7 @@ export default function SignInPage() {
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter your password"
+                  placeholder={t("auth.password")}
                   className="w-full rounded-[0.4rem] bg-transparent text-lg outline-none"
                 />
               </div>
@@ -95,16 +97,16 @@ export default function SignInPage() {
               disabled={loading}
               className="w-full rounded-[0.4rem] bg-[#357AFF] px-4 py-3 text-base font-medium text-white transition-colors hover:bg-[#2E69DE] focus:outline-none focus:ring-2 focus:ring-[#357AFF] focus:ring-offset-2 disabled:opacity-50"
             >
-              {loading ? "Signing in..." : "Sign In"}
+              {loading ? t("auth.signingIn") : t("auth.signIn")}
             </button>
 
             <p className="text-center text-sm text-gray-600">
-              Don't have an account?{" "}
+              {t("auth.dontHaveAccount")}{" "}
               <a
                 href="/account/signup"
                 className="text-[#357AFF] hover:text-[#2E69DE]"
               >
-                Sign up
+                {t("auth.signUpLink")}
               </a>
             </p>
           </div>

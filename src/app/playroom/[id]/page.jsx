@@ -34,6 +34,34 @@ import useFavorites from "@/utils/useFavorites";
 import useUser from "@/utils/useUser";
 import { showSuccessToast, showErrorToast } from "@/utils/toast.jsx";
 import { getOptimizedImageUrl } from "@/utils/imageOptimization";
+import { useTranslation } from "@/i18n/useTranslation";
+
+// SEO Meta tags for playroom detail page
+export const meta = ({ params }) => {
+  const baseUrl = "https://igraonice.me";
+  const playroomId = params?.id;
+  
+  // Basic meta tags - will be updated client-side when playroom data loads
+  const canonicalUrl = `${baseUrl}/playroom/${playroomId}`;
+  
+  return [
+    { title: "Igraonica - igraonice.me" },
+    { name: "description", content: "Pronađite detalje o igraonici na igraonice.me - vašoj destinaciji za pronalaženje dječijih igraonica u Crnoj Gori." },
+    { rel: "canonical", href: canonicalUrl },
+    
+    // Open Graph
+    { property: "og:type", content: "website" },
+    { property: "og:site_name", content: "igraonice.me" },
+    { property: "og:locale", content: "sr_RS" },
+    
+    // Twitter Card
+    { name: "twitter:card", content: "summary_large_image" },
+    
+    // Location
+    { name: "geo.region", content: "ME" },
+    { name: "geo.placename", content: "Crna Gora" },
+  ];
+};
 
 const SAMPLE_REVIEWS = [
   {
@@ -150,6 +178,7 @@ const MediaThumbnail = ({ src, alt, className, onClick, showVideoBadge = true })
 
 export default function PlayroomDetailPage({ params }) {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [showAllPhotos, setShowAllPhotos] = useState(false);
   const [popupImageIndex, setPopupImageIndex] = useState(0);
@@ -363,6 +392,60 @@ export default function PlayroomDetailPage({ params }) {
         
         setPlayroom(transformedPlayroom);
         hasFetchedRef.current = true;
+        
+        // Update meta tags dynamically
+        if (typeof document !== 'undefined') {
+          const title = `${transformedPlayroom.name} - igraonice.me`;
+          const description = transformedPlayroom.description 
+            ? `${transformedPlayroom.description.substring(0, 155)}...`
+            : `Pronađite ${transformedPlayroom.name} u ${transformedPlayroom.distance || 'Crnoj Gori'}. ${transformedPlayroom.capacity ? `Kapacitet: ${transformedPlayroom.capacity} gostiju.` : ''} ${transformedPlayroom.price ? `Cijena: €${transformedPlayroom.price}/sat.` : ''}`;
+          const imageUrl = transformedPlayroom.images && transformedPlayroom.images.length > 0 
+            ? transformedPlayroom.images[0]
+            : 'https://igraonice.me/og-image.jpg';
+          
+          // Update title
+          document.title = title;
+          
+          // Update meta description
+          let metaDesc = document.querySelector('meta[name="description"]');
+          if (!metaDesc) {
+            metaDesc = document.createElement('meta');
+            metaDesc.setAttribute('name', 'description');
+            document.head.appendChild(metaDesc);
+          }
+          metaDesc.setAttribute('content', description);
+          
+          // Update Open Graph tags
+          const updateOGTag = (property, content) => {
+            let tag = document.querySelector(`meta[property="${property}"]`);
+            if (!tag) {
+              tag = document.createElement('meta');
+              tag.setAttribute('property', property);
+              document.head.appendChild(tag);
+            }
+            tag.setAttribute('content', content);
+          };
+          
+          updateOGTag('og:title', title);
+          updateOGTag('og:description', description);
+          updateOGTag('og:image', imageUrl);
+          updateOGTag('og:url', `https://igraonice.me/playroom/${cleanId}`);
+          
+          // Update Twitter Card tags
+          const updateTwitterTag = (name, content) => {
+            let tag = document.querySelector(`meta[name="${name}"]`);
+            if (!tag) {
+              tag = document.createElement('meta');
+              tag.setAttribute('name', name);
+              document.head.appendChild(tag);
+            }
+            tag.setAttribute('content', content);
+          };
+          
+          updateTwitterTag('twitter:title', title);
+          updateTwitterTag('twitter:description', description);
+          updateTwitterTag('twitter:image', imageUrl);
+        }
       } catch (err) {
         console.error('Error fetching playroom:', err);
         setError(err.message || 'Failed to load playroom');
@@ -512,21 +595,57 @@ export default function PlayroomDetailPage({ params }) {
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
           <h1 className="text-2xl font-semibold text-gray-800 mb-4">
-            Playroom not found
+            {t("playroom.title")} {t("common.messages.noResults")}
           </h1>
           <button
             onClick={() => window.history.back()}
             className="text-[#FF5A5F] underline hover:no-underline"
           >
-            Go back
+            {t("common.buttons.back")}
           </button>
         </div>
       </div>
     );
   }
 
+  // Generate structured data for playroom
+  const structuredData = playroom ? {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    "name": playroom.name,
+    "description": playroom.description || `Igraonica ${playroom.name} u ${playroom.distance || 'Crnoj Gori'}`,
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": playroom.address || playroom.distance || "",
+      "addressLocality": playroom.distance || "",
+      "addressCountry": "ME"
+    },
+    "telephone": playroom.phone || "",
+    "priceRange": playroom.price ? `€${playroom.price}/sat` : "",
+    "image": playroom.images && playroom.images.length > 0 ? playroom.images[0] : "",
+    "aggregateRating": playroom.rating ? {
+      "@type": "AggregateRating",
+      "ratingValue": playroom.rating,
+      "reviewCount": playroom.reviews || 0
+    } : undefined,
+    "amenityFeature": playroom.amenities ? playroom.amenities.map(amenity => ({
+      "@type": "LocationFeatureSpecification",
+      "name": typeof amenity === 'object' ? amenity.name : amenity
+    })) : []
+  } : null;
+
   return (
     <div className="min-h-screen bg-white">
+      {/* Structured Data (JSON-LD) */}
+      {structuredData && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(structuredData)
+          }}
+        />
+      )}
+      
       {/* Full Screen Photo Slider Popup */}
       {showAllPhotos && (
         <div 
@@ -713,7 +832,7 @@ export default function PlayroomDetailPage({ params }) {
                           setShowAllPhotos(true);
                         }}
                       >
-                        Show all {playroom.images.length} {playroom.images.length === 1 ? 'photo/video' : 'photos/videos'}
+                        {t("playroom.allPhotos")} ({playroom.images.length})
                       </button>
                     </>
                   ) : playroom.images[4] ? (
@@ -778,6 +897,7 @@ export default function PlayroomDetailPage({ params }) {
                         src={image}
                         alt={`${playroom.name} - Image ${index + 1}`}
                         className="w-full h-full object-cover object-center"
+                        loading={index < 4 ? "eager" : "lazy"}
                         onClick={() => {
                           setPopupImageIndex(index);
                           setShowAllPhotos(true);
@@ -846,7 +966,7 @@ export default function PlayroomDetailPage({ params }) {
       {/* Fallback if no images */}
       {playroom && (!playroom.images || playroom.images.length === 0) && (
         <div className="w-full h-[500px] md:h-[500px] bg-gray-200 flex items-center justify-center">
-          <p className="text-gray-500">No images available</p>
+          <p className="text-gray-500">{t("playroom.noImage")}</p>
         </div>
       )}
 
@@ -859,7 +979,7 @@ export default function PlayroomDetailPage({ params }) {
           <div className="flex items-center space-x-1 text-sm mb-2">
             <Star size={14} className="text-black fill-current" />
             <span className="font-medium">{playroom.rating}</span>
-            <span className="text-gray-500">({playroom.reviews} reviews)</span>
+            <span className="text-gray-500">({playroom.reviews} {t("common.labels.reviews")})</span>
             <span className="text-gray-500">•</span>
             <span className="text-gray-500 underline">{playroom.location}</span>
           </div>
@@ -949,10 +1069,10 @@ export default function PlayroomDetailPage({ params }) {
               <div className="flex items-center justify-between mb-4">
                 <div>
                   <h2 className="text-xl font-semibold text-gray-900">
-                    Playroom hosted by {playroom.hostName}
+                    {t("playroom.title")} {t("playroom.host")}: {playroom.hostName}
                   </h2>
                   <p className="text-gray-600">
-                    {playroom.capacity} guests • {playroom.ageRange}
+                    {playroom.capacity} {t("common.labels.guestsPlural")} • {playroom.ageRange}
                   </p>
                 </div>
                 <div className="w-12 h-12 bg-gray-400 rounded-full"></div>
@@ -971,7 +1091,7 @@ export default function PlayroomDetailPage({ params }) {
               <div className="flex items-center space-x-2 mb-6">
                 <Star size={20} className="text-black fill-current" />
                 <span className="text-xl font-semibold">
-                  {playroom.rating} • {playroom.reviews} reviews
+                  {playroom.rating} • {playroom.reviews} {t("common.labels.reviews")}
                 </span>
               </div>
 
@@ -1018,42 +1138,42 @@ export default function PlayroomDetailPage({ params }) {
                 <span className="text-2xl font-semibold">
                   ${playroom.price}
                 </span>
-                <span className="text-gray-600"> per hour</span>
+                <span className="text-gray-600"> {t("common.labels.perHour")}</span>
               </div>
 
               <div className="space-y-4 mb-6">
                 <div className="border border-gray-300 rounded-[0.4rem] p-3">
                   <label className="block text-xs font-semibold text-gray-900 mb-1">
-                    HOURS
+                    {t("common.labels.hours")}
                   </label>
                   <select className="w-full text-sm border-0 p-0 focus:ring-0">
-                    <option>1 hour</option>
-                    <option>2 hours</option>
-                    <option>3 hours</option>
-                    <option>4 hours</option>
+                    <option>1 {t("common.labels.hour")}</option>
+                    <option>2 {t("common.labels.hoursPlural")}</option>
+                    <option>3 {t("common.labels.hoursPlural")}</option>
+                    <option>4 {t("common.labels.hoursPlural")}</option>
                   </select>
                 </div>
                 <div className="border border-gray-300 rounded-[0.4rem] p-3">
                   <label className="block text-xs font-semibold text-gray-900 mb-1">
-                    GUESTS
+                    {t("common.labels.guests")}
                   </label>
                   <select className="w-full text-sm border-0 p-0 focus:ring-0">
-                    <option>1 guest</option>
-                    <option>2 guests</option>
-                    <option>3 guests</option>
-                    <option>4 guests</option>
+                    <option>1 {t("common.labels.guest")}</option>
+                    <option>2 {t("common.labels.guestsPlural")}</option>
+                    <option>3 {t("common.labels.guestsPlural")}</option>
+                    <option>4 {t("common.labels.guestsPlural")}</option>
                   </select>
                 </div>
               </div>
 
               <button className="w-full bg-[#FF5A5F] text-white py-3 rounded-[0.4rem] font-medium mb-6 hover:bg-[#E74C3C] transition-colors">
-                Contact
+                {t("playroom.contact")}
               </button>
 
               {/* What this place offers */}
               <div className="border-t border-gray-200 pt-6">
-                <h4 className="text-lg font-semibold text-gray-900 mb-4">
-                  What this place offers
+                  <h4 className="text-lg font-semibold text-gray-900 mb-4">
+                  {t("playroom.amenities")}
                 </h4>
                 <div className="space-y-3">
                   {playroom.amenities.map((amenity, index) => {
@@ -1076,7 +1196,7 @@ export default function PlayroomDetailPage({ params }) {
         {/* Location */}
         <div className="mt-16 pt-8 border-t border-gray-200">
           <h3 className="text-xl font-semibold text-gray-900 mb-4">
-            Where you'll be
+            {t("playroom.location")}
           </h3>
           <p className="text-gray-700 mb-4">{playroom.location}</p>
           <p className="text-sm text-gray-600 mb-6">{playroom.distance}</p>

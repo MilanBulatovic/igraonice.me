@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+
+# Sitemap
+Sitemap: https://igraonice.me/sitemap.xml
+
+# Disallow admin and account pages from indexing
+Disallow: /account/
+Disallow: /api/
+

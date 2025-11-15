@@ -69,6 +69,7 @@ function generateRoutes(node) {
 			node.path === '' ? `./${node.path}page.jsx` : `./${node.path}/page.jsx`;
 
 		if (node.path === '') {
+			// Homepage
 			routes.push(index(componentPath));
 		} else {
 			// Handle parameter routes

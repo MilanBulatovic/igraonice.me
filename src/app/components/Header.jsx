@@ -6,12 +6,15 @@ import useUser from "@/utils/useUser";
 import { clearFavoritesCache } from "@/utils/favoritesCache";
 import { logout } from "@/utils/auth";
 import { clearUserData } from "@/utils/userStorage";
+import { useTranslation } from "@/i18n/useTranslation";
+import LanguageSwitcher from "./LanguageSwitcher";
 
 export default function Header({ showSearch = false, searchTerm = "", onSearchChange = () => {}, selectedCity = "all", onCityChange = () => {}, selectedNeighborhood = "all", onNeighborhoodChange = () => {} }) {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, loading } = useUser();
   const [showUserMenu, setShowUserMenu] = useState(false);
+  const { t } = useTranslation();
   
   // Check if user is on /host page
   const isOnHostPage = location.pathname === "/host";
@@ -172,7 +175,7 @@ export default function Header({ showSearch = false, searchTerm = "", onSearchCh
               <div className="flex items-center px-6 py-3 border-r border-gray-300">
                 <input
                   type="text"
-                  placeholder="Where"
+                  placeholder={t("common.labels.search")}
                   value={searchTerm}
                   onChange={(e) => onSearchChange(e.target.value)}
                   className="text-sm font-medium focus:outline-none bg-transparent min-w-[100px]"
@@ -190,7 +193,7 @@ export default function Header({ showSearch = false, searchTerm = "", onSearchCh
                 >
                   {cities.map((city) => (
                     <option key={city} value={city}>
-                      {city === "all" ? "Any city" : city}
+                      {city === "all" ? t("common.labels.anyCity") : city}
                     </option>
                   ))}
                 </select>
@@ -202,7 +205,7 @@ export default function Header({ showSearch = false, searchTerm = "", onSearchCh
                   disabled={!selectedCity || selectedCity === "all"}
                   className="text-sm font-medium focus:outline-none bg-transparent disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  <option value="all">Any neighborhood</option>
+                  <option value="all">{t("common.labels.anyNeighborhood")}</option>
                   {availableNeighborhoods.filter(n => n !== "all").map((neighborhood) => (
                     <option key={neighborhood} value={neighborhood}>
                       {neighborhood}
@@ -215,6 +218,7 @@ export default function Header({ showSearch = false, searchTerm = "", onSearchCh
 
 
           <div className="flex items-center space-x-4">
+            <LanguageSwitcher />
             {!loading && (
               <>
                 {user ? (
@@ -224,7 +228,7 @@ export default function Header({ showSearch = false, searchTerm = "", onSearchCh
                         onClick={() => navigate("/host")}
                         className="text-sm font-semibold text-gray-900 bg-gray-100 hover:bg-gray-200 px-5 py-2.5 rounded-[0.4rem] transition-all"
                       >
-                        Add Playroom
+                        {t("navigation.host")}
                       </button>
                     )}
                     <div className="relative">
@@ -275,7 +279,7 @@ export default function Header({ showSearch = false, searchTerm = "", onSearchCh
                             }}
                             className="w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
                           >
-                            List your playroom
+                            {t("navigation.host")}
                           </button>
                           <button
                             onClick={() => {
@@ -284,7 +288,7 @@ export default function Header({ showSearch = false, searchTerm = "", onSearchCh
                             }}
                             className="w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
                           >
-                            Profile
+                            {t("navigation.profile")}
                           </button>
                           <button
                             onClick={() => {
@@ -293,7 +297,7 @@ export default function Header({ showSearch = false, searchTerm = "", onSearchCh
                             }}
                             className="w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
                           >
-                            Favorites
+                            {t("navigation.favorites")}
                           </button>
                           {/* Admin Panel - only show if user is admin */}
                           {user?.isAdmin && (
@@ -304,7 +308,7 @@ export default function Header({ showSearch = false, searchTerm = "", onSearchCh
                               }}
                               className="w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
                             >
-                              Admin Panel
+                              {t("navigation.admin")}
                             </button>
                           )}
                         </div>
@@ -313,7 +317,7 @@ export default function Header({ showSearch = false, searchTerm = "", onSearchCh
                             onClick={handleSignOut}
                             className="w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
                           >
-                            Sign out
+                            {t("navigation.signOut")}
                           </button>
                         </div>
                       </div>
@@ -326,13 +330,13 @@ export default function Header({ showSearch = false, searchTerm = "", onSearchCh
                             onClick={() => navigate("/account/signin?callbackUrl=/host")}
                             className="text-sm font-semibold text-gray-900 bg-gray-100 hover:bg-gray-200 px-5 py-2.5 rounded-[0.4rem] transition-all"
                           >
-                            Add Playroom
+                            {t("navigation.host")}
                           </button>
                           <button
                             onClick={() => navigate("/account/signin")}
                             className="text-sm font-medium text-white bg-[#FF5A5F] hover:bg-[#E74C3C] px-4 py-2 rounded-[0.4rem] transition-colors"
                           >
-                            Sign in
+                            {t("navigation.signIn")}
                           </button>
                   </>
                 )}

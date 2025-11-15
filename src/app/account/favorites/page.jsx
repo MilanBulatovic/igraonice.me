@@ -10,6 +10,7 @@ import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import { PlayroomCardSkeleton } from "../../components/SkeletonLoader";
 import { getOptimizedImageUrl } from "@/utils/imageOptimization";
+import { useTranslation } from "@/i18n/useTranslation";
 
 // Helper function to detect if URL is a video
 const isVideoUrl = (url) => {
@@ -60,6 +61,7 @@ const getVideoThumbnail = (videoUrl) => {
 
 export default function FavoritesPage() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const { user, loading, isAuthenticated } = useRouteGuard("/account/signin", "/account/favorites");
   // Only use useFavorites for toggle functionality, not for fetching data
   const { isFavorite, toggleFavorite } = useFavorites();
@@ -157,10 +159,10 @@ export default function FavoritesPage() {
           <div className="max-w-7xl mx-auto px-6 py-12">
             <div className="mb-8">
               <h1 className="text-4xl font-semibold text-gray-900 mb-2">
-                My Favorites
+                {t("favorites.title")}
               </h1>
               <p className="text-lg text-gray-600">
-                Your saved playrooms
+                {t("favorites.subtitle")}
               </p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
@@ -191,12 +193,12 @@ export default function FavoritesPage() {
         <div className="max-w-7xl mx-auto px-6 py-12">
           <div className="mb-8">
             <h1 className="text-4xl font-semibold text-gray-900 mb-2">
-              My Favorites
+              {t("favorites.title")}
             </h1>
             <p className="text-lg text-gray-600">
               {favorites.length === 0 
-                ? "You haven't saved any playrooms yet" 
-                : `${favorites.length} saved playroom${favorites.length === 1 ? '' : 's'}`}
+                ? t("favorites.noFavorites")
+                : `${favorites.length} ${t("playroom.title")}${favorites.length === 1 ? '' : 's'}`}
             </p>
           </div>
 
@@ -210,7 +212,7 @@ export default function FavoritesPage() {
             <div className="text-center py-16">
               <Heart size={64} className="mx-auto text-gray-300 mb-4" />
               <h2 className="text-2xl font-semibold text-gray-900 mb-2">
-                No favorites yet
+                {t("favorites.noFavorites")}
               </h2>
               <p className="text-gray-600 mb-6">
                 Start exploring and save playrooms you love!
@@ -284,11 +286,12 @@ export default function FavoritesPage() {
                               src={firstImage}
                               alt={favorite.name}
                               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                              loading="lazy"
                             />
                           )
                         ) : (
                           <div className="w-full h-full flex items-center justify-center text-gray-400">
-                            <span>No image</span>
+                            <span>{t("playroom.noImage")}</span>
                           </div>
                         )}
                       </div>

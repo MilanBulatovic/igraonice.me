@@ -8,9 +8,11 @@ import Footer from "../../components/Footer";
 import useUser from "@/utils/useUser";
 import { showSuccessToast, showErrorToast } from "@/utils/toast.jsx";
 import { getOptimizedImageUrl } from "@/utils/imageOptimization";
+import { useTranslation } from "@/i18n/useTranslation";
 
 export default function AdminPage() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const { user, loading: userLoading } = useUser();
   const [pendingPlayrooms, setPendingPlayrooms] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -32,7 +34,7 @@ export default function AdminPage() {
       
       if (!response.ok) {
         if (response.status === 403) {
-          showErrorToast("Nemate pristup admin panelu");
+          showErrorToast(t("admin.title"));
           navigate("/");
           return;
         }
@@ -43,7 +45,7 @@ export default function AdminPage() {
       setPendingPlayrooms(data.playrooms || []);
     } catch (error) {
       console.error("Error fetching pending playrooms:", error);
-      showErrorToast("Greška pri učitavanju pending playrooms");
+      showErrorToast(t("common.messages.error"));
     } finally {
       setIsLoading(false);
     }
@@ -73,13 +75,14 @@ export default function AdminPage() {
         throw new Error(errorData.error || "Failed to update status");
       }
 
-      showSuccessToast(`Playroom ${status === 'approved' ? 'odobren' : status === 'rejected' ? 'odbijen' : 'postavljen na čekanje'}`);
+      const statusText = status === 'approved' ? t("playroom.approved") : status === 'rejected' ? t("playroom.rejected") : t("playroom.pending");
+      showSuccessToast(`${t("playroom.title")} ${statusText}`);
       
       // Refresh playrooms list
       fetchPendingPlayrooms();
     } catch (error) {
       console.error("Error updating playroom status:", error);
-      showErrorToast(error.message || "Greška pri ažuriranju statusa");
+      showErrorToast(error.message || t("common.messages.error"));
     } finally {
       setUpdatingId(null);
     }
@@ -115,10 +118,10 @@ export default function AdminPage() {
       <div className="max-w-7xl mx-auto px-3 sm:px-4 py-4 sm:py-6">
         <div className="mb-3 sm:mb-4">
           <h1 className="text-xl sm:text-2xl font-semibold text-gray-900 mb-1">
-            Admin Panel
+            {t("admin.title")}
           </h1>
           <p className="text-xs sm:text-sm text-gray-600">
-            Odobravanje i upravljanje pending playrooms
+            {t("admin.pendingPlayrooms")}
           </p>
         </div>
 
@@ -128,7 +131,7 @@ export default function AdminPage() {
           </div>
         ) : pendingPlayrooms.length === 0 ? (
           <div className="bg-white rounded-lg border border-gray-200 p-4 sm:p-6 text-center">
-            <p className="text-gray-600 text-xs sm:text-sm">Nema pending playrooms za pregled.</p>
+            <p className="text-gray-600 text-xs sm:text-sm">{t("admin.noPending")}</p>
           </div>
         ) : (
           <div className="space-y-2 sm:space-y-3">
@@ -175,6 +178,7 @@ export default function AdminPage() {
                       src={firstImage}
                       alt={playroom.name}
                       className="w-full h-32 sm:h-24 object-cover rounded-lg"
+                      loading="lazy"
                     />
                   </div>
 
@@ -187,11 +191,11 @@ export default function AdminPage() {
                       {playroom.address || playroom.location}
                     </p>
                     <p className="text-xs text-gray-500">
-                      Host: {playroom.host_name || playroom.host_email || 'Unknown'}
+                      {t("playroom.host")}: {playroom.host_name || playroom.host_email || 'Unknown'}
                     </p>
                     {amenities.length > 0 && (
                       <p className="text-xs text-gray-500">
-                        Amenities: {amenities.slice(0, 3).join(', ')}
+                        {t("playroom.amenities")}: {amenities.slice(0, 3).join(', ')}
                         {amenities.length > 3 && ` +${amenities.length - 3}`}
                       </p>
                     )}
@@ -219,7 +223,7 @@ export default function AdminPage() {
                       ) : (
                         <Check size={14} />
                       )}
-                      <span>Odobri</span>
+                      <span>{t("admin.approve")}</span>
                     </button>
                     <button
                       onClick={() => updatePlayroomStatus(playroom.id, 'rejected')}
@@ -231,7 +235,7 @@ export default function AdminPage() {
                       ) : (
                         <X size={14} />
                       )}
-                      <span>Odbij</span>
+                      <span>{t("admin.reject")}</span>
                     </button>
                   </div>
                 </div>
@@ -309,12 +313,12 @@ export default function AdminPage() {
 
               {/* Host Info */}
               <div className="border-t border-gray-200 pt-4">
-                <h4 className="text-sm font-semibold text-gray-900 mb-2">Host Informacije</h4>
+                <h4 className="text-sm font-semibold text-gray-900 mb-2">{t("playroom.host")}</h4>
                 <p className="text-sm text-gray-600">
-                  Ime: {selectedPlayroom.host_name || 'N/A'}
+                  {t("auth.name")}: {selectedPlayroom.host_name || 'N/A'}
                 </p>
                 <p className="text-sm text-gray-600">
-                  Email: {selectedPlayroom.host_email || 'N/A'}
+                  {t("auth.email")}: {selectedPlayroom.host_email || 'N/A'}
                 </p>
               </div>
 
@@ -333,7 +337,7 @@ export default function AdminPage() {
 
                 return amenities.length > 0 ? (
                   <div className="border-t border-gray-200 pt-4">
-                    <h4 className="text-sm font-semibold text-gray-900 mb-2">Amenities</h4>
+                    <h4 className="text-sm font-semibold text-gray-900 mb-2">{t("playroom.amenities")}</h4>
                     <div className="flex flex-wrap gap-2">
                       {amenities.map((amenity, idx) => (
                         <span
@@ -352,7 +356,7 @@ export default function AdminPage() {
               <div className="border-t border-gray-200 pt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {selectedPlayroom.price && (
                   <div>
-                    <p className="text-xs text-gray-500">Cena</p>
+                    <p className="text-xs text-gray-500">{t("common.labels.price")}</p>
                     <p className="text-sm font-semibold text-gray-900">
                       {selectedPlayroom.price} RSD
                     </p>
@@ -360,7 +364,7 @@ export default function AdminPage() {
                 )}
                 {selectedPlayroom.capacity && (
                   <div>
-                    <p className="text-xs text-gray-500">Kapacitet</p>
+                    <p className="text-xs text-gray-500">{t("common.labels.capacity")}</p>
                     <p className="text-sm font-semibold text-gray-900">
                       {selectedPlayroom.capacity} osoba
                     </p>
@@ -368,7 +372,7 @@ export default function AdminPage() {
                 )}
                 {selectedPlayroom.age_range && (
                   <div>
-                    <p className="text-xs text-gray-500">Uzrast</p>
+                    <p className="text-xs text-gray-500">{t("common.labels.ageRange")}</p>
                     <p className="text-sm font-semibold text-gray-900">
                       {selectedPlayroom.age_range}
                     </p>
@@ -376,7 +380,7 @@ export default function AdminPage() {
                 )}
                 {selectedPlayroom.phone && (
                   <div>
-                    <p className="text-xs text-gray-500">Telefon</p>
+                    <p className="text-xs text-gray-500">{t("playroom.phone")}</p>
                     <p className="text-sm font-semibold text-gray-900">
                       {selectedPlayroom.phone}
                     </p>
@@ -384,7 +388,7 @@ export default function AdminPage() {
                 )}
                 {selectedPlayroom.status && (
                   <div>
-                    <p className="text-xs text-gray-500">Status</p>
+                    <p className="text-xs text-gray-500">{t("playroom.status")}</p>
                     <p className="text-sm font-semibold text-gray-900 capitalize">
                       {selectedPlayroom.status}
                     </p>
@@ -392,7 +396,7 @@ export default function AdminPage() {
                 )}
                 {selectedPlayroom.created_at && (
                   <div>
-                    <p className="text-xs text-gray-500">Kreiran</p>
+                    <p className="text-xs text-gray-500">{t("playroom.createdAt")}</p>
                     <p className="text-sm font-semibold text-gray-900">
                       {new Date(selectedPlayroom.created_at).toLocaleDateString('sr-RS')}
                     </p>
@@ -426,7 +430,7 @@ export default function AdminPage() {
                   ) : (
                     <Check size={16} />
                   )}
-                  <span>Odobri</span>
+                  <span>{t("admin.approve")}</span>
                 </button>
                 <button
                   onClick={() => {
@@ -441,7 +445,7 @@ export default function AdminPage() {
                   ) : (
                     <X size={16} />
                   )}
-                  <span>Odbij</span>
+                  <span>{t("admin.reject")}</span>
                 </button>
               </div>
             </div>

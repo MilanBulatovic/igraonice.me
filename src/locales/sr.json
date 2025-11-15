@@ -1,0 +1,262 @@
+{
+  "common": {
+    "buttons": {
+      "signIn": "Prijavi se",
+      "signUp": "Registruj se",
+      "signOut": "Odjavi se",
+      "save": "Sačuvaj",
+      "cancel": "Otkaži",
+      "submit": "Pošalji",
+      "filter": "Filteri",
+      "search": "Pretraži",
+      "loading": "Učitavanje...",
+      "view": "Pregled",
+      "approve": "Odobri",
+      "reject": "Odbij",
+      "edit": "Izmeni",
+      "delete": "Obriši",
+      "back": "Nazad",
+      "next": "Sledeće",
+      "previous": "Prethodno",
+      "close": "Zatvori"
+    },
+    "messages": {
+      "loading": "Učitavanje...",
+      "noResults": "Nema rezultata",
+      "error": "Greška",
+      "success": "Uspešno",
+      "noPlayroomsFound": "Nema playrooma. Pokušajte da prilagodite filtere pretrage.",
+      "makeSureApproved": "Proverite da li postoje odobreni playroomi u bazi podataka.",
+      "loadingMore": "Učitavanje više playrooma...",
+      "scrollToLoad": "Skrolujte dole da učitete više",
+      "noMorePlayrooms": "Nema više playrooma za učitavanje"
+    },
+    "labels": {
+      "search": "Pretraži",
+      "city": "Grad",
+      "neighborhood": "Naselje",
+      "anyCity": "Bilo koji grad",
+      "anyNeighborhood": "Bilo koje naselje",
+      "price": "Cena",
+      "perHour": "po satu",
+      "rating": "Ocena",
+      "reviews": "Recenzije",
+      "capacity": "Kapacitet",
+      "ageRange": "Starosna grupa",
+      "hours": "Sati",
+      "guests": "Gosti",
+      "hour": "sat",
+      "hoursPlural": "sati",
+      "guest": "gost",
+      "guestsPlural": "gosti"
+    }
+  },
+  "navigation": {
+    "home": "Početna",
+    "host": "Postavi playroom",
+    "favorites": "Omiljeni",
+    "profile": "Profil",
+    "admin": "Admin",
+    "signIn": "Prijavi se",
+    "signOut": "Odjavi se"
+  },
+  "playroom": {
+    "title": "Playroom",
+    "details": "Detalji",
+    "description": "Opis",
+    "amenities": "Sadržaji",
+    "location": "Lokacija",
+    "address": "Adresa",
+    "host": "Domaćin",
+    "contact": "Kontakt",
+    "phone": "Telefon",
+    "status": "Status",
+    "pending": "Na čekanju",
+    "approved": "Odobreno",
+    "rejected": "Odbijeno",
+    "createdAt": "Kreirano",
+    "viewPage": "Pregled Stranice",
+    "allPhotos": "Sve fotografije",
+    "video": "Video",
+    "noImage": "Nema slike",
+    "bookNow": "Rezerviši sada",
+    "contactHost": "Kontaktiraj domaćina",
+    "share": "Podeli",
+    "favorite": "Omiljeni"
+  },
+  "auth": {
+    "signIn": "Prijavi se",
+    "signUp": "Registruj se",
+    "email": "Email",
+    "password": "Lozinka",
+    "confirmPassword": "Potvrdi lozinku",
+    "name": "Ime",
+    "signingIn": "Prijavljivanje...",
+    "signingUp": "Registracija...",
+    "dontHaveAccount": "Nemate nalog?",
+    "alreadyHaveAccount": "Već imate nalog?",
+    "signUpLink": "Registruj se",
+    "signInLink": "Prijavi se"
+  },
+  "admin": {
+    "title": "Admin Panel",
+    "pendingPlayrooms": "Playroomi na čekanju",
+    "approve": "Odobri",
+    "reject": "Odbij",
+    "view": "Pregled",
+    "noPending": "Nema playrooma na čekanju"
+  },
+  "host": {
+    "title": "Postavi playroom",
+    "name": "Naziv playrooma",
+    "description": "Opis",
+    "address": "Adresa",
+    "location": "Lokacija",
+    "price": "Cena po satu",
+    "capacity": "Kapacitet",
+    "ageRange": "Starosna grupa",
+    "phone": "Telefon",
+    "amenities": "Sadržaji",
+    "images": "Slike",
+    "uploadPhotos": "Uploaduj fotografije i video",
+    "submit": "Pošalji",
+    "submitting": "Slanje...",
+    "success": "Playroom je uspešno poslat! Status: pending (čekanje odobrenja)",
+    "basicInfo": "Osnovne informacije"
+  },
+  "favorites": {
+    "title": "Moji omiljeni",
+    "subtitle": "Vaši sačuvani playroomi",
+    "noFavorites": "Nemate omiljenih playrooma"
+  },
+  "footer": {
+    "support": "Podrška",
+    "helpCenter": "Centar za pomoć",
+    "safetyInfo": "Informacije o bezbednosti",
+    "cancellationOptions": "Opcije otkazivanja",
+    "community": "Zajednica",
+    "hostingResources": "Resursi za domaćine",
+    "communityForum": "Forum zajednice",
+    "hosting": "Hosting",
+    "hostYourSpace": "Postavite svoj prostor",
+    "contactForListing": "Kontaktirajte nas za prikaz na sajtu",
+    "resourceCenter": "Resursni centar",
+    "newsroom": "Vesti",
+    "newFeatures": "Nove funkcije",
+    "careers": "Karijere",
+    "about": "O nama",
+    "copyright": "© 2024 Playbnb, Inc. · Privatnost · Uslovi · Mapa sajta"
+  },
+  "profile": {
+    "title": "Podešavanja profila",
+    "subtitle": "Upravljajte informacijama o svom nalogu",
+    "editProfile": "Izmeni profil",
+    "fullName": "Puno ime",
+    "emailAddress": "Email adresa",
+    "emailCannotChange": "Email se ne može promeniti nakon kreiranja naloga",
+    "cancel": "Otkaži",
+    "saveChanges": "Sačuvaj izmene",
+    "saving": "Čuvanje...",
+    "profileUpdated": "Profil je uspešno ažuriran!",
+    "profileImageUpdated": "Slika profila je uspešno ažurirana!",
+    "uploadImage": "Uploaduj sliku profila",
+    "selectImageFile": "Molimo izaberite sliku",
+    "imageSizeLimit": "Veličina slike mora biti manja od 5MB",
+    "failedToUpload": "Neuspešno uploadovanje slike",
+    "failedToSave": "Slika je uploadovana ali nije sačuvana. Molimo pokušajte ponovo.",
+    "failedToUpdate": "Neuspešno ažuriranje profila"
+  },
+  "privacy": {
+    "title": "Politika privatnosti",
+    "lastUpdated": "Poslednje ažuriranje",
+    "introduction": {
+      "title": "Uvod",
+      "content": "Dobrodošli na Playbnb. Ova Politika privatnosti objašnjava kako prikupljamo, koristimo, čuvamo i delimo vaše lične podatke kada koristite našu platformu."
+    },
+    "dataCollection": {
+      "title": "Prikupljanje podataka",
+      "content": "Prikupljamo sledeće vrste podataka:",
+      "item1": "Lični podaci (ime, email adresa, telefon)",
+      "item2": "Informacije o profilu (slika profila, biografija)",
+      "item3": "Informacije o rezervacijama i transakcijama",
+      "item4": "Tehnički podaci (IP adresa, tip pretraživača, uređaj)"
+    },
+    "dataUse": {
+      "title": "Korišćenje podataka",
+      "content": "Vaše podatke koristimo za pružanje i poboljšanje naših usluga, komunikaciju sa vama, obradu rezervacija i zaštitu sigurnosti platforme."
+    },
+    "dataSharing": {
+      "title": "Deljenje podataka",
+      "content": "Ne prodajemo vaše lične podatke trećim stranama. Delimo podatke samo kada je to neophodno za pružanje usluga ili kada to zahteva zakon."
+    },
+    "userRights": {
+      "title": "Vaša prava",
+      "content": "Imate pravo da pristupite, ispravite, obrišete ili ograničite obradu vaših ličnih podataka. Takođe možete da se opirate obradi podataka ili da zatražite prenos podataka."
+    },
+    "contact": {
+      "title": "Kontakt",
+      "content": "Za pitanja o ovoj Politici privatnosti, kontaktirajte nas na info@playbnb.com"
+    }
+  },
+  "terms": {
+    "title": "Uslovi korišćenja",
+    "lastUpdated": "Poslednje ažuriranje",
+    "acceptance": {
+      "title": "Prihvatanje uslova",
+      "content": "Korišćenjem Playbnb platforme, prihvatate ove uslove korišćenja. Ako se ne slažete sa bilo kojim delom ovih uslova, molimo vas da ne koristite našu platformu."
+    },
+    "useOfService": {
+      "title": "Korišćenje usluge",
+      "content": "Slažete se da ćete koristiti našu platformu samo u zakonite svrhe i u skladu sa ovim uslovima. Zabranjeno je:",
+      "item1": "Korišćenje platforme za ilegalne aktivnosti",
+      "item2": "Povređivanje prava drugih korisnika",
+      "item3": "Pokušaj pristupa delovima platforme bez autorizacije"
+    },
+    "hosting": {
+      "title": "Hosting usluge",
+      "content": "Kada postavljate playroom na našoj platformi, garantujete da imate pravo da iznajmljujete prostor i da su sve informacije koje pružate tačne i kompletne."
+    },
+    "bookings": {
+      "title": "Rezervacije",
+      "content": "Rezervacije su obavezujuće kada su potvrđene. Otkazivanje rezervacije može biti predmet naših pravila o otkazivanju koja su navedena u rezervaciji."
+    },
+    "liability": {
+      "title": "Odgovornost",
+      "content": "Playbnb ne snosi odgovornost za bilo kakve štete, gubitke ili povrede koje mogu nastati korišćenjem naše platforme ili usluga koje se pružaju kroz platformu."
+    },
+    "changes": {
+      "title": "Izmene uslova",
+      "content": "Zadržavamo pravo da menjamo ove uslove u bilo kom trenutku. O važnim promenama ćemo vas obavestiti putem email-a ili obaveštenja na platformi."
+    }
+  },
+  "sitemap": {
+    "title": "Mapa sajta",
+    "mainPages": "Glavne stranice",
+    "account": "Nalog",
+    "legal": "Pravni dokumenti",
+    "support": "Podrška",
+    "privacy": "Politika privatnosti",
+    "terms": "Uslovi korišćenja",
+    "sitemap": "Mapa sajta"
+  },
+  "about": {
+    "title": "O nama",
+    "subtitle": "Ko smo mi i zašto smo tu za vas i vašu djecu",
+    "paragraph1": {
+      "part1": "Kada je riječ o djeci, sigurnost, zabava i kreativnost su prioritet.",
+      "brand": "Igraonice.me"
+    },
+    "paragraph2": {
+      "content": "Naš tim posvećen je prikupljanju i provjeri podataka o svim dječijim igraonicama – fizičkim i mobilnim – po cijeloj državi. Svaka igraonica ima potvrđene informacije o lokaciji, kontaktima, uslugama i sadržajima. Naši vodiči i listing su dizajnirani tako da roditelji lako pronađu ono što traže i donesu najbolju odluku za svoje dijete."
+    },
+    "paragraph3": {
+      "part1": "Vjerujemo da igra i zabava oblikuju sretno i zdravo djetinjstvo. Zato smo stvorili",
+      "brand": "Igraonice.me"
+    },
+    "cta": {
+      "viewList": "Pogledajte listu svih igraonica",
+      "findNearest": "Pronađite najbližu igraonicu"
+    }
+  }
+}
+

@@ -23,9 +23,11 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import { showSuccessToast, showErrorToast } from "@/utils/toast.jsx";
 import { HostFormSkeleton } from "../components/SkeletonLoader";
+import { useTranslation } from "@/i18n/useTranslation";
 
 export default function HostPage() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   // Route guard - protects this route
   const { user, loading, isAuthenticated } = useRouteGuard("/account/signin", "/host");
   const [formData, setFormData] = useState({
@@ -232,7 +234,7 @@ export default function HostPage() {
       !formData.hostName ||
       imageFiles.length === 0
     ) {
-      setError("Please fill in all required fields and add at least one image");
+      setError(t("common.messages.error"));
       setIsSubmitting(false);
       return;
     }
@@ -425,10 +427,10 @@ export default function HostPage() {
         <div className="max-w-4xl mx-auto px-6 py-12">
         <div className="mb-8">
           <h1 className="text-4xl font-semibold text-gray-900 mb-2">
-            List your playroom
+            {t("host.title")}
           </h1>
           <p className="text-lg text-gray-600">
-            Share your space and start earning today
+            {t("host.basicInfo")}
           </p>
         </div>
 
@@ -436,13 +438,13 @@ export default function HostPage() {
           {/* Basic Information */}
           <div className="border-b border-gray-200 pb-8">
             <h2 className="text-2xl font-semibold text-gray-900 mb-6">
-              Basic information
+              {t("host.basicInfo")}
             </h2>
 
             <div className="space-y-6">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Playroom name *
+                  {t("host.name")} *
                 </label>
                 <input
                   type="text"
@@ -459,7 +461,7 @@ export default function HostPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Location *
+                    {t("host.location")} *
                   </label>
                   <select
                     name="location"
@@ -469,7 +471,7 @@ export default function HostPage() {
                     required
                     disabled={isSubmitting}
                   >
-                    <option value="">Select a city</option>
+                    <option value="">{t("common.labels.city")}</option>
                     {cities.map((city) => (
                       <option key={city} value={city}>
                         {city}
@@ -481,7 +483,7 @@ export default function HostPage() {
                 {formData.location && availableNeighborhoods.length > 0 && (
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Neighborhood
+                      {t("common.labels.neighborhood")}
                     </label>
                     <select
                       name="neighborhood"
@@ -490,7 +492,7 @@ export default function HostPage() {
                       className="w-full rounded-[0.4rem] border border-gray-300 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
                       disabled={isSubmitting}
                     >
-                      <option value="">Select a neighborhood</option>
+                      <option value="">{t("common.labels.neighborhood")}</option>
                       {availableNeighborhoods.map((neighborhood) => (
                         <option key={neighborhood} value={neighborhood}>
                           {neighborhood}
@@ -502,8 +504,8 @@ export default function HostPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Address *
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  {t("host.address")} *
                 </label>
                 <input
                   type="text"
@@ -518,8 +520,8 @@ export default function HostPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Description *
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  {t("host.description")} *
                 </label>
                 <textarea
                   name="description"
@@ -538,13 +540,13 @@ export default function HostPage() {
           {/* Details */}
           <div className="border-b border-gray-200 pb-8">
             <h2 className="text-2xl font-semibold text-gray-900 mb-6">
-              Details
+              {t("playroom.details")}
             </h2>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Age range *
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  {t("host.ageRange")} *
                 </label>
                 <input
                   type="text"
@@ -559,8 +561,8 @@ export default function HostPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Capacity *
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  {t("host.capacity")} *
                 </label>
                 <input
                   type="number"
@@ -576,8 +578,8 @@ export default function HostPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Price per hour (€) *
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  {t("host.price")} *
                 </label>
                 <input
                   type="number"
@@ -619,8 +621,8 @@ export default function HostPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Phone number *
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  {t("host.phone")} *
                 </label>
                 <input
                   type="tel"
@@ -639,7 +641,7 @@ export default function HostPage() {
           {/* Amenities */}
           <div className="border-b border-gray-200 pb-8">
             <h2 className="text-2xl font-semibold text-gray-900 mb-6">
-              Amenities
+              {t("host.amenities")}
             </h2>
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -715,10 +717,10 @@ export default function HostPage() {
                 <label className={`flex flex-col items-center ${isSubmitting ? "cursor-not-allowed opacity-50" : "cursor-pointer"}`}>
                   <Upload size={32} className={`mb-2 ${isSubmitting ? "text-gray-300" : "text-gray-400"}`} />
                   <span className={`text-sm font-medium mb-1 ${isSubmitting ? "text-gray-400" : "text-gray-700"}`}>
-                    Upload photos & videos
+                    {t("host.uploadPhotos")}
                   </span>
                   <span className="text-xs text-gray-500">
-                    Add at least 5 photos/videos to get started
+                    {t("host.uploadPhotos")}
                   </span>
                   <input
                     type="file"
@@ -735,7 +737,7 @@ export default function HostPage() {
               {isSubmitting && uploadProgress > 0 && (
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-sm text-gray-600">
-                    <span>Uploading images...</span>
+                    <span>{t("host.submitting")}</span>
                     <span>{Math.round(uploadProgress)}%</span>
                   </div>
                   <div className="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden">
@@ -825,7 +827,7 @@ export default function HostPage() {
               disabled={isSubmitting}
               className="px-8 py-3 text-base font-medium text-white bg-[#FF5A5F] rounded-[0.4rem] hover:bg-[#E74C3C] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {isSubmitting ? "Uploading images and submitting..." : "Submit listing"}
+              {isSubmitting ? t("host.submitting") : t("host.submit")}
             </button>
           </div>
         </form>

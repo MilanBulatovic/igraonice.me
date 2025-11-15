@@ -20,6 +20,31 @@ import { showSuccessToast } from "@/utils/toast.jsx";
 import { PlayroomCardSkeleton } from "./components/SkeletonLoader";
 import useFavorites from "@/utils/useFavorites";
 import { getOptimizedImageUrl } from "@/utils/imageOptimization";
+import { useTranslation } from "@/i18n/useTranslation";
+
+// SEO Meta tags for homepage
+export const meta = () => {
+  const baseUrl = "https://igraonice.me";
+  return [
+    { title: "igraonice.me - Pronađite dječije igraonice u Crnoj Gori" },
+    { name: "description", content: "Pronađite sve dječije igraonice u Crnoj Gori na jednom mjestu. Pretražujte po gradovima, pogledajte lokacije na mapi i planirajte rođendane i zabavne aktivnosti za najmlađe." },
+    { name: "keywords", content: "igraonice, dječije igraonice, Crna Gora, rođendani, zabava za djecu, igraonice Podgorica, igraonice Budva, igraonice Kotor, igraonice Tivat, igraonice Nikšić" },
+    
+    // Open Graph
+    { property: "og:title", content: "igraonice.me - Pronađite dječije igraonice u Crnoj Gori" },
+    { property: "og:description", content: "Pronađite sve dječije igraonice u Crnoj Gori na jednom mjestu. Pretražujte po gradovima, pogledajte lokacije na mapi i planirajte rođendane i zabavne aktivnosti za najmlađe." },
+    { property: "og:url", content: baseUrl },
+    { property: "og:image", content: `${baseUrl}/og-image.jpg` },
+    { property: "og:type", content: "website" },
+    
+    // Twitter Card
+    { name: "twitter:title", content: "igraonice.me - Pronađite dječije igraonice u Crnoj Gori" },
+    { name: "twitter:description", content: "Pronađite sve dječije igraonice u Crnoj Gori na jednom mjestu." },
+    { name: "twitter:image", content: `${baseUrl}/og-image.jpg` },
+    
+    // Structured Data (JSON-LD will be added in component)
+  ];
+};
 
 // Helper function to detect if URL is a video
 const isVideoUrl = (url) => {
@@ -75,6 +100,7 @@ const ITEMS_PER_PAGE = 4; // Number of playrooms per page
 export default function PlayroomsPage() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { t } = useTranslation();
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCity, setSelectedCity] = useState("all");
   const [selectedNeighborhood, setSelectedNeighborhood] = useState("all");
@@ -355,7 +381,7 @@ export default function PlayroomsPage() {
     if (searchParams.get("success") === "playroom_submitted") {
       // Use setTimeout to ensure toast is shown after navigation completes
       const timer = setTimeout(() => {
-        showSuccessToast("Playroom je uspešno poslat! Status: pending (čekanje odobrenja)", true);
+        showSuccessToast(t("host.success"), true);
         // Clean up URL by removing the query parameter
         const newUrl = window.location.pathname;
         window.history.replaceState({}, "", newUrl);
@@ -502,11 +528,11 @@ export default function PlayroomsPage() {
               {/* Search Input */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Search
+                  {t("common.labels.search")}
                 </label>
                 <input
                   type="text"
-                  placeholder="Where"
+                  placeholder={t("common.labels.search")}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="w-full rounded-[0.4rem] border border-gray-300 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent"
@@ -516,7 +542,7 @@ export default function PlayroomsPage() {
               {/* City Select */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  City
+                  {t("common.labels.city")}
                 </label>
                 <select
                   value={selectedCity}
@@ -528,7 +554,7 @@ export default function PlayroomsPage() {
                 >
                   {cities.map((city) => (
                     <option key={city} value={city}>
-                      {city === "all" ? "Any city" : city}
+                      {city === "all" ? t("common.labels.anyCity") : city}
                     </option>
                   ))}
                 </select>
@@ -537,7 +563,7 @@ export default function PlayroomsPage() {
               {/* Neighborhood Select */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Neighborhood
+                  {t("common.labels.neighborhood")}
                 </label>
                 <select
                   value={selectedNeighborhood}
@@ -545,7 +571,7 @@ export default function PlayroomsPage() {
                   disabled={!selectedCity || selectedCity === "all"}
                   className="w-full rounded-[0.4rem] border border-gray-300 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  <option value="all">Any neighborhood</option>
+                  <option value="all">{t("common.labels.anyNeighborhood")}</option>
                   {selectedCity && selectedCity !== "all" && neighborhoodsByCity[selectedCity]?.filter(n => n !== "all").map((neighborhood) => (
                     <option key={neighborhood} value={neighborhood}>
                       {neighborhood}
@@ -564,9 +590,9 @@ export default function PlayroomsPage() {
         <div className="max-w-7xl mx-auto px-6 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-8">
-              <div className="flex items-center space-x-2 text-sm text-gray-600">
+                  <div className="flex items-center space-x-2 text-sm text-gray-600">
                 <span className="font-medium">
-                  {filteredPlayrooms.length} playrooms
+                  {filteredPlayrooms.length} {t("playroom.title")}s
                 </span>
               </div>
             </div>
@@ -578,7 +604,7 @@ export default function PlayroomsPage() {
                 className="md:hidden flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-[0.4rem] text-sm font-medium hover:border-gray-400 transition-colors"
               >
                 <Filter size={16} />
-                <span>Filters</span>
+                <span>{t("common.buttons.filter")}</span>
               </button>
 
               {/* Mobile View Mode Toggle */}
@@ -625,6 +651,47 @@ export default function PlayroomsPage() {
         </div>
       </div>
 
+      {/* Structured Data (JSON-LD) */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            "name": "igraonice.me",
+            "url": "https://igraonice.me",
+            "description": "Pronađite sve dječije igraonice u Crnoj Gori na jednom mjestu. Pretražujte po gradovima, pogledajte lokacije na mapi i planirajte rođendane i zabavne aktivnosti za najmlađe.",
+            "inLanguage": "sr-RS",
+            "potentialAction": {
+              "@type": "SearchAction",
+              "target": {
+                "@type": "EntryPoint",
+                "urlTemplate": "https://igraonice.me/?search={search_term_string}"
+              },
+              "query-input": "required name=search_term_string"
+            }
+          })
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Organization",
+            "name": "igraonice.me",
+            "url": "https://igraonice.me",
+            "logo": "https://igraonice.me/logo.png",
+            "description": "Vaša destinacija za pronalaženje dječijih igraonica u Crnoj Gori",
+            "address": {
+              "@type": "PostalAddress",
+              "addressCountry": "ME"
+            },
+            "sameAs": []
+          })
+        }}
+      />
+
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-6 py-6">
         {viewMode === "grid" ? (
@@ -637,8 +704,8 @@ export default function PlayroomsPage() {
                       ))
                     ) : filteredPlayrooms.length === 0 ? (
                       <div className="col-span-full text-center py-12">
-                        <p className="text-gray-600 text-lg">No playrooms found. Try adjusting your search filters.</p>
-                        <p className="text-gray-400 text-sm mt-2">Make sure there are approved playrooms in the database.</p>
+                        <p className="text-gray-600 text-lg">{t("common.messages.noPlayroomsFound")}</p>
+                        <p className="text-gray-400 text-sm mt-2">{t("common.messages.makeSureApproved")}</p>
                       </div>
                     ) : (
                       filteredPlayrooms.map((playroom) => (
@@ -672,11 +739,12 @@ export default function PlayroomsPage() {
                           src={playroom.image}
                           alt={playroom.name}
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          loading="lazy"
                         />
                       )
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-gray-400">
-                        <span>No image</span>
+                        <span>{t("playroom.noImage")}</span>
                       </div>
                     )}
                   </div>
@@ -713,7 +781,7 @@ export default function PlayroomsPage() {
                     <span className="text-sm font-semibold text-gray-900">
                       ${playroom.price}
                     </span>
-                    <span className="text-sm text-gray-600"> per hour</span>
+                    <span className="text-sm text-gray-600"> {t("common.labels.perHour")}</span>
                   </div>
                 </div>
               </div>
@@ -727,15 +795,15 @@ export default function PlayroomsPage() {
                       {isLoadingMore ? (
                         <div className="flex items-center space-x-2 text-gray-600">
                           <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-gray-600"></div>
-                          <span>Loading more playrooms...</span>
+                          <span>{t("common.messages.loadingMore")}</span>
                         </div>
                       ) : hasMore ? (
                         <div className="text-gray-500 text-sm">
-                          Scroll down to load more
+                          {t("common.messages.scrollToLoad")}
           </div>
                       ) : (
                         <div className="text-gray-500 text-sm">
-                          No more playrooms to load
+                          {t("common.messages.noMorePlayrooms")}
                         </div>
                       )}
                     </div>

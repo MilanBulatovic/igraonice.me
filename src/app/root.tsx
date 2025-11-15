@@ -36,8 +36,46 @@ import { HotReloadIndicator } from '../__create/HotReload';
 import { useSandboxStore } from '../__create/hmr-sandbox-store';
 import type { Route } from './+types/root';
 import { useDevServerHeartbeat } from '../__create/useDevServerHeartbeat';
+import { LanguageProvider } from '../i18n/LanguageContext';
 
-export const links = () => [];
+export const links = () => [
+  { rel: "canonical", href: "https://igraonice.me" },
+  { rel: "alternate", hreflang: "sr", href: "https://igraonice.me" },
+  { rel: "alternate", hreflang: "en", href: "https://igraonice.me/en" },
+];
+
+export const meta = () => {
+  const baseUrl = "https://igraonice.me";
+  return [
+    { title: "igraonice.me - Pronađite dječije igraonice u Crnoj Gori" },
+    { name: "description", content: "Pronađite sve dječije igraonice u Crnoj Gori na jednom mjestu. Pretražujte po gradovima, pogledajte lokacije na mapi i planirajte rođendane i zabavne aktivnosti za najmlađe." },
+    { name: "keywords", content: "igraonice, dječije igraonice, Crna Gora, rođendani, zabava za djecu, igraonice Podgorica, igraonice Budva, igraonice Kotor" },
+    { name: "author", content: "igraonice.me" },
+    { name: "robots", content: "index, follow" },
+    { name: "language", content: "sr-RS" },
+    { name: "geo.region", content: "ME" },
+    { name: "geo.placename", content: "Crna Gora" },
+    
+    // Open Graph
+    { property: "og:type", content: "website" },
+    { property: "og:site_name", content: "igraonice.me" },
+    { property: "og:locale", content: "sr_RS" },
+    { property: "og:locale:alternate", content: "en_US" },
+    
+    // Twitter Card
+    { name: "twitter:card", content: "summary_large_image" },
+    { name: "twitter:site", content: "@igraonice" },
+    
+    // Mobile
+    { name: "mobile-web-app-capable", content: "yes" },
+    { name: "apple-mobile-web-app-capable", content: "yes" },
+    { name: "apple-mobile-web-app-status-bar-style", content: "default" },
+    { name: "apple-mobile-web-app-title", content: "igraonice.me" },
+    
+    // Theme
+    { name: "theme-color", content: "#FF5A5F" },
+  ];
+};
 
 // Override global fetch to automatically add auth token to all API calls
 if (globalThis.window && globalThis.window !== undefined) {
@@ -407,7 +445,7 @@ export function Layout({ children }: { children: ReactNode }) {
     }
   }, [pathname]);
   return (
-    <html lang="en">
+    <html lang="sr">
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -423,7 +461,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <Toaster position="bottom-right" />
         <ScrollRestoration />
         <Scripts />
-        <script src="https://kit.fontawesome.com/2c15cc0cc7.js" crossOrigin="anonymous" async />
+        {/* Font Awesome removed - not used in the application, only lucide-react icons are used */}
       </body>
     </html>
   );
@@ -434,9 +472,11 @@ export default function App() {
     // Temporarily disabled Stack Auth due to ESM module resolution issues
     // <StackProvider app={stackClientApp}>
     //   <StackTheme>
-        <SessionProvider>
-          <Outlet />
-        </SessionProvider>
+        <LanguageProvider>
+          <SessionProvider>
+            <Outlet />
+          </SessionProvider>
+        </LanguageProvider>
     //   </StackTheme>
     // </StackProvider>
   );

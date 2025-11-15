@@ -30,7 +30,7 @@ if git log origin/main..HEAD --oneline | grep -q .; then
             echo "   git push origin main"
             echo ""
             echo "Option 2: Switch to SSH (recommended)"
-            echo "   git remote set-url origin git@github.com:MilanBulatovic/Igraonice.me.git"
+            echo "   git remote set-url origin git@github.com:MilanBulatovic/igraonice.me.git"
             echo "   git push origin main"
             echo ""
             echo "Option 3: Use GitHub CLI"

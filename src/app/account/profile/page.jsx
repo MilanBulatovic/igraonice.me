@@ -10,9 +10,11 @@ import Footer from "../../components/Footer";
 import { showSuccessToast, showErrorToast } from "@/utils/toast.jsx";
 import { ProfilePageSkeleton } from "../../components/SkeletonLoader";
 import { saveUserData } from "@/utils/userStorage";
+import { useTranslation } from "@/i18n/useTranslation";
 
 export default function ProfilePage() {
   // Route guard - protects this route
+  const { t } = useTranslation();
   const { user, loading, isAuthenticated } = useRouteGuard("/account/signin", "/account/profile");
   const [upload, { loading: isUploading }] = useUpload();
   const fileInputRef = useRef(null);
@@ -118,7 +120,7 @@ export default function ProfilePage() {
         console.error('[Profile] No user data in response:', saveResult);
       }
 
-      showSuccessToast("Profile image updated successfully!", true);
+      showSuccessToast(t("profile.profileImageUpdated"), true);
       
       // Update localStorage with new user data
       if (saveResult.user && user?.id) {
@@ -135,7 +137,7 @@ export default function ProfilePage() {
       window.dispatchEvent(new CustomEvent('user:updated'));
     } catch (saveError) {
       console.error("Error saving image:", saveError);
-      showErrorToast("Image uploaded but failed to save. Please try again.");
+      showErrorToast(t("profile.failedToSave"));
     }
   };
 
@@ -145,13 +147,13 @@ export default function ProfilePage() {
 
     // Validate file type
     if (!file.type.startsWith('image/')) {
-      showErrorToast("Please select an image file");
+      showErrorToast(t("profile.selectImageFile"));
       return;
     }
 
     // Validate file size (max 5MB)
     if (file.size > 5 * 1024 * 1024) {
-      showErrorToast("Image size must be less than 5MB");
+      showErrorToast(t("profile.imageSizeLimit"));
       return;
     }
 
@@ -225,7 +227,7 @@ export default function ProfilePage() {
         await saveImageToProfile(updatedFormData, imageUrl);
       }
     } catch (error) {
-      showErrorToast("Failed to upload image");
+      showErrorToast(t("profile.failedToUpload"));
       console.error("Upload error:", error);
     }
     
@@ -263,7 +265,7 @@ export default function ProfilePage() {
       if (!response.ok) {
         if (contentType && contentType.includes("application/json")) {
           const errorData = await response.json();
-          throw new Error(errorData.error || "Failed to update profile");
+          throw new Error(errorData.error || t("profile.failedToUpdate"));
         } else {
           const text = await response.text();
           console.error("Non-JSON error response:", text);
@@ -288,7 +290,7 @@ export default function ProfilePage() {
         });
       }
 
-      showSuccessToast("Profile updated successfully!", true);
+      showSuccessToast(t("profile.profileUpdated"), true);
       setIsEditing(false);
       
       // Update localStorage with new user data
@@ -335,10 +337,10 @@ export default function ProfilePage() {
         <div className="max-w-4xl mx-auto px-6 py-12">
           <div className="mb-8">
             <h1 className="text-4xl font-semibold text-gray-900 mb-2">
-              Profile Settings
+              {t("profile.title")}
             </h1>
             <p className="text-lg text-gray-600">
-              Manage your account information
+              {t("profile.subtitle")}
             </p>
           </div>
 
@@ -386,7 +388,7 @@ export default function ProfilePage() {
                   onClick={() => fileInputRef.current?.click()}
                   className="absolute bottom-0 right-0 w-8 h-8 bg-[#FF5A5F] text-white rounded-full flex items-center justify-center hover:bg-[#E74C3C] transition-colors shadow-lg border-2 border-white cursor-pointer"
                   disabled={isUploading}
-                  title="Upload profile image"
+                  title={t("profile.uploadImage")}
                 >
                   {isUploading ? (
                     <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -415,7 +417,7 @@ export default function ProfilePage() {
                   onClick={() => setIsEditing(true)}
                   className="px-6 py-2.5 bg-[#FF5A5F] text-white rounded-[0.4rem] hover:bg-[#E74C3C] transition-colors font-medium"
                 >
-                  Edit Profile
+                  {t("profile.editProfile")}
                 </button>
               )}
             </div>
@@ -427,7 +429,7 @@ export default function ProfilePage() {
                 <div>
                   <label className="flex items-center space-x-2 text-sm font-medium text-gray-700 mb-2">
                     <User size={16} />
-                    <span>Full Name</span>
+                    <span>{t("profile.fullName")}</span>
                   </label>
                   <input
                     type="text"
@@ -436,7 +438,7 @@ export default function ProfilePage() {
                     onChange={handleInputChange}
                     disabled={!isEditing}
                     className="w-full px-4 py-3 border border-gray-300 rounded-[0.4rem] focus:outline-none focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent disabled:bg-gray-50 disabled:cursor-not-allowed"
-                    placeholder="Enter your full name"
+                    placeholder={t("profile.fullName")}
                   />
                 </div>
 
@@ -444,7 +446,7 @@ export default function ProfilePage() {
                 <div>
                   <label className="flex items-center space-x-2 text-sm font-medium text-gray-700 mb-2">
                     <Mail size={16} />
-                    <span>Email Address</span>
+                    <span>{t("profile.emailAddress")}</span>
                   </label>
                   <input
                     type="email"
@@ -453,10 +455,10 @@ export default function ProfilePage() {
                     onChange={handleInputChange}
                     disabled={true}
                     className="w-full px-4 py-3 border border-gray-300 rounded-[0.4rem] focus:outline-none focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent disabled:bg-gray-50 disabled:cursor-not-allowed"
-                    placeholder="Enter your email"
+                    placeholder={t("auth.email")}
                   />
                   <p className="text-xs text-gray-500 mt-1">
-                    Email cannot be changed after account creation
+                    {t("profile.emailCannotChange")}
                   </p>
                 </div>
               </div>
@@ -477,7 +479,7 @@ export default function ProfilePage() {
                     }}
                     className="px-6 py-3 text-base font-medium text-gray-700 hover:bg-gray-50 rounded-[0.4rem] transition-colors"
                   >
-                    Cancel
+                    {t("profile.cancel")}
                   </button>
                   <button
                     type="submit"
@@ -485,7 +487,7 @@ export default function ProfilePage() {
                     className="px-8 py-3 text-base font-medium text-white bg-[#FF5A5F] rounded-[0.4rem] hover:bg-[#E74C3C] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-2"
                   >
                     <Save size={18} />
-                    <span>{isSaving ? "Saving..." : "Save Changes"}</span>
+                    <span>{isSaving ? t("profile.saving") : t("profile.saveChanges")}</span>
                   </button>
                 </div>
               )}

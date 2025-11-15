@@ -25,13 +25,13 @@ echo "🚀 Pushing to GitHub..."
 echo ""
 
 # Update remote URL to include token
-REPO_URL="https://${TOKEN}@github.com/MilanBulatovic/Igraonice.me.git"
+REPO_URL="https://${TOKEN}@github.com/MilanBulatovic/igraonice.me.git"
 
 # Push using token
 git push "$REPO_URL" main
 
 # Restore original remote (without token)
-git remote set-url origin https://github.com/MilanBulatovic/Igraonice.me.git
+git remote set-url origin https://github.com/MilanBulatovic/igraonice.me.git
 
 echo ""
 echo "✅ Done! Token removed from git config for security."
