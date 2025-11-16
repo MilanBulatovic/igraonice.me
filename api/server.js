@@ -1,4 +1,4 @@
-import { createRequestHandler } from "@react-router/node";
+import { createRequestListener } from "@react-router/node";
 import { fileURLToPath } from "node:url";
 import { dirname, join, resolve } from "node:path";
 import { existsSync, readdirSync } from "node:fs";
@@ -20,10 +20,31 @@ try {
 }
 
 // Try multiple possible paths for build/server/index.js
+// With @vercel/react-router, the build output is in nodejs_* subdirectory
 const possiblePaths = [
-  join(__dirname, "build", "server", "index.js"), // Vercel: /var/task/build/server/index.js
-  join(__dirname, "..", "build", "server", "index.js"), // Local: api/../build/server/index.js
-  resolve(process.cwd(), "build", "server", "index.js"), // Absolute from cwd
+  // Vercel preset path (new structure)
+  join(__dirname, "build", "server", "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0", "index.js"),
+  join(__dirname, "..", "build", "server", "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0", "index.js"),
+  resolve(process.cwd(), "build", "server", "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0", "index.js"),
+  // Try to find any nodejs_* directory dynamically
+  ...(function() {
+    const serverDir = join(__dirname, "..", "build", "server");
+    if (existsSync(serverDir)) {
+      try {
+        const dirs = readdirSync(serverDir, { withFileTypes: true });
+        return dirs
+          .filter(d => d.isDirectory() && d.name.startsWith('nodejs_'))
+          .map(d => join(serverDir, d.name, "index.js"));
+      } catch (e) {
+        return [];
+      }
+    }
+    return [];
+  })(),
+  // Fallback to old structure
+  join(__dirname, "build", "server", "index.js"),
+  join(__dirname, "..", "build", "server", "index.js"),
+  resolve(process.cwd(), "build", "server", "index.js"),
 ];
 
 let buildModule;
@@ -59,7 +80,47 @@ console.log("[Server] Successfully loaded build from:", foundPath);
 // The build exports default, so we use it directly
 const build = buildModule.default || buildModule;
 
-export default createRequestHandler({
+// Create request listener for Vercel serverless function
+const requestListener = createRequestListener({
   build,
   mode: process.env.NODE_ENV || "production",
 });
+
+// Export as default handler for Vercel
+// Vercel serverless functions receive Request and return Response
+export default async (request) => {
+  // Convert Vercel Request to Node.js-compatible format
+  const url = new URL(request.url);
+  const headers = new Headers(request.headers);
+  
+  // Create a Node.js-like request object
+  const nodeReq = {
+    method: request.method,
+    url: url.pathname + url.search,
+    headers: headers,
+    body: request.body,
+  };
+  
+  // Create a response handler
+  let response;
+  const nodeRes = {
+    statusCode: 200,
+    headers: {},
+    writeHead(status, headers) {
+      this.statusCode = status;
+      this.headers = headers || {};
+    },
+    setHeader(name, value) {
+      this.headers[name] = value;
+    },
+    end(chunk) {
+      response = new Response(chunk, {
+        status: this.statusCode,
+        headers: this.headers,
+      });
+    },
+  };
+  
+  await requestListener(nodeReq, nodeRes);
+  return response || new Response("Internal Server Error", { status: 500 });
+};
