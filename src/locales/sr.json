@@ -170,7 +170,9 @@
   "favorites": {
     "title": "Moji omiljeni",
     "subtitle": "Vaše sačuvane igraonice",
-    "noFavorites": "Nemate omiljenih igraonica"
+    "noFavorites": "Nemate omiljenih igraonica",
+    "startExploring": "Počnite istraživati i sačuvajte igraonice koje volite!",
+    "explorePlayrooms": "Istražite igraonice"
   },
   "footer": {
     "support": "Podrška",

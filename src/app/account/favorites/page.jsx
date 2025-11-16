@@ -214,13 +214,13 @@ export default function FavoritesPage() {
                 {t("favorites.noFavorites")}
               </h2>
               <p className="text-gray-600 mb-6">
-                Start exploring and save playrooms you love!
+                {t("favorites.startExploring")}
               </p>
               <button
                 onClick={() => navigate("/")}
                 className="px-6 py-3 bg-[#FF5A5F] text-white rounded-[0.4rem] font-medium hover:bg-[#E74C3C] transition-colors"
               >
-                Explore Playrooms
+                {t("favorites.explorePlayrooms")}
               </button>
             </div>
           ) : (

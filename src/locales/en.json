@@ -170,7 +170,9 @@
   "favorites": {
     "title": "My Favorites",
     "subtitle": "Your saved playrooms",
-    "noFavorites": "You have no favorite playrooms"
+    "noFavorites": "You have no favorite playrooms",
+    "startExploring": "Start exploring and save playrooms you love!",
+    "explorePlayrooms": "Explore Playrooms"
   },
   "footer": {
     "support": "Support",
