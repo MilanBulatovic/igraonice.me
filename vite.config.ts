@@ -32,7 +32,7 @@ export default defineConfig({
       'lightningcss',
     ],
   },
-  logLevel: 'info',
+  logLevel: process.env.NODE_ENV === 'production' ? 'warn' : 'info', // Suppress sourcemap warnings in production
   plugins: [
     // React Router plugin must be first
     reactRouter(),
@@ -50,7 +50,7 @@ export default defineConfig({
         babelrc: false, // don't merge other Babel files
         configFile: false,
         plugins: ['styled-jsx/babel'],
-        sourceMaps: process.env.NODE_ENV === 'production' ? false : true, // Disable sourcemaps in production
+        sourceMaps: false, // Always disable sourcemaps to avoid warnings
       },
     }),
     restart({
