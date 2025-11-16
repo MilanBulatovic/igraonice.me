@@ -895,7 +895,7 @@ export default function PlayroomsPage() {
                     </div>
                   )}
                 </>
-        ) : (
+        ) : process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ? (
           <div
             className="bg-white rounded-xl overflow-hidden border border-gray-200"
             style={{ height: "70vh" }}
@@ -927,6 +927,17 @@ export default function PlayroomsPage() {
                 ) : null}
               </Map>
             </APIProvider>
+          </div>
+        ) : (
+          <div
+            className="bg-white rounded-xl overflow-hidden border border-gray-200 flex items-center justify-center"
+            style={{ height: "70vh" }}
+          >
+            <div className="text-center p-8">
+              <MapPin size={48} className="mx-auto mb-4 text-gray-400" />
+              <p className="text-gray-600">{t("common.messages.mapNotAvailable") || "Mapa nije dostupna"}</p>
+              <p className="text-sm text-gray-400 mt-2">Google Maps API key nije konfigurisan</p>
+            </div>
           </div>
         )}
       </main>

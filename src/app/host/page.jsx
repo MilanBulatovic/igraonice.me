@@ -155,8 +155,18 @@ function LocationMap({ coordinates, address }) {
   const lng = parseFloat(coordinates.lng);
   const position = { lat, lng };
 
+  const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+  
+  if (!apiKey) {
+    return (
+      <div className="w-full h-64 rounded-[0.4rem] overflow-hidden border border-gray-300 flex items-center justify-center bg-gray-100">
+        <p className="text-gray-500 text-sm">Google Maps API key nije konfigurisan</p>
+      </div>
+    );
+  }
+  
   return (
-    <APIProvider apiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}>
+    <APIProvider apiKey={apiKey}>
       <div className="w-full h-64 rounded-[0.4rem] overflow-hidden border border-gray-300">
         <Map
           key={`${lat}-${lng}`} // Force re-render when coordinates change
@@ -178,8 +188,23 @@ function LocationMap({ coordinates, address }) {
 
 // Wrapper component with APIProvider
 function AddressAutocomplete({ value, onChange, placeholder, disabled }) {
+  const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+  
+  if (!apiKey) {
+    return (
+      <input
+        type="text"
+        value={value || ''}
+        onChange={(e) => onChange?.(e.target.value)}
+        placeholder={placeholder}
+        disabled={disabled}
+        className="w-full px-4 py-2 border border-gray-300 rounded-md"
+      />
+    );
+  }
+  
   return (
-    <APIProvider apiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}>
+    <APIProvider apiKey={apiKey}>
       <AddressAutocompleteInner
         value={value}
         onChange={onChange}

@@ -217,9 +217,20 @@ function PlayroomMapInner({ playroom, t }) {
 
 function PlayroomMap({ playroom }) {
   const { t } = useTranslation();
+  const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+  
+  if (!apiKey) {
+    return (
+      <div className="w-full h-full flex flex-col items-center justify-center bg-gray-100 text-gray-500">
+        <MapPin size={48} className="mb-4 text-gray-400" />
+        <p className="text-lg">{t("playroom.noCoordinates")}</p>
+        <p className="text-sm mt-2 text-gray-400">{playroom.address || playroom.location}</p>
+      </div>
+    );
+  }
   
   return (
-    <APIProvider apiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}>
+    <APIProvider apiKey={apiKey}>
       <PlayroomMapInner playroom={playroom} t={t} />
     </APIProvider>
   );
