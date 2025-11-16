@@ -10,6 +10,7 @@ import {
   Map as MapIcon,
   X,
   Play,
+  Construction,
 } from "lucide-react";
 import { APIProvider, Map, Marker } from "@vis.gl/react-google-maps";
 import { useNavigate, useLocation } from "react-router";
@@ -21,10 +22,32 @@ import useFavorites from "@/utils/useFavorites";
 import { getOptimizedImageUrl } from "@/utils/imageOptimization";
 import { useTranslation } from "@/i18n/useTranslation";
 
+// Helper to check if production
+const isProduction = () => {
+  if (typeof import.meta === 'undefined') return false;
+  return import.meta.env?.PROD === true || import.meta.env?.MODE === 'production';
+};
+
 // Server-side meta function - executed on server before rendering
 // This ensures meta tags are in the initial HTML for optimal SEO
 export const meta = () => {
   const baseUrl = "https://igraonice.me";
+  
+  // Check if production - use different meta for production vs development
+  if (isProduction()) {
+    return [
+      { title: "U izradi - igraonice.me" },
+      { name: "description", content: "Sajt je trenutno u izradi. Uskoro ćemo biti online!" },
+      { rel: "canonical", href: `${baseUrl}/` },
+      { property: "og:title", content: "U izradi - igraonice.me" },
+      { property: "og:description", content: "Sajt je trenutno u izradi. Uskoro ćemo biti online!" },
+      { property: "og:url", content: baseUrl },
+      { property: "og:type", content: "website" },
+      { name: "twitter:title", content: "U izradi - igraonice.me" },
+      { name: "twitter:description", content: "Sajt je trenutno u izradi. Uskoro ćemo biti online!" },
+    ];
+  }
+  
   return [
     { title: "igraonice.me - Pronađite dječije igraonice u Crnoj Gori" },
     { name: "description", content: "Pronađite sve dječije igraonice u Crnoj Gori na jednom mjestu. Pretražujte po gradovima, pogledajte lokacije na mapi i planirajte rođendane i zabavne aktivnosti za najmlađe." },
@@ -99,6 +122,37 @@ const getVideoThumbnail = (videoUrl) => {
 const ITEMS_PER_PAGE = 12; // Number of playrooms per page
 
 export default function PlayroomsPage() {
+  // Check if production - show "U izradi" page
+  const isProd = isProduction();
+  
+  if (isProd) {
+    return (
+      <div className="min-h-screen bg-white flex items-center justify-center">
+        <div className="max-w-2xl mx-auto px-6 py-16 text-center">
+          <div className="mb-8 flex justify-center">
+            <div className="w-24 h-24 bg-[#FF5A5F]/10 rounded-full flex items-center justify-center">
+              <Construction size={48} className="text-[#FF5A5F]" />
+            </div>
+          </div>
+          
+          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
+            U izradi
+          </h1>
+          
+          <p className="text-xl text-gray-600 mb-8 leading-relaxed">
+            Sajt je trenutno u izradi. Uskoro ćemo biti online!
+          </p>
+          
+          <div className="bg-gray-50 border border-gray-200 rounded-xl p-6 md:p-8">
+            <p className="text-base text-gray-700 leading-relaxed">
+              Radimo na tome da vam pružimo najbolje iskustvo.
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   const navigate = useNavigate();
   const location = useLocation();
   const { t } = useTranslation();
