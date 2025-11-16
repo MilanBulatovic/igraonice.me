@@ -895,12 +895,12 @@ export default function PlayroomsPage() {
                     </div>
                   )}
                 </>
-        ) : process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ? (
+        ) : import.meta.env.VITE_PUBLIC_GOOGLE_MAPS_API_KEY ? (
           <div
             className="bg-white rounded-xl overflow-hidden border border-gray-200"
             style={{ height: "70vh" }}
           >
-            <APIProvider apiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}>
+            <APIProvider apiKey={import.meta.env.VITE_PUBLIC_GOOGLE_MAPS_API_KEY}>
               <Map
                 style={{ width: "100%", height: "100%" }}
                 defaultCenter={{ lat: 42.4304, lng: 18.7717 }}

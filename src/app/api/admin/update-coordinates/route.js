@@ -6,7 +6,7 @@ import sql from "../../utils/sql.js";
  */
 export async function POST(request) {
   try {
-    const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+    const apiKey = import.meta.env.VITE_PUBLIC_GOOGLE_MAPS_API_KEY;
     
     if (!apiKey) {
       return Response.json(

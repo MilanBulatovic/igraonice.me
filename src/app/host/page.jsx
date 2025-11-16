@@ -155,7 +155,7 @@ function LocationMap({ coordinates, address }) {
   const lng = parseFloat(coordinates.lng);
   const position = { lat, lng };
 
-  const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+  const apiKey = import.meta.env.VITE_PUBLIC_GOOGLE_MAPS_API_KEY;
   
   if (!apiKey) {
     return (
@@ -188,7 +188,7 @@ function LocationMap({ coordinates, address }) {
 
 // Wrapper component with APIProvider
 function AddressAutocomplete({ value, onChange, placeholder, disabled }) {
-  const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+  const apiKey = import.meta.env.VITE_PUBLIC_GOOGLE_MAPS_API_KEY;
   
   if (!apiKey) {
     return (

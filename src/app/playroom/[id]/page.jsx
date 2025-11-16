@@ -111,7 +111,7 @@ function PlayroomMapInner({ playroom, t }) {
     setIsGeocoding(true);
     const geocodeAddress = async () => {
       try {
-        const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+        const apiKey = import.meta.env.VITE_PUBLIC_GOOGLE_MAPS_API_KEY;
         if (!apiKey) {
           setGeocodeError(true);
           setIsGeocoding(false);
@@ -217,7 +217,7 @@ function PlayroomMapInner({ playroom, t }) {
 
 function PlayroomMap({ playroom }) {
   const { t } = useTranslation();
-  const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+  const apiKey = import.meta.env.VITE_PUBLIC_GOOGLE_MAPS_API_KEY;
   
   if (!apiKey) {
     return (
