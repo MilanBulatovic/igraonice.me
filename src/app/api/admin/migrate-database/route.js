@@ -18,8 +18,6 @@ export async function POST(request) {
       );
     }
 
-    console.log('[Migrate] Starting database migration...');
-
     const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
     // Read migration SQL file
@@ -84,8 +82,6 @@ export async function POST(request) {
     } catch (error) {
       results.push({ step: 'Drop users table', success: false, error: error.message });
     }
-
-    console.log('[Migrate] Migration completed successfully');
 
     return Response.json({
       success: true,

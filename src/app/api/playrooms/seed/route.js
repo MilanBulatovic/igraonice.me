@@ -21,13 +21,11 @@ export async function POST(request) {
     
     if (existingPlayroom.length > 0) {
       userId = existingPlayroom[0].user_id;
-      console.log('Using existing user ID from playrooms:', userId);
     } else {
       // Try to get any user from auth_users (preferred - has all auth data)
       const authUser = await sql`SELECT id FROM auth_users LIMIT 1`;
       if (authUser.length > 0) {
         userId = authUser[0].id;
-        console.log('Using existing user ID from auth_users:', userId);
       } else {
         // Create a test user in auth_users (required for foreign key)
         const testUserId = crypto.randomUUID();
@@ -37,7 +35,6 @@ export async function POST(request) {
           ON CONFLICT (id) DO NOTHING
         `;
         userId = testUserId;
-        console.log('Created test user for seeding:', userId);
       }
     }
 
@@ -346,7 +343,6 @@ export async function POST(request) {
       `;
       
       if (existing.length > 0) {
-        console.log(`Playroom "${playroom.name}" already exists, skipping...`);
         continue;
       }
 

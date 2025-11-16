@@ -133,19 +133,12 @@ export async function POST(request) {
       );
     }
 
-    console.log('[Favorites POST] Adding favorite:', { userId, playroomId: playroomIdNum, playroomIdType: typeof playroomIdNum });
-
     // Check if playroom exists (allow any status for favorites)
     let playroom;
     try {
       playroom = await sql`
         SELECT id, status FROM playrooms WHERE id = ${playroomIdNum}
       `;
-      console.log('[Favorites POST] Playroom query result:', { 
-        found: playroom.length > 0, 
-        playroomId: playroomIdNum,
-        result: playroom.length > 0 ? playroom[0] : null
-      });
     } catch (queryError) {
       console.error('[Favorites POST] Error querying playroom:', queryError);
       return Response.json(

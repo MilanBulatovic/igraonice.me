@@ -52,7 +52,7 @@ const getVideoThumbnail = (videoUrl) => {
       
       return thumbnailUrl;
     } catch (error) {
-      console.warn('[VideoThumbnail] Error:', error);
+      // Thumbnail generation failed, return null
     }
   }
   
@@ -79,7 +79,6 @@ export default function FavoritesPage() {
     // Check if token exists before making API call
     const token = typeof window !== 'undefined' ? localStorage.getItem('playbnb_auth_token') : null;
     if (!token) {
-      console.warn('[Favorites Page] No auth token found, skipping API call');
       setFavorites([]);
       setIsLoading(false);
       return;
@@ -232,10 +231,9 @@ export default function FavoritesPage() {
                 if (typeof favorite.images === 'string') {
                   try {
                     images = JSON.parse(favorite.images);
-                  } catch (e) {
-                    console.warn('Failed to parse images JSON:', e);
-                    images = [];
-                  }
+                    } catch (e) {
+                      images = [];
+                    }
                 } else if (Array.isArray(favorite.images)) {
                   images = favorite.images;
                 }

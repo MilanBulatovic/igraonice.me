@@ -41,7 +41,6 @@ export default function useFavorites() {
     // Ensure we have a token before making API call
     const token = typeof window !== 'undefined' ? localStorage.getItem('playbnb_auth_token') : null;
     if (!token) {
-      console.warn('[useFavorites] No auth token found, skipping API call');
       setFavorites(new Set());
       clearFavoritesCache();
       setIsInitialized(true);
@@ -144,7 +143,6 @@ export default function useFavorites() {
     // Ensure we have a token before fetching
     const token = typeof window !== 'undefined' ? localStorage.getItem('playbnb_auth_token') : null;
     if (!token) {
-      console.warn('[useFavorites] No auth token found, skipping API fetch');
       setIsInitialized(true);
       return;
     }

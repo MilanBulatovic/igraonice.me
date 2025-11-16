@@ -101,7 +101,7 @@ export async function POST(request) {
           thumbnailUrl = urlParts[0] + '/upload/' + thumbnailPath;
         }
       } catch (error) {
-        console.warn('[Upload API] Error generating thumbnail URL:', error);
+        // Thumbnail generation failed, continue without it
       }
     }
 

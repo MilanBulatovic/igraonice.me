@@ -7,13 +7,6 @@ function useAuth() {
     : null;
 
   const signInWithCredentials = useCallback(async (options) => {
-    console.log('[useAuth] signInWithCredentials called with:', {
-      email: options.email,
-      hasPassword: !!options.password,
-      callbackUrl: callbackUrl ?? options.callbackUrl ?? "/",
-      redirect: options.redirect ?? false,
-    });
-    
     try {
       const result = await signIn("credentials-signin", {
         email: options.email,
@@ -22,7 +15,6 @@ function useAuth() {
         redirect: options.redirect ?? false,
       });
       
-      console.log('[useAuth] signIn result:', result);
       return result;
     } catch (error) {
       console.error('[useAuth] signIn error:', error);

@@ -39,7 +39,6 @@ function extractPublicId(url) {
  */
 export function optimizeCloudinaryUrl(url, options = {}) {
   if (!url || typeof url !== 'string') {
-    console.warn('[ImageOptimization] optimizeCloudinaryUrl: Invalid URL input', url);
     return url;
   }
   
@@ -82,14 +81,12 @@ export function optimizeCloudinaryUrl(url, options = {}) {
       
       return publicId;
     } catch (error) {
-      console.warn('[ImageOptimization] Error extracting public_id:', error);
       return null;
     }
   };
   
   const publicId = extractPublicId(url);
   if (!publicId) {
-    console.warn('[ImageOptimization] Could not extract public_id from URL:', url);
     return url;
   }
   
@@ -114,16 +111,7 @@ export function optimizeCloudinaryUrl(url, options = {}) {
   
   // Validate
   if (!optimizedUrl || optimizedUrl === 'https://res.cloudinary.com/milanbuli/image/upload/') {
-    console.warn('[ImageOptimization] Invalid URL generated, using original');
     return url;
-  }
-  
-  if (process.env.NODE_ENV === 'development') {
-    console.log('[ImageOptimization]', {
-      original: url.substring(0, 80),
-      optimized: optimizedUrl.substring(0, 150),
-      publicId: publicId.substring(0, 60)
-    });
   }
   
   return optimizedUrl;
@@ -135,9 +123,6 @@ export function optimizeCloudinaryUrl(url, options = {}) {
 export function getOptimizedImageUrl(url, useCase = 'thumbnail') {
   // Return null if no URL (don't optimize empty values)
   if (!url || typeof url !== 'string' || url.trim() === '') {
-    if (process.env.NODE_ENV === 'development') {
-      console.warn('[ImageOptimization] getOptimizedImageUrl: Empty URL provided');
-    }
     return null;
   }
   
@@ -145,9 +130,6 @@ export function getOptimizedImageUrl(url, useCase = 'thumbnail') {
   // For now, we'll always optimize Cloudinary URLs
   if (!isCloudinaryUrl(url)) {
     // Not a Cloudinary URL, return as is (could be external URL like Unsplash)
-    if (process.env.NODE_ENV === 'development') {
-      console.log('[ImageOptimization] Not a Cloudinary URL, returning as is:', url.substring(0, 100));
-    }
     return url;
   }
   

@@ -13,15 +13,7 @@ export async function POST(request) {
   try {
     const { email, password, name } = await request.json();
     
-    console.log('[Signup] Received:', { 
-      email: email ? `${email.substring(0, 20)}...` : 'missing',
-      hasPassword: !!password,
-      passwordLength: password ? password.length : 0,
-      name: name || 'not provided'
-    });
-    
     if (!email || !password) {
-      console.error('[Signup] Missing fields:', { email: !!email, password: !!password });
       return Response.json(
         { error: "Email and password are required" },
         { status: 400 }
@@ -31,23 +23,19 @@ export async function POST(request) {
     // Validate email format
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
-      console.error('[Signup] Invalid email format:', email);
       return Response.json(
         { error: "Invalid email format" },
         { status: 400 }
       );
     }
-    console.log('[Signup] Email format valid');
 
     // Validate password length
     if (password.length < 6) {
-      console.error('[Signup] Password too short:', password.length);
       return Response.json(
         { error: "Password must be at least 6 characters long" },
         { status: 400 }
       );
     }
-    console.log('[Signup] Password length valid:', password.length);
 
     // Check if user already exists
     const existingUser = await sql`
@@ -62,15 +50,12 @@ export async function POST(request) {
     }
 
     // Hash the password - use EXACT same approach as create-test-user
-    console.log('[Signup] Hashing password...');
     const hashedPassword = await hash(password);
-    console.log('[Signup] Password hashed successfully');
     
     // Generate UUID for user ID
     const userId = randomUUID();
     
     // Create user - use EXACT same structure as create-test-user (Pool + explicit nulls)
-    console.log('[Signup] Creating user in auth_users...');
     const pool = new Pool({ connectionString: process.env.DATABASE_URL });
     const insertUserSql = `
       INSERT INTO auth_users (id, name, email, "emailVerified", image)
@@ -84,17 +69,14 @@ export async function POST(request) {
       null,
       null
     ]);
-    console.log('[Signup] User created successfully:', insertUserResult.rows[0]);
     
     // Update role to 'user' (default) - use Pool like add-password
     await pool.query(
       `UPDATE auth_users SET role = $1 WHERE id = $2`,
       ['user', userId]
     );
-    console.log('[Signup] Role set to user');
     
     // Create account - use EXACT same approach as add-password endpoint (Pool with id and type)
-    console.log('[Signup] Creating account in auth_accounts...');
     const accountId = randomUUID();
     const extraData = JSON.stringify({ password: hashedPassword });
     const insertAccountSql = `
@@ -102,7 +84,6 @@ export async function POST(request) {
       VALUES ($1, $2, 'credentials', 'credentials', $2, $3::jsonb)
     `;
     await pool.query(insertAccountSql, [accountId, userId, extraData]);
-    console.log('[Signup] Account created successfully');
     
     // Fetch user with role for response
     const userResult = await sql`
@@ -131,13 +112,6 @@ export async function POST(request) {
       role: userResult[0].role,
       image: userResult[0].image || null,
     };
-    
-    console.log('[Signup] User object prepared:', { 
-      id: user.id, 
-      email: user.email, 
-      name: user.name, 
-      role: user.role 
-    });
 
     // Generate JWT token
     const token = await signToken({

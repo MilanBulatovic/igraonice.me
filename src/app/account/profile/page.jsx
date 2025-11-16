@@ -77,12 +77,6 @@ export default function ProfilePage() {
         image: imageUrl,
       };
       
-      console.log('[Profile] Sending update request:', { 
-        name: requestBody.name, 
-        image: imageUrl ? (imageUrl.substring(0, 50) + '...') : null,
-        imageLength: imageUrl ? imageUrl.length : 0
-      });
-      
       const response = await fetch("/api/user/profile", {
         method: "PUT",
         headers: {
@@ -102,15 +96,8 @@ export default function ProfilePage() {
       }
 
       const saveResult = await response.json();
-      console.log('[Profile] Save result:', saveResult);
       
       if (saveResult.user) {
-        console.log('[Profile] Updated user data:', { 
-          name: saveResult.user.name, 
-          email: saveResult.user.email, 
-          image: saveResult.user.image ? `${saveResult.user.image.substring(0, 50)}...` : null 
-        });
-        
         setFormData({
           name: saveResult.user.name || "",
           email: saveResult.user.email || "",
@@ -163,7 +150,6 @@ export default function ProfilePage() {
       const uploadResult = await upload({ file });
       
       if (uploadResult.error) {
-        console.warn('[Profile] Upload failed, using base64 fallback:', uploadResult.error);
         // Fallback to base64 if upload fails
         const reader = new FileReader();
         reader.onloadend = async () => {
@@ -190,10 +176,8 @@ export default function ProfilePage() {
       
       if (uploadResult.url && typeof uploadResult.url === 'string' && uploadResult.url.trim() !== '') {
         imageUrl = uploadResult.url;
-        console.log('[Profile] Upload successful, URL:', imageUrl);
       } else {
         // Fallback to base64 if no URL
-        console.warn('[Profile] No URL returned, using base64 fallback');
         const reader = new FileReader();
         reader.onloadend = async () => {
           const base64String = reader.result;

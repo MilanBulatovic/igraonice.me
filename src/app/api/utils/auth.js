@@ -11,21 +11,10 @@ export async function verifyAuth(request) {
     const token = getTokenFromRequest(request);
     
     if (!token) {
-      // Log in development to debug
-      if (process.env.NODE_ENV === 'development') {
-        const authHeader = request.headers.get('Authorization');
-        console.warn('[Auth Middleware] No token found. Authorization header:', authHeader ? `${authHeader.substring(0, 20)}...` : 'missing');
-      }
       return null;
     }
 
     const decoded = await verifyToken(token);
-    
-    // Log in development to debug
-    if (process.env.NODE_ENV === 'development') {
-      console.log('[Auth Middleware] Token verified successfully for user:', decoded?.email);
-    }
-    
     return decoded;
   } catch (error) {
     console.error('[Auth Middleware] Error verifying token:', error);

@@ -90,7 +90,6 @@ if (globalThis.window && globalThis.window !== undefined) {
       }
     } catch (e) {
       // localStorage might not be available (e.g., in private mode)
-      console.warn('[Fetch Interceptor] Could not access localStorage:', e);
     }
     
     // Create headers object

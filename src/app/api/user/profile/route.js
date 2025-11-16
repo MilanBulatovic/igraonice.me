@@ -15,15 +15,6 @@ export async function PUT(request) {
     const body = await request.json();
     const { name, email, image } = body;
 
-    // Log for debugging
-    console.log('[Profile Update] Received data:', { 
-      name, 
-      email, 
-      image: image ? `${image.substring(0, 50)}...` : null,
-      imageType: typeof image,
-      imageLength: image ? image.length : 0
-    });
-
     // Validate that user is not trying to change email (email should be immutable)
     // We'll only update name and image
     const updateData = {};
@@ -39,21 +30,13 @@ export async function PUT(request) {
         updateData.image = null;
       }
     }
-    
-    console.log('[Profile Update] Update data:', { 
-      ...updateData, 
-      image: updateData.image ? `${updateData.image.substring(0, 50)}...` : null 
-    });
 
     // Update user in database
     // Use conditional updates with template literals
     let result;
     
-    console.log('[Profile Update] Executing SQL update for userId:', userId);
-    
     // Check if updated_at column exists, if not, don't update it
     if (updateData.name !== undefined && updateData.image !== undefined) {
-      console.log('[Profile Update] Updating both name and image');
       result = await sql`
         UPDATE auth_users
         SET 
@@ -63,7 +46,6 @@ export async function PUT(request) {
         RETURNING id, name, email, image, "emailVerified"
       `;
     } else if (updateData.name !== undefined) {
-      console.log('[Profile Update] Updating only name');
       result = await sql`
         UPDATE auth_users
         SET 
@@ -73,8 +55,6 @@ export async function PUT(request) {
       `;
     } else if (updateData.image !== undefined) {
       const imageValue = updateData.image || null;
-      console.log('[Profile Update] Updating only image:', imageValue ? `${imageValue.substring(0, 50)}...` : null);
-      console.log('[Profile Update] Image value type:', typeof imageValue, 'Length:', imageValue ? imageValue.length : 0);
       
       result = await sql`
         UPDATE auth_users
@@ -83,8 +63,6 @@ export async function PUT(request) {
         WHERE id = ${userId}
         RETURNING id, name, email, image, "emailVerified"
       `;
-      
-      console.log('[Profile Update] After SQL update, result[0].image:', result[0]?.image ? `${result[0].image.substring(0, 50)}...` : null);
     } else {
       return Response.json(
         { error: "No fields to update" },
@@ -96,8 +74,6 @@ export async function PUT(request) {
         }
       );
     }
-    
-    console.log('[Profile Update] SQL result:', result.length > 0 ? 'User found' : 'User not found');
 
     if (result.length === 0) {
       return Response.json(

@@ -37,9 +37,7 @@ export async function POST(request) {
     const userId = users[0].id;
 
     // Hash the password
-    console.log('[Add Password] Hashing password...');
     const hashedPassword = await hash(password);
-    console.log('[Add Password] Password hashed successfully');
 
     // Use Pool directly to avoid NULL issues
     const pool = new Pool({ connectionString: process.env.DATABASE_URL });
@@ -61,7 +59,6 @@ export async function POST(request) {
          WHERE "userId" = $2 AND provider = 'credentials'`,
         [extraData, userId]
       );
-      console.log('[Add Password] Account password updated');
     } else {
       // Create account - generate UUID for id
       const accountId = randomUUID();
@@ -70,7 +67,6 @@ export async function POST(request) {
          VALUES ($1, $2, 'credentials', 'credentials', $2, $3::jsonb)`,
         [accountId, userId, extraData]
       );
-      console.log('[Add Password] Account created');
     }
 
     return Response.json({

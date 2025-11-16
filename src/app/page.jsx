@@ -66,9 +66,9 @@ const getVideoThumbnail = (videoUrl) => {
       const uploadIndex = cleanUrl.indexOf('/upload/');
       if (uploadIndex === -1) return null;
       
-      let baseUrl = cleanUrl.substring(0, uploadIndex);
-      // Replace /video/ with /image/ in base URL
-      baseUrl = baseUrl.replace('/video/', '/image/');
+      // Keep the original base URL (with /video/ or /image/)
+      // For video thumbnails, we use /video/upload/ with so_0 transformation
+      const baseUrl = cleanUrl.substring(0, uploadIndex);
       
       const pathAfterUpload = cleanUrl.substring(uploadIndex + '/upload/'.length);
       
@@ -77,15 +77,16 @@ const getVideoThumbnail = (videoUrl) => {
       const version = versionMatch ? versionMatch[1] : '';
       const pathWithoutVersion = version ? pathAfterUpload.substring(version.length) : pathAfterUpload;
       
-      // Remove video extension
+      // Remove video extension and add .jpg
       const cleanPublicId = pathWithoutVersion.replace(/\.(mp4|webm|mov|avi|mkv)$/i, '');
       
-      // Build thumbnail URL: add so_0 transformation
+      // Build thumbnail URL: Keep /video/upload/ and add so_0 transformation
+      // Format: https://res.cloudinary.com/{cloud}/video/upload/so_0/v{version}/{path}.jpg
       const thumbnailUrl = `${baseUrl}/upload/so_0/${version}${cleanPublicId}.jpg`;
       
       return thumbnailUrl;
     } catch (error) {
-      console.warn('[VideoThumbnail] Error:', error);
+      // Thumbnail generation failed, return null
     }
   }
   
@@ -133,7 +134,6 @@ export default function PlayroomsPage() {
       try {
         images = JSON.parse(playroom.images);
       } catch (e) {
-        console.warn('Failed to parse images JSON:', e);
         images = [];
       }
     } else if (Array.isArray(playroom.images)) {
@@ -159,7 +159,6 @@ export default function PlayroomsPage() {
       try {
         amenities = JSON.parse(playroom.amenities);
       } catch (e) {
-        console.warn('Failed to parse amenities JSON:', e);
         amenities = [];
       }
     } else if (Array.isArray(playroom.amenities)) {

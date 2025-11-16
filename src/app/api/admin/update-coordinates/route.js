@@ -98,7 +98,6 @@ export async function POST(request) {
               `;
 
               results.updated++;
-              console.log(`[Update Coordinates] Updated playroom ${playroom.id} (${playroom.name}) using "${address}": ${lat}, ${lng}`);
               geocoded = true;
               break; // Success, move to next playroom
             }
@@ -118,7 +117,6 @@ export async function POST(request) {
             address: addressOptions.join(' | '),
             error: errorMsg,
           });
-          console.warn(`[Update Coordinates] Failed for playroom ${playroom.id} (${playroom.name}): ${errorMsg}`);
         }
 
         // Add small delay to avoid rate limiting

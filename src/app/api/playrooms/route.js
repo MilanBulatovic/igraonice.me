@@ -537,13 +537,6 @@ export async function GET(request) {
     }
 
     const result = await query;
-    
-    console.log('[API Playrooms] Query result:', {
-      count: result.length,
-      statuses: statuses,
-      hasResults: result.length > 0,
-      firstResult: result.length > 0 ? { id: result[0].id, name: result[0].name, status: result[0].status } : null
-    });
 
     return Response.json(result);
   } catch (error) {

@@ -68,8 +68,7 @@ function useUpload() {
         if (isJson) {
           data = await response.json();
         } else {
-          const text = await response.text();
-          console.warn('[Upload] Non-JSON response:', text);
+          await response.text();
           throw new Error("Server returned invalid response format");
         }
       } catch (parseError) {
