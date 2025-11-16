@@ -1,68 +1,71 @@
+import { createRequestHandler } from "@react-router/express";
+import express from "express";
 import { fileURLToPath } from "node:url";
 import { dirname, join, resolve } from "node:path";
 import { existsSync, readdirSync } from "node:fs";
 
-// Get the directory of the current file
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const app = express();
 
-// Try multiple possible paths for build/server/index.js
-// With @vercel/react-router, the build output is in nodejs_* subdirectory
-// On Vercel, the working directory is /var/task, and build is at /var/task/build
-const possiblePaths = [
-  // Vercel: /var/task/build/server/nodejs_*/index.js
-  resolve(process.cwd(), "build", "server", "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0", "index.js"),
-  // Try to find any nodejs_* directory dynamically (Vercel path)
-  ...(function() {
-    const serverDir = resolve(process.cwd(), "build", "server");
-    if (existsSync(serverDir)) {
-      try {
-        const dirs = readdirSync(serverDir, { withFileTypes: true });
-        return dirs
-          .filter(d => d.isDirectory() && d.name.startsWith('nodejs_'))
-          .map(d => join(serverDir, d.name, "index.js"));
-      } catch (e) {
-        return [];
+// Serve static files from build/client
+app.use(express.static("build/client"));
+
+// Dynamically find the build server file
+async function getBuildPath() {
+  const __filename = fileURLToPath(import.meta.url);
+  const __dirname = dirname(__filename);
+  
+  const possiblePaths = [
+    // Vercel: /var/task/build/server/nodejs_*/index.js
+    resolve(process.cwd(), "build", "server", "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0", "index.js"),
+    // Try to find any nodejs_* directory dynamically
+    ...(function() {
+      const serverDir = resolve(process.cwd(), "build", "server");
+      if (existsSync(serverDir)) {
+        try {
+          const dirs = readdirSync(serverDir, { withFileTypes: true });
+          return dirs
+            .filter(d => d.isDirectory() && d.name.startsWith('nodejs_'))
+            .map(d => join(serverDir, d.name, "index.js"));
+        } catch (e) {
+          return [];
+        }
       }
-    }
-    return [];
-  })(),
-  // Local development paths
-  join(__dirname, "..", "build", "server", "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0", "index.js"),
-  join(__dirname, "build", "server", "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0", "index.js"),
-  // Fallback to old structure
-  resolve(process.cwd(), "build", "server", "index.js"),
-  join(__dirname, "..", "build", "server", "index.js"),
-  join(__dirname, "build", "server", "index.js"),
-];
+      return [];
+    })(),
+    // Local development paths
+    join(__dirname, "..", "build", "server", "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0", "index.js"),
+    join(__dirname, "build", "server", "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0", "index.js"),
+    // Fallback to old structure
+    resolve(process.cwd(), "build", "server", "index.js"),
+    join(__dirname, "..", "build", "server", "index.js"),
+    join(__dirname, "build", "server", "index.js"),
+  ];
 
-let buildModule;
-let lastError;
-let foundPath = null;
-
-for (const buildPath of possiblePaths) {
-  try {
+  for (const buildPath of possiblePaths) {
     if (existsSync(buildPath)) {
-      buildModule = await import(buildPath);
-      foundPath = buildPath;
-      break;
+      return buildPath;
     }
-  } catch (e) {
-    lastError = e;
-    continue;
   }
+  
+  throw new Error(`Cannot find build/server/index.js. Tried: ${possiblePaths.join(", ")}`);
 }
 
-if (!buildModule) {
-  const errorMsg = `Cannot find build/server/index.js. Tried: ${possiblePaths.join(", ")}. Last error: ${lastError?.message}`;
-  console.error("[Server] FATAL:", errorMsg);
-  throw new Error(errorMsg);
-}
+// Cache the build module
+let buildModuleCache = null;
 
-// The build exports entry.module.default which is handleRequest (from @vercel/react-router)
-// handleRequest receives Request and returns Response
-const handleRequest = buildModule.entry?.module?.default || buildModule.default || buildModule.handleRequest || buildModule;
+// Handle all routes with React Router
+app.all(
+  "*",
+  createRequestHandler({
+    build: async () => {
+      if (!buildModuleCache) {
+        const buildPath = await getBuildPath();
+        buildModuleCache = await import(buildPath);
+      }
+      return buildModuleCache;
+    },
+  })
+);
 
-// Export as default handler for Vercel
-// Vercel serverless functions receive Request and return Response
-export default handleRequest;
+// Export Express app - Vercel will automatically convert it to a serverless function
+export default app;

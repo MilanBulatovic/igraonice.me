@@ -1,9 +1,11 @@
 {
   "buildCommand": "npm run build",
   "installCommand": "npm install --legacy-peer-deps --include=dev",
+  "outputDirectory": "build/client",
   "framework": null,
   "functions": {
     "api/server.js": {
+      "runtime": "nodejs20.x",
       "includeFiles": "build/**",
       "maxDuration": 60
     }
