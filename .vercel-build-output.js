@@ -26,25 +26,68 @@ writeFileSync(
   join(outputDir, "functions/index.func/index.mjs"),
   `export default async function handler(req, res) {
   try {
+    console.log("Handler called, importing build...");
     const build = await import("./build/server/index.js");
+    console.log("Build imported, keys:", Object.keys(build));
+    console.log("Build.default type:", typeof build.default);
     
-    const url = new URL(req.url || "/", \`https://\${req.headers.host}\`);
+    const appModule = build.default || build;
+    console.log("AppModule keys:", Object.keys(appModule));
+    console.log("Has fetch:", typeof appModule.fetch === "function");
+    console.log("Has request:", typeof appModule.request === "function");
+    
+    // Read body if present
+    let body = null;
+    if (req.method !== "GET" && req.method !== "HEAD") {
+      const chunks = [];
+      for await (const chunk of req) {
+        chunks.push(chunk);
+      }
+      if (chunks.length > 0) {
+        body = Buffer.concat(chunks);
+      }
+    }
+    
+    // Create Web API Request
+    const protocol = req.headers['x-forwarded-proto'] || 'https';
+    const host = req.headers.host || 'localhost';
+    const url = new URL(req.url || "/", \`\${protocol}://\${host}\`);
+    
     const request = new Request(url.toString(), {
       method: req.method,
       headers: new Headers(req.headers),
+      body: body,
     });
     
-    const appModule = build.default || build;
-    const response = await (appModule.fetch ? appModule.fetch(request) : appModule.handler(request));
+    console.log("Calling appModule.fetch...");
+    let response;
+    if (typeof appModule.fetch === "function") {
+      response = await appModule.fetch(request);
+    } else if (typeof appModule.request === "function") {
+      response = await appModule.request(request);
+    } else {
+      throw new Error("No fetch or request method found on appModule. Available methods: " + Object.keys(appModule).join(", "));
+    }
     
+    console.log("Response received, status:", response.status);
     res.status(response.status);
+    
+    // Copy headers
     for (const [key, value] of response.headers.entries()) {
       res.setHeader(key, value);
     }
-    res.send(await response.text());
+    
+    const responseBody = await response.text();
+    res.send(responseBody);
   } catch (error) {
-    console.error("Error:", error);
-    res.status(500).send("Error: " + error.message);
+    console.error("Handler error:", error);
+    console.error("Error stack:", error.stack);
+    if (!res.headersSent) {
+      res.status(500).json({ 
+        error: error.message,
+        stack: error.stack?.split('\\n').slice(0, 10)
+      });
+    }
   }
 }`
 );
