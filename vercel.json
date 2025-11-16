@@ -1,21 +1,3 @@
 {
-  "buildCommand": "npm run build",
-  "installCommand": "npm install --legacy-peer-deps --include=dev",
-  "outputDirectory": "build",
-  "functions": {
-    "api/server.js": {
-      "includeFiles": "build/**",
-      "maxDuration": 10
-    }
-  },
-  "routes": [
-    {
-      "handle": "filesystem"
-    },
-    {
-      "src": "/(.*)",
-      "dest": "/api/server.js"
-    }
-  ]
+  "installCommand": "npm install --legacy-peer-deps --include=dev"
 }
-

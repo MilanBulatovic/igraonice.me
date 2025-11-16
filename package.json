@@ -4,7 +4,7 @@
 	"type": "module",
 	"scripts": {
 		"dev": "react-router dev",
-		"build": "npx react-router build",
+		"build": "npx react-router build && node .vercel-build-output.js",
 		"start": "react-router serve",
 		"typecheck": "react-router typegen && tsc --noEmit"
 	},
