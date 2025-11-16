@@ -31,26 +31,47 @@ export default async function handler(req, res) {
       // For multipart/form-data, use req as ReadableStream
       // Vercel doesn't parse FormData automatically, so we need raw stream
       if (contentType.includes('multipart/form-data')) {
-        // Check if req is already consumed (Vercel may have read it)
-        // If req.readable is false, body was already consumed
-        if (req.readable !== false && typeof req.on === 'function') {
-          // Convert Node.js ReadableStream to Web API ReadableStream
+        // In Vercel, req is a stream that we can read directly
+        // Convert Node.js ReadableStream to Web API ReadableStream
+        try {
           body = new ReadableStream({
             start(controller) {
-              req.on('data', (chunk) => {
-                controller.enqueue(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
-              });
-              req.on('end', () => {
+              // Handle data chunks
+              const dataHandler = (chunk) => {
+                if (Buffer.isBuffer(chunk)) {
+                  controller.enqueue(chunk);
+                } else {
+                  controller.enqueue(Buffer.from(chunk));
+                }
+              };
+              
+              // Handle end
+              const endHandler = () => {
                 controller.close();
-              });
-              req.on('error', (err) => {
+                cleanup();
+              };
+              
+              // Handle errors
+              const errorHandler = (err) => {
                 controller.error(err);
-              });
+                cleanup();
+              };
+              
+              // Cleanup function
+              const cleanup = () => {
+                req.removeListener('data', dataHandler);
+                req.removeListener('end', endHandler);
+                req.removeListener('error', errorHandler);
+              };
+              
+              req.on('data', dataHandler);
+              req.on('end', endHandler);
+              req.on('error', errorHandler);
             }
           });
-        } else {
-          // If stream was already consumed, try to get body from req.body
-          // This shouldn't happen for FormData, but fallback just in case
+        } catch (streamError) {
+          // If stream creation fails, try to use req.body as fallback
+          // This shouldn't happen, but provides a fallback
           body = req.body;
         }
       } else if (req.body !== undefined) {

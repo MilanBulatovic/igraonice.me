@@ -54,6 +54,7 @@ async function registerProductionRoutes() {
     if (playroomsId.DELETE) api.delete('/playrooms/:id', createRouteHandler(playroomsId, 'DELETE'));
     
     const playroomsIdStatus = await import('../src/app/api/playrooms/[id]/status/route.js');
+    if (playroomsIdStatus.PUT) api.put('/playrooms/:id/status', createRouteHandler(playroomsIdStatus, 'PUT'));
     if (playroomsIdStatus.PATCH) api.patch('/playrooms/:id/status', createRouteHandler(playroomsIdStatus, 'PATCH'));
     
     // User routes
