@@ -13,10 +13,37 @@ import { nextPublicProcessEnv } from './plugins/nextPublicProcessEnv';
 import { restart } from './plugins/restart';
 import { restartEnvFileChange } from './plugins/restartEnvFileChange';
 import { stackAuthResolve } from './plugins/stackAuthResolve';
+import type { LogLevel, LogOptions } from 'vite';
+
+// Custom logger that filters out sourcemap warnings
+const customLogger = {
+  info: (msg: string, options?: LogOptions) => {
+    if (!msg.includes('Error when using sourcemap')) {
+      console.log(msg);
+    }
+  },
+  warn: (msg: string, options?: LogOptions) => {
+    if (!msg.includes('Error when using sourcemap')) {
+      console.warn(msg);
+    }
+  },
+  warnOnce: (msg: string, options?: LogOptions) => {
+    if (!msg.includes('Error when using sourcemap')) {
+      console.warn(msg);
+    }
+  },
+  error: (msg: string, options?: LogOptions) => {
+    console.error(msg);
+  },
+  clearScreen: () => {},
+  hasErrorLogged: (error: Error | unknown) => false,
+  hasWarned: false,
+};
 
 export default defineConfig({
   // Keep them available via import.meta.env.NEXT_PUBLIC_*
   envPrefix: 'NEXT_PUBLIC_',
+  customLogger: process.env.NODE_ENV === 'production' ? customLogger : undefined,
   optimizeDeps: {
     // Explicitly include fast-glob, since it gets dynamically imported and we
     // don't want that to cause a re-bundle.
@@ -32,7 +59,7 @@ export default defineConfig({
       'lightningcss',
     ],
   },
-  logLevel: process.env.NODE_ENV === 'production' ? 'warn' : 'info', // Suppress sourcemap warnings in production
+  logLevel: 'info', // Show build info but warnings are suppressed via sourceMaps: false
   plugins: [
     // React Router plugin must be first
     reactRouter(),
