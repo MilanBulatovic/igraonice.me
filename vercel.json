@@ -4,7 +4,11 @@
   "framework": null,
   "functions": {
     "api/server.js": {
-      "includeFiles": "build/server/**"
+      "includeFiles": [
+        "build/server/**/*.js",
+        "build/server/assets/**/*.js",
+        "build/server/assets/**/*.json"
+      ]
     }
   },
   "rewrites": [
