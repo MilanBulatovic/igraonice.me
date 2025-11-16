@@ -8,14 +8,19 @@ import updatedFetch from '../src/__create/fetch';
 const API_BASENAME = '/api';
 const api = new Hono();
 
-// Get current directory - resolve from project root
-// In dev: __create/route-builder.ts -> ../src/app/api
-// In production: build/server/assets/index-*.js -> ../../../../src/app/api
+// Get API directory based on environment
 const getApiDir = async () => {
   const currentFile = fileURLToPath(new URL(import.meta.url));
-  // Go up from current file location to find project root
+  
+  // In production, routes should be pre-bundled with the build
+  // We don't scan the filesystem in production
+  if (import.meta.env.PROD) {
+    // Return null to signal we should use pre-registered routes
+    return null;
+  }
+  
+  // Development: find src/app/api
   let dir = currentFile;
-  // Try to find src/app/api by going up directories
   for (let i = 0; i < 10; i++) {
     const testPath = join(dir, 'src/app/api');
     try {
@@ -26,11 +31,11 @@ const getApiDir = async () => {
     } catch {}
     dir = join(dir, '..');
   }
-  // Fallback to relative path (for dev)
+  
   return join(fileURLToPath(new URL('.', import.meta.url)), '../src/app/api');
 };
 
-let __dirname: string;
+let __dirname: string | null;
 if (globalThis.fetch) {
   globalThis.fetch = updatedFetch;
 }
@@ -48,9 +53,8 @@ async function findRouteFiles(dir: string): Promise<string[]> {
       if (statResult.isDirectory()) {
         routes = routes.concat(await findRouteFiles(filePath));
       } else if (file === 'route.js') {
-        // Handle root route.js specially
-        if (filePath === join(__dirname, 'route.js')) {
-          routes.unshift(filePath); // Add to beginning of array
+        if (filePath === join(__dirname!, 'route.js')) {
+          routes.unshift(filePath);
         } else {
           routes.push(filePath);
         }
@@ -67,7 +71,7 @@ async function findRouteFiles(dir: string): Promise<string[]> {
 function getHonoPath(routeFile: string, apiDir: string): { name: string; pattern: string }[] {
   const relativePath = routeFile.replace(apiDir, '');
   const parts = relativePath.split('/').filter(Boolean);
-  const routeParts = parts.slice(0, -1); // Remove 'route.js'
+  const routeParts = parts.slice(0, -1);
   if (routeParts.length === 0) {
     return [{ name: 'root', pattern: '' }];
   }
@@ -86,7 +90,14 @@ function getHonoPath(routeFile: string, apiDir: string): { name: string; pattern
 
 // Import and register all routes
 async function registerRoutes() {
-  __dirname = await getApiDir(); // Initialize __dirname
+  __dirname = await getApiDir();
+  
+  // In production, skip filesystem scanning
+  if (__dirname === null) {
+    console.log('Production mode: Routes should be pre-registered during build');
+    return;
+  }
+  
   const routeFiles = (
     await findRouteFiles(__dirname).catch((error) => {
       console.error('Error finding route files:', error);
@@ -98,7 +109,6 @@ async function registerRoutes() {
       return b.length - a.length;
     });
 
-  // Clear existing routes
   api.routes = [];
 
   for (const routeFile of routeFiles) {
@@ -114,7 +124,6 @@ async function registerRoutes() {
             const handler: Handler = async (c) => {
               const params = c.req.param();
               
-              // Validate ID parameter if it exists - prevent file extension attacks
               if (params.id && (isNaN(Number(params.id)) || params.id.includes('.'))) {
                 return c.json({ error: "Invalid ID parameter" }, 400);
               }
