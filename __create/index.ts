@@ -33,7 +33,6 @@ try {
     };
   }
 } catch (importError) {
-  console.warn('[Upload] Failed to import upload utility at module load:', importError);
   // Will try again on first request
 }
 neonConfig.webSocketConstructor = ws;
@@ -197,56 +196,35 @@ if (process.env.AUTH_SECRET) {
             try {
             const { email, password } = credentials;
             if (!email || !password) {
-                console.error('[signin] Missing email or password');
               return null;
             }
             if (typeof email !== 'string' || typeof password !== 'string') {
-                console.error('[signin] Invalid email or password type');
               return null;
             }
-
-              console.log('[signin] Attempting to sign in:', email);
 
             // logic to verify if user exists
             const user = await adapter.getUserByEmail(email);
             if (!user) {
-                console.error('[signin] User not found:', email);
               return null;
             }
-
-              console.log('[signin] User found:', user.id, 'Accounts:', user.accounts?.length || 0);
-              console.log('[signin] User accounts:', user.accounts?.map(acc => ({ provider: acc.provider, hasPassword: !!acc.password })) || []);
 
             const matchingAccount = user.accounts?.find(
               (account) => account.provider === 'credentials'
             );
               
-              if (!matchingAccount) {
-                console.error('[signin] No credentials account found for user:', user.id);
-                console.log('[signin] Available providers:', user.accounts?.map(acc => acc.provider) || []);
-                return null;
-              }
-
-              console.log('[signin] Matching account found:', matchingAccount.provider);
-              console.log('[signin] Account has password:', !!matchingAccount.password);
+            if (!matchingAccount) {
+              return null;
+            }
 
             const accountPassword = matchingAccount?.password;
             if (!accountPassword) {
-                console.error('[signin] No password found in account for user:', user.id);
-                console.error('[signin] Account data:', JSON.stringify(matchingAccount, null, 2));
               return null;
             }
 
-              console.log('[signin] Verifying password...');
             const isValid = await verify(accountPassword, password);
             if (!isValid) {
-                console.error('[signin] Password verification failed for:', email);
-                console.error('[signin] Password hash:', accountPassword ? 'exists' : 'missing');
-                console.error('[signin] Password provided:', password ? 'yes' : 'no');
               return null;
             }
-
-              console.log('[signin] Password verified successfully for:', email);
             
             // Fetch role and image from auth_users table
             let role = 'user'; // default
@@ -262,7 +240,6 @@ if (process.env.AUTH_SECRET) {
               }
             } catch (error) {
               // If role column doesn't exist, use default 'user'
-              console.error('[signin] Error fetching role/image (using defaults):', error);
             }
             
             // return user object with all profile data including role and image
@@ -272,7 +249,6 @@ if (process.env.AUTH_SECRET) {
               image: userImage || user.image || null,
             };
             } catch (error) {
-              console.error('[signin] Error during sign in:', error);
               throw error;
             }
           },
@@ -294,42 +270,35 @@ if (process.env.AUTH_SECRET) {
             try {
             const { email, password } = credentials;
             if (!email || !password) {
-                console.error('[signup] Missing email or password');
               return null;
             }
             if (typeof email !== 'string' || typeof password !== 'string') {
-                console.error('[signup] Invalid email or password type');
               return null;
             }
 
             // logic to verify if user exists
             const user = await adapter.getUserByEmail(email);
             if (!user) {
-                console.log('[signup] Creating new user:', email);
               const newUser = await adapter.createUser({
-                  id: randomUUID(),
+                id: randomUUID(),
                 emailVerified: null,
                 email,
               });
-                console.log('[signup] User created:', newUser.id);
                 
-                const hashedPassword = await hash(password);
+              const hashedPassword = await hash(password);
               await adapter.linkAccount({
                 extraData: {
-                    password: hashedPassword,
+                  password: hashedPassword,
                 },
                 type: 'credentials',
                 userId: newUser.id,
                 providerAccountId: newUser.id,
                 provider: 'credentials',
               });
-                console.log('[signup] Account linked successfully');
               return newUser;
             }
-              console.error('[signup] User already exists:', email);
-              return null;
+            return null;
             } catch (error) {
-              console.error('[signup] Error:', error);
               throw error;
             }
           },
@@ -344,7 +313,6 @@ app.post('/_create/api/upload/', async (c) => {
     const contentType = c.req.header('content-type') || '';
     const rawRequest = c.req.raw;
     
-    console.log('[Upload Endpoint] Request received, content-type:', contentType);
     
     // Get upload function (try to import if not already loaded)
     if (!uploadFn) {
@@ -360,12 +328,6 @@ app.post('/_create/api/upload/', async (c) => {
           throw new Error('Upload function not found in module');
         }
       } catch (importError) {
-        console.error('[Upload Endpoint] Failed to import upload utility:', importError);
-        console.error('[Upload Endpoint] Import error details:', {
-          message: importError instanceof Error ? importError.message : 'Unknown error',
-          stack: importError instanceof Error ? importError.stack : undefined,
-          name: importError instanceof Error ? importError.name : undefined
-        });
         return c.json({ 
           error: 'Failed to load upload utility',
           message: importError instanceof Error ? importError.message : 'Unknown import error',
@@ -388,40 +350,17 @@ app.post('/_create/api/upload/', async (c) => {
         const file = formData.get('file') as File | null;
         
         if (!file) {
-          console.error('[Upload Endpoint] No file in FormData. Available keys:', Array.from(formData.keys()));
           return c.json({ error: 'No file provided' }, 400);
         }
-        
-        console.log('[Upload Endpoint] File received:', { 
-          name: file.name, 
-          size: file.size, 
-          type: file.type 
-        });
         
         // Convert File to buffer
         const arrayBuffer = await file.arrayBuffer();
         const buffer = Buffer.from(arrayBuffer);
-        
-        console.log('[Upload Endpoint] Buffer created:', { 
-          size: buffer.length,
-          firstBytes: buffer.slice(0, 10).toString('hex')
-        });
-        
-        console.log('[Upload Endpoint] Calling upload utility with buffer...');
         const result = await uploadFn({ buffer });
         
-        console.log('[Upload Endpoint] Upload result:', { 
-          url: result.url ? `${result.url.substring(0, 50)}...` : null, 
-          mimeType: result.mimeType,
-          hasUrl: !!result.url,
-          resultKeys: Object.keys(result)
-        });
-        
         if (!result.url) {
-          console.error('[Upload Endpoint] No URL in result:', result);
           return c.json({ 
-            error: 'Upload failed - no URL returned',
-            details: result
+            error: 'Upload failed - no URL returned'
           }, 500);
         }
         
@@ -430,9 +369,6 @@ app.post('/_create/api/upload/', async (c) => {
           mimeType: result.mimeType || file.type || null,
         });
       } catch (uploadError) {
-        console.error('[Upload Endpoint] Upload utility error:', uploadError);
-        console.error('[Upload Endpoint] Error stack:', uploadError instanceof Error ? uploadError.stack : 'No stack');
-        // Return error so frontend can use base64 fallback
         return c.json({ 
           error: uploadError instanceof Error ? uploadError.message : 'Upload failed',
           details: process.env.NODE_ENV === 'development' && uploadError instanceof Error ? uploadError.stack : undefined
@@ -443,19 +379,9 @@ app.post('/_create/api/upload/', async (c) => {
     // Handle JSON (url or base64)
     if (contentType.includes('application/json')) {
       try {
-        console.log('[Upload Endpoint] Parsing JSON body...');
         const body = await rawRequest.json();
-        console.log('[Upload Endpoint] Body received:', {
-          hasUrl: !!body.url,
-          hasBase64: !!body.base64,
-          hasData: !!body.data,
-          base64Length: body.base64 ? (typeof body.base64 === 'string' ? body.base64.length : 'not string') : 0,
-          dataLength: body.data ? (typeof body.data === 'string' ? body.data.length : 'not string') : 0,
-          bodyKeys: Object.keys(body)
-        });
         
         if (body.url) {
-          console.log('[Upload Endpoint] Uploading via URL...');
           const result = await uploadFn({ url: body.url });
           return c.json({
             url: result.url,
@@ -466,26 +392,15 @@ app.post('/_create/api/upload/', async (c) => {
         // Try base64 first, then data field
         const base64Data = body.base64 || body.data;
         if (base64Data) {
-          console.log('[Upload Endpoint] Uploading via base64, length:', typeof base64Data === 'string' ? base64Data.length : 'not string');
           const result = await uploadFn({ base64: base64Data });
-          console.log('[Upload Endpoint] Upload result:', {
-            hasUrl: !!result.url,
-            urlPreview: result.url ? result.url.substring(0, 50) + '...' : null,
-            mimeType: result.mimeType
-          });
           return c.json({
             url: result.url,
             mimeType: result.mimeType || null,
           });
         }
         
-        console.error('[Upload Endpoint] Missing url or base64 in request body. Body keys:', Object.keys(body));
         return c.json({ error: 'Missing url or base64 in request body' }, 400);
       } catch (uploadError) {
-        console.error('[Upload Endpoint] JSON upload error:', uploadError);
-        console.error('[Upload Endpoint] Error type:', uploadError instanceof Error ? uploadError.constructor.name : typeof uploadError);
-        console.error('[Upload Endpoint] Error message:', uploadError instanceof Error ? uploadError.message : String(uploadError));
-        console.error('[Upload Endpoint] Error stack:', uploadError instanceof Error ? uploadError.stack : 'No stack');
         return c.json({ 
           error: uploadError instanceof Error ? uploadError.message : 'Upload failed',
           details: process.env.NODE_ENV === 'development' && uploadError instanceof Error ? uploadError.stack : undefined
@@ -504,7 +419,6 @@ app.post('/_create/api/upload/', async (c) => {
           mimeType: result.mimeType || null,
         });
       } catch (uploadError) {
-        console.error('[Upload Endpoint] Binary upload error:', uploadError);
         return c.json({ 
           error: uploadError instanceof Error ? uploadError.message : 'Upload failed',
           details: process.env.NODE_ENV === 'development' && uploadError instanceof Error ? uploadError.stack : undefined
@@ -514,8 +428,6 @@ app.post('/_create/api/upload/', async (c) => {
     
     return c.json({ error: 'Unsupported content type', contentType }, 400);
   } catch (error) {
-    console.error('[Upload Endpoint] Top-level error:', error);
-    console.error('[Upload Endpoint] Error stack:', error instanceof Error ? error.stack : 'No stack');
     return c.json(
       { 
         error: 'Upload failed',
@@ -629,35 +541,17 @@ if (authConfigHandler) {
   // This must be registered before the catch-all authHandler route
   // Since we're using skipCSRFCheck, we can return an empty token
   app.get('/api/auth/csrf', async (c) => {
-    console.log('[CSRF Endpoint] Request received');
     return c.json({ csrfToken: '' }, 200);
   });
   
   // Custom login endpoint (bypasses Auth.js handler)
   // This endpoint returns JWT token in response body, not cookie
-  // Custom login endpoint - bypasses Auth.js handler
   app.post('/api/auth/login', async (c) => {
-    console.log('[Login Endpoint] Request received:', {
-      method: c.req.method,
-      path: c.req.path,
-      url: c.req.url,
-      hasBody: c.req.raw.body !== null,
-    });
-    
     try {
-      // Import and call the login route handler directly
-      console.log('[Login Endpoint] Importing login route handler...');
       const loginRoute = await import('../src/app/api/auth/login/route.js');
-      console.log('[Login Endpoint] Login route imported, calling POST handler...');
       const response = await loginRoute.POST(c.req.raw);
-      console.log('[Login Endpoint] Response received:', response.status);
       return response;
     } catch (error) {
-      console.error('[Login Endpoint] Error:', error);
-      console.error('[Login Endpoint] Error details:', {
-        message: error instanceof Error ? error.message : 'Unknown error',
-        stack: error instanceof Error ? error.stack : undefined,
-      });
       return c.json(
         { error: "Login failed", message: error instanceof Error ? error.message : 'Unknown error' },
         500
@@ -667,27 +561,11 @@ if (authConfigHandler) {
 
   // Custom signup endpoint - bypasses Auth.js handler
   app.post('/api/auth/signup', async (c) => {
-    console.log('[Signup Endpoint] Request received:', {
-      method: c.req.method,
-      path: c.req.path,
-      url: c.req.url,
-      hasBody: c.req.raw.body !== null,
-    });
-    
     try {
-      // Import and call the signup route handler directly
-      console.log('[Signup Endpoint] Importing signup route handler...');
       const signupRoute = await import('../src/app/api/auth/signup/route.js');
-      console.log('[Signup Endpoint] Signup route imported, calling POST handler...');
       const response = await signupRoute.POST(c.req.raw);
-      console.log('[Signup Endpoint] Response received:', response.status);
       return response;
     } catch (error) {
-      console.error('[Signup Endpoint] Error:', error);
-      console.error('[Signup Endpoint] Error details:', {
-        message: error instanceof Error ? error.message : 'Unknown error',
-        stack: error instanceof Error ? error.stack : undefined,
-      });
       return c.json(
         { error: "Signup failed", message: error instanceof Error ? error.message : 'Unknown error' },
         500
@@ -726,11 +604,9 @@ if (authConfigHandler) {
       return next();
     }
     
-    console.log('[Auth Handler] Request:', c.req.method, c.req.path);
     try {
       return await authHandler()(c, next);
     } catch (error) {
-      console.error('[Auth Handler] Error:', error);
       throw error;
     }
   });
@@ -743,14 +619,12 @@ if (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) {
   API_BASENAME = productionRoutes.API_BASENAME;
   api = productionRoutes.api;
   app.route(API_BASENAME, api);
-  console.log('[Server] Using static API route registration for serverless environment');
 } else {
   // Use dynamic route registration in development
   const routeBuilder = await import('./route-builder');
   API_BASENAME = routeBuilder.API_BASENAME;
   api = routeBuilder.api;
   app.route(API_BASENAME, api);
-  console.log('[Server] Using dynamic API route registration for development');
 }
 
 export default await createHonoServer({

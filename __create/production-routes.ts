@@ -107,7 +107,6 @@ async function registerProductionRoutes() {
     const ssrTest = await import('../src/app/api/__create/ssr-test/route.js');
     if (ssrTest.GET) api.get('/__create/ssr-test', createRouteHandler(ssrTest, 'GET'));
     
-    console.log('[production-routes] Successfully registered all API routes');
   } catch (error) {
     console.error('[production-routes] Error registering routes:', error);
     throw error;

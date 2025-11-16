@@ -16,7 +16,6 @@ const getApiDir = async () => {
   // Check if we're in Vercel serverless environment FIRST
   // This prevents ANY filesystem operations in serverless
   if (isServerless) {
-    console.log('[route-builder] Serverless environment detected - skipping filesystem scan');
     return null;
   }
   
@@ -24,7 +23,6 @@ const getApiDir = async () => {
   // Skip if we're in production build
   // @ts-ignore - Vite specific
   if (import.meta.env.PROD) {
-    console.log('[route-builder] Production build detected - skipping filesystem scan');
     return null;
   }
   
@@ -108,7 +106,6 @@ function getHonoPath(routeFile: string, apiDir: string): { name: string; pattern
 async function registerRoutes() {
   // Check environment FIRST before any filesystem operations
   if (isServerless) {
-    console.log('[route-builder] Serverless environment detected - skipping route registration');
     return;
   }
   
@@ -116,7 +113,6 @@ async function registerRoutes() {
   
   // In production, skip filesystem scanning
   if (__dirname === null) {
-    console.log('Production mode: Routes should be pre-registered during build');
     return;
   }
   
@@ -199,7 +195,6 @@ if (!isServerless) {
 } else {
   // In serverless, we skip route registration completely
   // The api object will be empty, which is fine since we're not using Hono API routes
-  console.log('[route-builder] Serverless environment: Skipping route registration - api object will be empty');
 }
 
 // Hot reload routes in development

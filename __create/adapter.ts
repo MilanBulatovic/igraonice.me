@@ -100,7 +100,6 @@ export default function NeonAdapter(client: Pool): NeonAdapter {
 			const sql = 'select * from auth_users where email = $1';
 			const result = await client.query(sql, [email]);
 			if (result.rowCount === 0) {
-				console.log('[Adapter] getUserByEmail: User not found for email:', email);
 				return null;
 			}
             const userData = result.rows[0];
@@ -118,7 +117,6 @@ export default function NeonAdapter(client: Pool): NeonAdapter {
                   try {
                     extraData = JSON.parse(acc.extra_data);
                   } catch (e) {
-                    console.error('[Adapter] Failed to parse extra_data as JSON:', e);
                     extraData = {};
                   }
                 } else if (typeof acc.extra_data === 'object') {
@@ -128,17 +126,6 @@ export default function NeonAdapter(client: Pool): NeonAdapter {
               }
               
               const password = extraData.password || null;
-              
-              // Debug: Log password extraction
-              if (acc.provider === 'credentials') {
-                console.log('[Adapter] Credentials account found:', {
-                  userId: acc.userId,
-                  provider: acc.provider,
-                  hasPassword: !!password,
-                  passwordLength: password ? password.length : 0,
-                  extraDataKeys: Object.keys(extraData)
-                });
-              }
               
               return {
                 ...acc,
