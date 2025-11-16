@@ -220,31 +220,62 @@
     "lastUpdated": "Last updated",
     "introduction": {
       "title": "Introduction",
-      "content": "Welcome to Playbnb. This Privacy Policy explains how we collect, use, store, and share your personal data when you use our platform."
+      "content": "Welcome to igraonice.me. This Privacy Policy explains how we collect, use, store, and share your personal data when you use our platform to find and add children's playrooms in Montenegro."
     },
     "dataCollection": {
       "title": "Data Collection",
       "content": "We collect the following types of data:",
-      "item1": "Personal information (name, email address, phone)",
-      "item2": "Profile information (profile picture, biography)",
-      "item3": "Booking and transaction information",
-      "item4": "Technical data (IP address, browser type, device)"
+      "item1": "Authentication data: email address, hashed password, full name, optional profile picture. This data is necessary for creating and managing your account.",
+      "item2": "Playroom data (if you add a playroom): name, location, address, neighborhood, description, age range, capacity, price, contact phone, host name, coordinates (latitude and longitude), photographs, amenities (WiFi, parking, café, cameras, birthdays, animators, workshops, daycare), additional information, links to Instagram and Facebook profiles.",
+      "item3": "Contact data: when you contact us through the contact form, we collect your name, email, subject, and message."
+    },
+    "dataStorage": {
+      "title": "Data Storage",
+      "content": "Your data is stored in a secure database. Passwords are never stored in plain text, but use hash algorithms (Argon2) for their protection.",
+      "item1": "Playroom photographs are stored on the Cloudinary platform, outside our servers.",
+      "item2": "Geographic coordinates are used to display playroom locations on the map and enable location-based search."
     },
     "dataUse": {
       "title": "Data Use",
-      "content": "We use your data to provide and improve our services, communicate with you, process bookings, and protect the security of the platform."
+      "content": "We use your data for:",
+      "item1": "Providing core platform services: account creation, authentication, adding and managing playrooms, searching and viewing listings.",
+      "item2": "Improving user experience: personalizing search, saving favorites, displaying relevant playrooms based on location.",
+      "item3": "Security: protection against abuse, user authentication verification, preventing unauthorized access.",
+      "item4": "Analytics: understanding how the platform is used to improve it (anonymously and aggregated)."
     },
     "dataSharing": {
       "title": "Data Sharing",
-      "content": "We do not sell your personal data to third parties. We only share data when necessary to provide services or when required by law."
+      "content": "We do not sell your personal data to third parties.",
+      "item1": "Cloudinary: photographs you upload are sent to the Cloudinary platform for hosting and image optimization.",
+      "item2": "Google Maps: we use Google Maps API to display playroom locations on the map. Google may receive geographic coordinates and addresses.",
+      "item3": "Public data: information about playrooms you approve (name, location, description, photographs, contact) is publicly available to all website visitors."
     },
     "userRights": {
       "title": "Your Rights",
-      "content": "You have the right to access, correct, delete, or restrict the processing of your personal data. You may also object to data processing or request data portability."
+      "content": "You have the following rights regarding your personal data:",
+      "item1": "Access: you can request a copy of all data we have about you.",
+      "item2": "Correction: you can update your data through the profile page or contact us for changes.",
+      "item3": "Deletion: you can request deletion of your account and all associated data. Note: public data about playrooms may remain visible if already indexed by search engines.",
+      "item4": "Restriction of processing: you can request that we restrict processing of your data in certain cases.",
+      "item5": "Data portability: you can request that we provide your data to you in a structured format.",
+      "item6": "Objection: you can object to certain types of processing of your data."
+    },
+    "security": {
+      "title": "Data Security",
+      "content": "We apply various security measures to protect your data:",
+      "item1": "Passwords are hashed using the Argon2 algorithm before storage in the database.",
+      "item2": "Communication between your browser and our servers is encrypted using the HTTPS protocol.",
+      "item3": "We regularly update security measures and follow industry best practices."
+    },
+    "changes": {
+      "title": "Privacy Policy Changes",
+      "content": "We reserve the right to modify this Privacy Policy. We will notify you of significant changes via email or platform notifications. We recommend that you regularly review this policy."
     },
     "contact": {
       "title": "Contact",
-      "content": "For questions about this Privacy Policy, please contact us at info@playbnb.com"
+      "content": "For questions about this Privacy Policy, requests for access, correction, or deletion of your data, contact us at:",
+      "email": "Email: info@igraonice.me",
+      "note": "We will respond to your request as soon as possible, in accordance with applicable data protection laws."
     }
   },
   "terms": {
@@ -252,30 +283,81 @@
     "lastUpdated": "Last updated",
     "acceptance": {
       "title": "Acceptance of Terms",
-      "content": "By using the Playbnb platform, you agree to these terms of service. If you do not agree with any part of these terms, please do not use our platform."
+      "content": "By using the igraonice.me platform, you agree to these terms of service. If you do not agree with any part of these terms, please do not use our platform."
+    },
+    "account": {
+      "title": "Account Creation and Management",
+      "content": "To use certain platform features (such as adding a playroom), you need to create an account. When creating an account:",
+      "item1": "You must provide accurate and complete information (name, email address, password).",
+      "item2": "You are responsible for maintaining the security of your account and password.",
+      "item3": "You must not share your login credentials with other persons.",
+      "item4": "You must immediately notify us if you suspect your account has been compromised.",
+      "item5": "We reserve the right to suspend or delete accounts that violate these terms."
     },
     "useOfService": {
       "title": "Use of Service",
       "content": "You agree to use our platform only for lawful purposes and in accordance with these terms. It is prohibited to:",
-      "item1": "Use the platform for illegal activities",
-      "item2": "Violate the rights of other users",
-      "item3": "Attempt to access unauthorized parts of the platform"
+      "item1": "Use the platform for illegal activities or activities that violate the laws of Montenegro.",
+      "item2": "Violate the rights of other users, including privacy and intellectual property rights.",
+      "item3": "Attempt to access unauthorized parts of the platform or hack the system.",
+      "item4": "Introduce viruses, malware, or other harmful code.",
+      "item5": "Use the platform for spam, phishing, or other forms of abuse.",
+      "item6": "Data manipulation, fake listings, or misleading information.",
+      "item7": "Use the platform in a way that may damage or overload our servers."
     },
     "hosting": {
-      "title": "Hosting Services",
-      "content": "When you list a playroom on our platform, you guarantee that you have the right to rent the space and that all information you provide is accurate and complete."
+      "title": "Adding a Playroom",
+      "content": "When you add a playroom to our platform, you agree to the following:",
+      "item1": "You guarantee that you have the right to add information about the playroom (ownership, management, or authorization from the owner).",
+      "item2": "All information you provide is accurate, complete, and up-to-date (name, location, address, description, prices, contact information).",
+      "item3": "Photographs you upload represent the actual state of the playroom and you have the right to use them.",
+      "item4": "The playroom meets all legal requirements and has necessary permits to operate.",
+      "item5": "You understand that your playroom will be reviewed by our team before approval and we reserve the right to reject or remove listings that do not meet our standards.",
+      "item6": "Public information about your playroom (after approval) will be available to all website visitors.",
+      "item7": "You are responsible for maintaining the accuracy of information about your playroom and notifying us of significant changes."
     },
-    "bookings": {
-      "title": "Bookings",
-      "content": "Bookings are binding once confirmed. Cancellation of a booking may be subject to our cancellation policies as stated in the booking."
+    "content": {
+      "title": "User Content",
+      "content": "When you upload content (photographs, descriptions, information) to our platform:",
+      "item1": "You grant us a license to use, display, and distribute your content for the purpose of providing platform services.",
+      "item2": "You guarantee that you have all necessary rights to the content you upload and that you do not violate third-party rights.",
+      "item3": "You must not upload content that is offensive, discriminatory, illegal, or harmful.",
+      "item4": "We reserve the right to remove any content we deem inappropriate without prior notice."
+    },
+    "intellectualProperty": {
+      "title": "Intellectual Property",
+      "content": "All elements of the platform (design, logo, text, code) are the property of igraonice.me or our licensors. You must not copy, modify, or distribute any part of the platform without our written permission."
     },
     "liability": {
-      "title": "Liability",
-      "content": "Playbnb is not liable for any damages, losses, or injuries that may arise from using our platform or services provided through the platform."
+      "title": "Liability and Disclaimer",
+      "content": "igraonice.me is not liable for:",
+      "item1": "The accuracy, completeness, or timeliness of information about playrooms that users add.",
+      "item2": "Any damages, losses, or injuries that may arise from using our platform or visiting playrooms listed on the platform.",
+      "item3": "Disputes between users and playroom owners.",
+      "item4": "Technical problems, service interruptions, or data loss due to external factors.",
+      "item5": "Actions of third parties (including Cloudinary, Google Maps) that we use to provide services.",
+      "note": "The platform is provided 'as is' without warranties of any kind. Users use the platform at their own risk."
+    },
+    "moderation": {
+      "title": "Moderation and Content Removal",
+      "content": "We reserve the right to:",
+      "item1": "Review and approve or reject playroom listings before they become publicly available.",
+      "item2": "Remove any content that violates these terms or our guidelines.",
+      "item3": "Suspend or delete accounts of users who violate terms of service.",
+      "item4": "Block access to the platform for users who behave inappropriately."
     },
     "changes": {
       "title": "Changes to Terms",
-      "content": "We reserve the right to modify these terms at any time. We will notify you of significant changes via email or platform notifications."
+      "content": "We reserve the right to modify these terms of service at any time. We will notify you of significant changes via email or platform notifications. Continued use of the platform after changes means you accept the new terms. We recommend that you regularly review these terms."
+    },
+    "termination": {
+      "title": "Service Termination",
+      "content": "You may stop using our platform at any time by deleting your account. We also reserve the right to terminate or suspend your access to the platform in case of violation of these terms, without prior notice."
+    },
+    "contact": {
+      "title": "Contact",
+      "content": "For questions about these Terms of Service, contact us at:",
+      "email": "Email: info@igraonice.me"
     }
   },
   "sitemap": {

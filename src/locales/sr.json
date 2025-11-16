@@ -217,65 +217,147 @@
   },
   "privacy": {
     "title": "Politika privatnosti",
-    "lastUpdated": "Poslednje ažuriranje",
+    "lastUpdated": "Posljednje ažuriranje",
     "introduction": {
       "title": "Uvod",
-      "content": "Dobrodošli na Playbnb. Ova Politika privatnosti objašnjava kako prikupljamo, koristimo, čuvamo i delimo vaše lične podatke kada koristite našu platformu."
+      "content": "Dobrodošli na igraonice.me. Ova Politika privatnosti objašnjava kako prikupljamo, koristimo, čuvamo i dijelimo vaše lične podatke kada koristite našu platformu za pronalaženje i dodavanje dječijih igraonica u Crnoj Gori."
     },
     "dataCollection": {
       "title": "Prikupljanje podataka",
-      "content": "Prikupljamo sledeće vrste podataka:",
-      "item1": "Lični podaci (ime, email adresa, telefon)",
-      "item2": "Informacije o profilu (slika profila, biografija)",
-      "item3": "Informacije o rezervacijama i transakcijama",
-      "item4": "Tehnički podaci (IP adresa, tip pretraživača, uređaj)"
+      "content": "Prikupljamo sljedeće vrste podataka:",
+      "item1": "Podaci za autentifikaciju: email adresa, hashirana lozinka, ime i prezime, opciono slika profila. Ovi podaci su neophodni za kreiranje i upravljanje vašim nalogom.",
+      "item2": "Podaci o igraonici (ako dodajete igraonicu): naziv, lokacija, adresa, kvart, opis, dobna grupa, kapacitet, cijena, kontakt telefon, ime domaćina, koordinate (geografska širina i dužina), fotografije, sadržaji (WiFi, parking, kafić, kamere, rođendani, animatori, radionice, dnevni boravak), dodatne informacije, linkovi ka Instagram i Facebook profilima.",
+      "item3": "Kontakt podaci: kada nas kontaktirate putem kontakt forme, prikupljamo vaše ime, email, predmet i poruku."
+    },
+    "dataStorage": {
+      "title": "Čuvanje podataka",
+      "content": "Vaši podaci se čuvaju u sigurnoj bazi podataka. Lozinke se nikada ne čuvaju u čistom tekstu, već se koriste hash algoritmi (Argon2) za njihovu zaštitu.",
+      "item1": "Fotografije igraonica se čuvaju na Cloudinary platformi, van naših servera.",
+      "item2": "Geografske koordinate se koriste za prikaz lokacije igraonica na mapi i omogućavaju pretragu po lokaciji."
     },
     "dataUse": {
-      "title": "Korišćenje podataka",
-      "content": "Vaše podatke koristimo za pružanje i poboljšanje naših usluga, komunikaciju sa vama, obradu rezervacija i zaštitu sigurnosti platforme."
+      "title": "Korištenje podataka",
+      "content": "Vaše podatke koristimo za:",
+      "item1": "Pružanje osnovnih usluga platforme: kreiranje naloga, autentifikaciju, dodavanje i upravljanje igraonicama, pretragu i pregled listinga.",
+      "item2": "Poboljšanje korisničkog iskustva: personalizacija pretrage, čuvanje favorita, prikaz relevantnih igraonica na osnovu lokacije.",
+      "item3": "Sigurnost: zaštita od zloupotrebe, provjera autentičnosti korisnika, sprječavanje neovlaštenog pristupa.",
+      "item4": "Analitiku: razumijevanje kako se platforma koristi kako bismo je poboljšali (anonimno i agregirano)."
     },
     "dataSharing": {
-      "title": "Deljenje podataka",
-      "content": "Ne prodajemo vaše lične podatke trećim stranama. Delimo podatke samo kada je to neophodno za pružanje usluga ili kada to zahteva zakon."
+      "title": "Dijeljenje podataka",
+      "content": "Ne prodajemo vaše lične podatke trećim stranama.",
+      "item1": "Cloudinary: fotografije koje uploadujete se šalju na Cloudinary platformu za hosting i optimizaciju slika.",
+      "item2": "Google Maps: koristimo Google Maps API za prikaz lokacija igraonica na mapi. Google može primati geografske koordinate i adrese.",
+      "item3": "Javni podaci: informacije o igraonicama koje odobrite (naziv, lokacija, opis, fotografije, kontakt) su javno dostupne svim posjetiocima sajta."
     },
     "userRights": {
       "title": "Vaša prava",
-      "content": "Imate pravo da pristupite, ispravite, obrišete ili ograničite obradu vaših ličnih podataka. Takođe možete da se opirate obradi podataka ili da zatražite prenos podataka."
+      "content": "Imate sljedeća prava u vezi sa vašim ličnim podacima:",
+      "item1": "Pristup: možete zatražiti kopiju svih podataka koje imamo o vama.",
+      "item2": "Ispravka: možete ažurirati svoje podatke kroz stranicu profila ili kontaktirati nas za izmjene.",
+      "item3": "Brisanje: možete zatražiti brisanje vašeg naloga i svih povezanih podataka. Napomena: javni podaci o igraonicama mogu ostati vidljivi ako su već indeksirani od strane pretraživača.",
+      "item4": "Ograničenje obrade: možete zatražiti da ograničimo obradu vaših podataka u određenim slučajevima.",
+      "item5": "Prenos podataka: možete zatražiti da vam dostavimo vaše podatke u struktuiranoj formi.",
+      "item6": "Prigovor: možete se usprotiviti određenim vrstama obrade vaših podataka."
+    },
+    "security": {
+      "title": "Sigurnost podataka",
+      "content": "Primjenjujemo različite mjere sigurnosti za zaštitu vaših podataka:",
+      "item1": "Lozinke se hashiraju koristeći Argon2 algoritam prije čuvanja u bazi podataka.",
+      "item2": "Komunikacija između vašeg pretraživača i naših servera je šifrovana koristeći HTTPS protokol.",
+      "item3": "Redovno ažuriramo sigurnosne mjere i pratimo najbolje prakse industrije."
+    },
+    "changes": {
+      "title": "Izmjene Politike privatnosti",
+      "content": "Zadržavamo pravo da mijenjamo ovu Politiku privatnosti. O značajnim promjenama ćemo vas obavijestiti putem email-a ili obavještenja na platformi. Preporučujemo da redovno pregledate ovu politiku."
     },
     "contact": {
       "title": "Kontakt",
-      "content": "Za pitanja o ovoj Politici privatnosti, kontaktirajte nas na info@playbnb.com"
+      "content": "Za pitanja o ovoj Politici privatnosti, zahtjeve za pristup, ispravku ili brisanje vaših podataka, kontaktirajte nas na:",
+      "email": "Email: info@igraonice.me",
+      "note": "Odgovorit ćemo na vaš zahtjev u najkraćem mogućem roku, u skladu sa važećim zakonima o zaštiti podataka."
     }
   },
   "terms": {
-    "title": "Uslovi korišćenja",
-    "lastUpdated": "Poslednje ažuriranje",
+    "title": "Uslovi korištenja",
+    "lastUpdated": "Posljednje ažuriranje",
     "acceptance": {
       "title": "Prihvatanje uslova",
-      "content": "Korišćenjem Playbnb platforme, prihvatate ove uslove korišćenja. Ako se ne slažete sa bilo kojim delom ovih uslova, molimo vas da ne koristite našu platformu."
+      "content": "Korištenjem igraonice.me platforme, prihvatate ove uslove korištenja. Ako se ne slažete sa bilo kojim dijelom ovih uslova, molimo vas da ne koristite našu platformu."
+    },
+    "account": {
+      "title": "Kreiranje i upravljanje nalogom",
+      "content": "Za korištenje određenih funkcionalnosti platforme (kao što je dodavanje igraonice), potrebno je kreirati nalog. Prilikom kreiranja naloga:",
+      "item1": "Morate pružiti tačne i potpune informacije (ime, email adresa, lozinka).",
+      "item2": "Odgovorni ste za održavanje sigurnosti vašeg naloga i lozinke.",
+      "item3": "Ne smijete dijeliti svoje pristupne podatke sa drugim osobama.",
+      "item4": "Morate odmah obavijestiti nas ako sumnjate da je vaš nalog kompromitovan.",
+      "item5": "Zadržavamo pravo da suspendujemo ili obrišemo naloge koji krše ove uslove."
     },
     "useOfService": {
-      "title": "Korišćenje usluge",
+      "title": "Korištenje usluge",
       "content": "Slažete se da ćete koristiti našu platformu samo u zakonite svrhe i u skladu sa ovim uslovima. Zabranjeno je:",
-      "item1": "Korišćenje platforme za ilegalne aktivnosti",
-      "item2": "Povređivanje prava drugih korisnika",
-      "item3": "Pokušaj pristupa delovima platforme bez autorizacije"
+      "item1": "Korištenje platforme za ilegalne aktivnosti ili aktivnosti koje krše zakone Crne Gore.",
+      "item2": "Povređivanje prava drugih korisnika, uključujući pravo na privatnost i intelektualnu svojinu.",
+      "item3": "Pokušaj pristupa delovima platforme bez autorizacije ili hakovanje sistema.",
+      "item4": "Unošenje virusa, malvera ili drugog štetnog koda.",
+      "item5": "Korištenje platforme za spam, phishing ili druge oblike zloupotrebe.",
+      "item6": "Manipulacija podacima, lažni listingi ili obmanjujuće informacije.",
+      "item7": "Korištenje platforme na način koji može oštetiti ili preopteretiti naše servere."
     },
     "hosting": {
-      "title": "Hosting usluge",
-      "content": "Kada postavljate igraonicu na našoj platformi, garantujete da imate pravo da iznajmljujete prostor i da su sve informacije koje pružate tačne i kompletne."
+      "title": "Dodavanje igraonice",
+      "content": "Kada dodajete igraonicu na našoj platformi, slažete se sa sljedećim:",
+      "item1": "Garantujete da imate pravo da dodajete informacije o igraonici (vlasništvo, upravljanje ili ovlaštenje od vlasnika).",
+      "item2": "Sve informacije koje pružate su tačne, kompletne i ažurne (naziv, lokacija, adresa, opis, cijene, kontakt informacije).",
+      "item3": "Fotografije koje uploadujete prikazuju stvarno stanje igraonice i imate pravo na njihovu upotrebu.",
+      "item4": "Igraonica ispunjava sve zakonske zahtjeve i ima potrebne dozvole za rad.",
+      "item5": "Razumijete da će vaša igraonica biti pregledana od strane našeg tima prije odobrenja i da zadržavamo pravo da odbijemo ili uklonimo listing koji ne ispunjava naše standarde.",
+      "item6": "Javne informacije o vašoj igraonici (nakon odobrenja) će biti dostupne svim posjetiocima sajta.",
+      "item7": "Odgovorni ste za održavanje ažurnosti informacija o vašoj igraonici i obavještavanje nas o značajnim promjenama."
     },
-    "bookings": {
-      "title": "Rezervacije",
-      "content": "Rezervacije su obavezujuće kada su potvrđene. Otkazivanje rezervacije može biti predmet naših pravila o otkazivanju koja su navedena u rezervaciji."
+    "content": {
+      "title": "Korisnički sadržaj",
+      "content": "Kada uploadujete sadržaj (fotografije, opise, informacije) na našu platformu:",
+      "item1": "Dajete nam licencu da koristimo, prikazujemo i distribuiramo vaš sadržaj u svrhu pružanja usluga platforme.",
+      "item2": "Garantujete da imate sva potrebna prava na sadržaj koji uploadujete i da ne kršite prava trećih strana.",
+      "item3": "Ne smijete uploadovati sadržaj koji je uvredljiv, diskriminišući, nezakonit ili štetan.",
+      "item4": "Zadržavamo pravo da uklonimo bilo koji sadržaj koji smatramo neprikladnim bez prethodne obavijesti."
+    },
+    "intellectualProperty": {
+      "title": "Intelektualna svojina",
+      "content": "Svi elementi platforme (dizajn, logo, tekst, kod) su vlasništvo igraonice.me ili naših licencnih davalaca. Ne smijete kopirati, modificirati ili distribuirati bilo koji dio platforme bez naše pismene dozvole."
     },
     "liability": {
-      "title": "Odgovornost",
-      "content": "Playbnb ne snosi odgovornost za bilo kakve štete, gubitke ili povrede koje mogu nastati korišćenjem naše platforme ili usluga koje se pružaju kroz platformu."
+      "title": "Odgovornost i odricanje",
+      "content": "Igraonice.me ne snosi odgovornost za:",
+      "item1": "Tačnost, potpunost ili ažurnost informacija o igraonicama koje korisnici dodaju.",
+      "item2": "Bilo kakve štete, gubitke ili povrede koje mogu nastati korištenjem naše platforme ili posjećivanjem igraonica navedenih na platformi.",
+      "item3": "Disputove između korisnika i vlasnika igraonica.",
+      "item4": "Tehničke probleme, prekide u radu ili gubitak podataka usljed vanjskih faktora.",
+      "item5": "Akcije trećih strana (uključujući Cloudinary, Google Maps) koje koristimo za pružanje usluga.",
+      "note": "Platforma se pruža 'kakva jeste' bez garancija bilo koje vrste. Korisnici koriste platformu na vlastitu odgovornost."
+    },
+    "moderation": {
+      "title": "Moderacija i uklanjanje sadržaja",
+      "content": "Zadržavamo pravo da:",
+      "item1": "Pregledamo i odobrimo ili odbijemo listinge igraonica pre nego što postanu javno dostupni.",
+      "item2": "Uklonimo bilo koji sadržaj koji krši ove uslove ili naše smjernice.",
+      "item3": "Suspendujemo ili obrišemo naloge korisnika koji krše uslove korištenja.",
+      "item4": "Blokiramo pristup platformi korisnicima koji se ponašaju neprikladno."
     },
     "changes": {
-      "title": "Izmene uslova",
-      "content": "Zadržavamo pravo da menjamo ove uslove u bilo kom trenutku. O važnim promenama ćemo vas obavestiti putem email-a ili obaveštenja na platformi."
+      "title": "Izmjene uslova",
+      "content": "Zadržavamo pravo da mijenjamo ove uslove korištenja u bilo kom trenutku. O značajnim promjenama ćemo vas obavijestiti putem email-a ili obavještenja na platformi. Nastavak korištenja platforme nakon promjena znači da prihvatate nove uslove. Preporučujemo da redovno pregledate ove uslove."
+    },
+    "termination": {
+      "title": "Prekid usluge",
+      "content": "Možete prestati koristiti našu platformu u bilo kom trenutku brisanjem vašeg naloga. Takođe zadržavamo pravo da prekinemo ili suspendujemo vaš pristup platformi u slučaju kršenja ovih uslova, bez prethodne obavijesti."
+    },
+    "contact": {
+      "title": "Kontakt",
+      "content": "Za pitanja o ovim Uslovima korištenja, kontaktirajte nas na:",
+      "email": "Email: info@igraonice.me"
     }
   },
   "sitemap": {

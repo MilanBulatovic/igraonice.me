@@ -170,7 +170,7 @@ export default function Header({ showSearch = false, searchTerm = "", onSearchCh
               href="/"
               className="text-2xl font-semibold text-[#FF5A5F] hover:opacity-80 transition-opacity"
             >
-              playbnb
+              igraonice.me
             </a>
           </div>
 
