@@ -38,9 +38,12 @@ export default function Footer() {
                 </button>
               </li>
               <li>
-                <a href="#" className="hover:text-gray-900">
+                <button
+                  onClick={() => navigate("/vijesti")}
+                  className="hover:text-gray-900 text-left"
+                >
                   {t("footer.newsroom")}
-                </a>
+                </button>
               </li>
             </ul>
           </div>
