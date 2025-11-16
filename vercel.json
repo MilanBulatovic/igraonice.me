@@ -3,14 +3,14 @@
   "installCommand": "npm install --legacy-peer-deps --ignore-scripts",
   "framework": null,
   "functions": {
-    "server.js": {
+    "api/server.js": {
       "includeFiles": "build/server/**"
     }
   },
   "rewrites": [
     {
       "source": "/(.*)",
-      "destination": "/server.js"
+      "destination": "/api/server.js"
     }
   ]
 }
