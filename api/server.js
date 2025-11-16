@@ -22,31 +22,72 @@ export default async function handler(req, res) {
     }
     
     // Get request body if present
-    // Vercel may parse JSON automatically, but we need raw body for Hono
+    // For FormData, we need to use req as a stream
+    // For JSON, Vercel may parse it automatically
     let body = null;
     if (req.method !== 'GET' && req.method !== 'HEAD') {
-      // Try to get raw body first (if available)
-      if (req.body !== undefined) {
+      const contentType = headers.get('content-type') || '';
+      
+      // For multipart/form-data, use req as ReadableStream
+      // Vercel doesn't parse FormData automatically, so we need raw stream
+      if (contentType.includes('multipart/form-data')) {
+        // Check if req is already consumed (Vercel may have read it)
+        // If req.readable is false, body was already consumed
+        if (req.readable !== false && typeof req.on === 'function') {
+          // Convert Node.js ReadableStream to Web API ReadableStream
+          body = new ReadableStream({
+            start(controller) {
+              req.on('data', (chunk) => {
+                controller.enqueue(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+              });
+              req.on('end', () => {
+                controller.close();
+              });
+              req.on('error', (err) => {
+                controller.error(err);
+              });
+            }
+          });
+        } else {
+          // If stream was already consumed, try to get body from req.body
+          // This shouldn't happen for FormData, but fallback just in case
+          body = req.body;
+        }
+      } else if (req.body !== undefined) {
+        // For other content types, use req.body
         if (typeof req.body === 'string') {
           body = req.body;
         } else if (Buffer.isBuffer(req.body)) {
           body = req.body;
-        } else {
-          // If it's already parsed, stringify it back
+        } else if (contentType.includes('application/json')) {
+          // If it's JSON and already parsed, stringify it back
           body = JSON.stringify(req.body);
           if (!headers.has('Content-Type')) {
             headers.set('Content-Type', 'application/json');
           }
+        } else {
+          // For other types, try to use as-is
+          body = req.body;
         }
       }
     }
     
     // Create Web API Request
-    const request = new Request(url.toString(), {
+    const requestInit = {
       method: req.method,
       headers: headers,
-      body: body,
-    });
+    };
+    
+    // Only add body if it exists
+    if (body !== null) {
+      requestInit.body = body;
+      // Add duplex for streaming body (FormData)
+      if (body instanceof ReadableStream) {
+        requestInit.duplex = 'half';
+      }
+    }
+    
+    const request = new Request(url.toString(), requestInit);
     
     // Call Hono server's fetch method
     const response = await server.fetch(request);
