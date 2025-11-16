@@ -17,7 +17,9 @@ import ws from 'ws';
 import NeonAdapter from './adapter';
 import { getHTMLForErrorPage } from './get-html-for-error-page';
 import { isAuthAction } from './is-auth-action';
-import { API_BASENAME, api } from './route-builder';
+// Lazy load route-builder to avoid top-level await in serverless
+let API_BASENAME = '/api';
+let api: any = null;
 
 // Import upload utility
 let uploadFn: ((params: { url?: string; buffer?: Buffer; base64?: string }) => Promise<{ url: string; mimeType: string | null }>) | null = null;
@@ -730,7 +732,15 @@ if (authConfigHandler) {
     }
   });
 }
-app.route(API_BASENAME, api);
+// Lazy load API routes only in non-serverless environments
+if (!process.env.VERCEL && !process.env.AWS_LAMBDA_FUNCTION_NAME) {
+  const routeBuilder = await import('./route-builder');
+  API_BASENAME = routeBuilder.API_BASENAME;
+  api = routeBuilder.api;
+  app.route(API_BASENAME, api);
+} else {
+  console.log('[Server] Skipping API route registration in serverless environment');
+}
 
 export default await createHonoServer({
   app,

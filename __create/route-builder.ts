@@ -1,3 +1,6 @@
+// Check environment FIRST before any imports that might cause issues
+const isServerless = !!(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+
 import { readdir, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,13 +14,20 @@ const api = new Hono();
 // Get API directory based on environment
 const getApiDir = async () => {
   // Check if we're in Vercel serverless environment FIRST
-  // This prevents any filesystem operations in serverless
+  // This prevents ANY filesystem operations in serverless
   if (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) {
     console.log('[route-builder] Serverless environment detected - skipping filesystem scan');
     return null;
   }
   
   // Only do filesystem operations in development
+  // Skip if we're in production build
+  // @ts-ignore - Vite specific
+  if (import.meta.env.PROD) {
+    console.log('[route-builder] Production build detected - skipping filesystem scan');
+    return null;
+  }
+  
   try {
     const currentFile = fileURLToPath(new URL(import.meta.url));
     
@@ -181,31 +191,28 @@ async function registerRoutes() {
   }
 }
 
-// Initial route registration - only in non-serverless environments
+// Initial route registration - SAMO u development-u
 if (!process.env.VERCEL && !process.env.AWS_LAMBDA_FUNCTION_NAME) {
   await registerRoutes();
 } else {
-  console.log('Serverless environment: Skipping initial route registration');
+  console.log('[route-builder] Serverless environment: Skipping route registration');
 }
 
-// Hot reload routes in development only
-// Skip in serverless environments to prevent filesystem operations
-if (!process.env.VERCEL && !process.env.AWS_LAMBDA_FUNCTION_NAME) {
+// Hot reload routes in development
+// @ts-ignore - Vite specific
+if (import.meta.env.DEV && !process.env.VERCEL && !process.env.AWS_LAMBDA_FUNCTION_NAME) {
   // @ts-ignore - Vite specific
-  if (import.meta.env.DEV) {
+  import.meta.glob('../src/app/api/**/route.js', {
+    eager: true,
+  });
+  // @ts-ignore - Vite specific
+  if (import.meta.hot) {
     // @ts-ignore - Vite specific
-    import.meta.glob('../src/app/api/**/route.js', {
-      eager: true,
-    });
-    // @ts-ignore - Vite specific
-    if (import.meta.hot) {
-      // @ts-ignore - Vite specific
-      import.meta.hot.accept((newSelf) => {
-        registerRoutes().catch((err) => {
-          console.error('Error reloading routes:', err);
-        });
+    import.meta.hot.accept((newSelf) => {
+      registerRoutes().catch((err) => {
+        console.error('Error reloading routes:', err);
       });
-    }
+    });
   }
 }
 
