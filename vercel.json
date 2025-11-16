@@ -2,6 +2,12 @@
   "buildCommand": "npm run build",
   "installCommand": "npm install --legacy-peer-deps --include=dev",
   "outputDirectory": "build/client",
+  "functions": {
+    "api/server.js": {
+      "includeFiles": "build/server/**",
+      "maxDuration": 10
+    }
+  },
   "routes": [
     {
       "handle": "filesystem"
