@@ -212,9 +212,9 @@ if (process.env.AUTH_SECRET) {
               (account) => account.provider === 'credentials'
             );
               
-            if (!matchingAccount) {
-              return null;
-            }
+              if (!matchingAccount) {
+                return null;
+              }
 
             const accountPassword = matchingAccount?.password;
             if (!accountPassword) {
@@ -280,15 +280,15 @@ if (process.env.AUTH_SECRET) {
             const user = await adapter.getUserByEmail(email);
             if (!user) {
               const newUser = await adapter.createUser({
-                id: randomUUID(),
+                  id: randomUUID(),
                 emailVerified: null,
                 email,
               });
                 
-              const hashedPassword = await hash(password);
+                const hashedPassword = await hash(password);
               await adapter.linkAccount({
                 extraData: {
-                  password: hashedPassword,
+                    password: hashedPassword,
                 },
                 type: 'credentials',
                 userId: newUser.id,
@@ -297,7 +297,7 @@ if (process.env.AUTH_SECRET) {
               });
               return newUser;
             }
-            return null;
+              return null;
             } catch (error) {
               throw error;
             }
@@ -624,7 +624,7 @@ if (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) {
   const routeBuilder = await import('./route-builder');
   API_BASENAME = routeBuilder.API_BASENAME;
   api = routeBuilder.api;
-  app.route(API_BASENAME, api);
+app.route(API_BASENAME, api);
 }
 
 export default await createHonoServer({

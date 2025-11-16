@@ -28,21 +28,21 @@ const getApiDir = async () => {
   
   try {
     const currentFile = fileURLToPath(new URL(import.meta.url));
-    
-    // Development: find src/app/api
-    let dir = currentFile;
-    for (let i = 0; i < 10; i++) {
-      const testPath = join(dir, 'src/app/api');
-      try {
-        const stats = await stat(testPath);
-        if (stats.isDirectory()) {
-          return testPath;
-        }
-      } catch {}
-      dir = join(dir, '..');
-    }
-    
-    return join(fileURLToPath(new URL('.', import.meta.url)), '../src/app/api');
+  
+  // Development: find src/app/api
+  let dir = currentFile;
+  for (let i = 0; i < 10; i++) {
+    const testPath = join(dir, 'src/app/api');
+    try {
+      const stats = await stat(testPath);
+      if (stats.isDirectory()) {
+        return testPath;
+      }
+    } catch {}
+    dir = join(dir, '..');
+  }
+  
+  return join(fileURLToPath(new URL('.', import.meta.url)), '../src/app/api');
   } catch (error) {
     console.error('[route-builder] Error in getApiDir:', error);
     return null;
@@ -191,7 +191,7 @@ async function registerRoutes() {
 // IMPORTANT: This top-level await will NOT execute in serverless because
 // we check isServerless at the very top of the file before any imports
 if (!isServerless) {
-  await registerRoutes();
+await registerRoutes();
 } else {
   // In serverless, we skip route registration completely
   // The api object will be empty, which is fine since we're not using Hono API routes

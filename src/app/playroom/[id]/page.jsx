@@ -220,7 +220,7 @@ function PlayroomMap({ playroom }) {
   const apiKey = import.meta.env.VITE_PUBLIC_GOOGLE_MAPS_API_KEY;
   
   if (!apiKey) {
-    return (
+  return (
       <div className="w-full h-full flex flex-col items-center justify-center bg-gray-100 text-gray-500">
         <MapPin size={48} className="mb-4 text-gray-400" />
         <p className="text-lg">{t("playroom.noCoordinates")}</p>

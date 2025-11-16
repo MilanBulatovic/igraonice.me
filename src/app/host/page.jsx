@@ -158,7 +158,7 @@ function LocationMap({ coordinates, address }) {
   const apiKey = import.meta.env.VITE_PUBLIC_GOOGLE_MAPS_API_KEY;
   
   if (!apiKey) {
-    return (
+  return (
       <div className="w-full h-64 rounded-[0.4rem] overflow-hidden border border-gray-300 flex items-center justify-center bg-gray-100">
         <p className="text-gray-500 text-sm">Google Maps API key nije konfigurisan</p>
       </div>
@@ -191,7 +191,7 @@ function AddressAutocomplete({ value, onChange, placeholder, disabled }) {
   const apiKey = import.meta.env.VITE_PUBLIC_GOOGLE_MAPS_API_KEY;
   
   if (!apiKey) {
-    return (
+  return (
       <input
         type="text"
         value={value || ''}
@@ -462,33 +462,130 @@ export default function HostPage() {
             throw new Error(`File too large: ${(file.size / 1024 / 1024).toFixed(2)}MB. Max size: ${(maxSize / 1024 / 1024).toFixed(0)}MB`);
           }
           
-          // Upload to Cloudinary via our API
-          const formData = new FormData();
-          formData.append('file', file);
+          // Direct upload to Cloudinary (bypasses Vercel 4.5MB limit and is faster)
+          console.log(`[Host] Uploading file ${i + 1}/${imageFiles.length} directly to Cloudinary (${(file.size / 1024 / 1024).toFixed(2)}MB)...`);
           
-          const uploadResponse = await fetch('/api/upload', {
-            method: 'POST',
-            body: formData,
-          });
+          // Get upload signature from our API
+          const resourceType = file.type.startsWith('video/') ? 'video' : 'auto';
+          const signatureUrl = `/api/upload/signature?resource_type=${encodeURIComponent(resourceType)}`;
+          console.log(`[Host] Requesting signature for resource_type: "${resourceType}" from: ${signatureUrl}`);
+          const signatureResponse = await fetch(signatureUrl);
           
-          if (!uploadResponse.ok) {
-            const errorData = await uploadResponse.json();
-            throw new Error(errorData.error || errorData.message || 'Upload failed');
+          if (!signatureResponse.ok) {
+            const errorData = await signatureResponse.json();
+            throw new Error(errorData.error || errorData.message || 'Failed to get upload signature');
           }
           
-          const uploadResult = await uploadResponse.json();
+          const signatureData = await signatureResponse.json();
           
-          if (!uploadResult.url) {
+          // Prepare FormData for Cloudinary direct upload
+          // IMPORTANT: Parameters must match exactly what was used for signature generation
+          // CRITICAL: Do NOT include resource_type in FormData - it's specified in the URL endpoint
+          // Order doesn't matter in FormData, but values must match
+          const cloudinaryFormData = new FormData();
+          cloudinaryFormData.append('file', file);
+          cloudinaryFormData.append('api_key', signatureData.api_key);
+          cloudinaryFormData.append('timestamp', signatureData.timestamp.toString());
+          cloudinaryFormData.append('signature', signatureData.signature);
+          cloudinaryFormData.append('folder', signatureData.folder);
+          cloudinaryFormData.append('public_id', signatureData.public_id);
+          cloudinaryFormData.append('overwrite', 'false'); // String "false" - matches what Cloudinary SDK generates
+          // DO NOT append resource_type - it's determined by the URL endpoint (/video/upload vs /image/upload)
+          
+          // Debug: Log all FormData entries (except file and signature for security)
+          console.log('[Host] FormData entries:', {
+            api_key: signatureData.api_key?.substring(0, 4) + '...',
+            timestamp: signatureData.timestamp,
+            signature: signatureData.signature?.substring(0, 8) + '...',
+            folder: signatureData.folder,
+            public_id: signatureData.public_id,
+            overwrite: 'false',
+            resource_type: 'NOT INCLUDED (specified in URL endpoint)',
+            file_name: file.name,
+            file_type: file.type,
+            file_size: file.size,
+          });
+          
+          // Upload directly to Cloudinary
+          // CRITICAL: Resource type is determined by the URL endpoint, not FormData parameter
+          // Use /video/upload for videos, /image/upload for images
+          const isVideo = file.type.startsWith('video/');
+          const cloudinaryUrl = `https://api.cloudinary.com/v1_1/${signatureData.cloud_name}/${isVideo ? 'video' : 'image'}/upload`;
+          console.log(`[Host] Using Cloudinary endpoint: ${isVideo ? '/video/upload' : '/image/upload'} (resource type in URL, not FormData)`);
+          
+          console.log(`[Host] Uploading ${isVideo ? 'video' : 'image'} to: ${cloudinaryUrl}`);
+          console.log(`[Host] File type: ${file.type}, Size: ${(file.size / 1024 / 1024).toFixed(2)}MB`);
+          console.log(`[Host] Resource type: ${signatureData.resource_type}`);
+          
+          const cloudinaryResponse = await fetch(cloudinaryUrl, {
+            method: 'POST',
+            body: cloudinaryFormData,
+          });
+          
+          if (!cloudinaryResponse.ok) {
+            let errorText;
+            try {
+              const errorJson = await cloudinaryResponse.json();
+              errorText = JSON.stringify(errorJson, null, 2);
+              console.error('[Host] Cloudinary error response:', errorJson);
+            } catch (e) {
+              errorText = await cloudinaryResponse.text();
+              console.error('[Host] Cloudinary error text:', errorText);
+            }
+            
+            // Provide more helpful error messages
+            if (cloudinaryResponse.status === 401) {
+              throw new Error(`Cloudinary authentication failed. Please check your API credentials. Details: ${errorText}`);
+            } else if (cloudinaryResponse.status === 400) {
+              throw new Error(`Cloudinary upload rejected: ${errorText}. This might be a signature mismatch or invalid parameters.`);
+            } else if (cloudinaryResponse.status === 413) {
+              throw new Error(`File too large for Cloudinary. Max size: ${isVideo ? '50MB' : '10MB'}`);
+            } else {
+              throw new Error(`Cloudinary upload failed (${cloudinaryResponse.status}): ${errorText}`);
+            }
+          }
+          
+          const cloudinaryResult = await cloudinaryResponse.json();
+          
+          if (!cloudinaryResult || !cloudinaryResult.secure_url) {
+            console.error('[Host] Invalid Cloudinary response:', cloudinaryResult);
+            throw new Error('Cloudinary upload succeeded but did not return a valid URL');
+          }
+          
+          // Generate thumbnail URL for videos (same logic as server-side)
+          let thumbnailUrl = null;
+          if (cloudinaryResult.resource_type === 'video' && cloudinaryResult.secure_url) {
+            try {
+              const urlParts = cloudinaryResult.secure_url.split('/upload/');
+              if (urlParts.length === 2) {
+                let path = urlParts[1];
+                if (path.includes('?')) {
+                  path = path.split('?')[0];
+          }
+                const versionMatch = path.match(/^(v\d+\/)/);
+                const version = versionMatch ? versionMatch[1] : '';
+                const pathWithoutVersion = version ? path.substring(version.length) : path;
+                const thumbnailPath = version
+                  ? `so_0/${version}${pathWithoutVersion.replace(/\.(mp4|webm|mov|avi|mkv)$/i, '.jpg')}`
+                  : `so_0/${pathWithoutVersion.replace(/\.(mp4|webm|mov|avi|mkv)$/i, '.jpg')}`;
+                thumbnailUrl = urlParts[0] + '/upload/' + thumbnailPath;
+              }
+            } catch (error) {
+              console.warn('[Host] Error generating thumbnail URL:', error);
+            }
+          }
+          
+          if (!cloudinaryResult.secure_url) {
             throw new Error('Upload did not return a URL');
           }
           
-          uploadedImageUrls.push(uploadResult.url);
+          uploadedImageUrls.push(cloudinaryResult.secure_url);
           
           // Update progress after successful upload
           const progressAfter = ((i + 1) / imageFiles.length) * 100;
           setUploadProgress(progressAfter);
           
-          console.log(`[Host] File ${i + 1} uploaded successfully:`, uploadResult.url);
+          console.log(`[Host] File ${i + 1} uploaded successfully:`, cloudinaryResult.secure_url);
         } catch (error) {
           console.error(`[Host] Failed to upload file ${i + 1}:`, error);
           uploadError = `Failed to upload file ${i + 1}: ${error.message}`;

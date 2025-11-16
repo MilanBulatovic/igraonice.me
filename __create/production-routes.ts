@@ -68,9 +68,12 @@ async function registerProductionRoutes() {
     if (favorites.POST) api.post('/favorites', createRouteHandler(favorites, 'POST'));
     if (favorites.DELETE) api.delete('/favorites', createRouteHandler(favorites, 'DELETE'));
     
-    // Upload route
+    // Upload routes
     const upload = await import('../src/app/api/upload/route.js');
     if (upload.POST) api.post('/upload', createRouteHandler(upload, 'POST'));
+    
+    const uploadSignature = await import('../src/app/api/upload/signature/route.js');
+    if (uploadSignature.GET) api.get('/upload/signature', createRouteHandler(uploadSignature, 'GET'));
     
     // Contact route
     const contact = await import('../src/app/api/contact/route.js');
