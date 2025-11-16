@@ -1,22 +1,15 @@
 import { createRequestHandler } from "@react-router/express";
 import { installGlobals } from "@react-router/node";
 import express from "express";
-import path from "path";
 
 installGlobals();
 
+const build = await import("../build/server/index.js");
+
 const app = express();
 
-// Serve static files
-app.use(express.static("build/client", { 
-  immutable: true, 
-  maxAge: "1y",
-  index: false 
-}));
+app.use(express.static("build/client"));
 
-// Handle all other requests
-app.all("*", createRequestHandler({
-  build: await import(path.resolve("build/server/index.js"))
-}));
+app.all("*", createRequestHandler({ build }));
 
 export default app;
