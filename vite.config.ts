@@ -83,6 +83,9 @@ export default defineConfig({
     dedupe: ['react', 'react-dom'],
   },
   clearScreen: false,
+  build: {
+    sourcemap: false, // Disable sourcemaps in production to avoid build warnings
+  },
   server: {
     allowedHosts: true,
     host: '0.0.0.0',
