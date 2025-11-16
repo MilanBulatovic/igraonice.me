@@ -11,7 +11,7 @@ import {
   X,
   Play,
 } from "lucide-react";
-import { APIProvider, Map, Marker, AdvancedMarker } from "@vis.gl/react-google-maps";
+import { APIProvider, Map, Marker } from "@vis.gl/react-google-maps";
 import { useNavigate, useLocation } from "react-router";
 import Header from "./components/Header";
 import Footer from "./components/Footer";

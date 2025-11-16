@@ -21,8 +21,6 @@ import {
   Play,
   Mail,
   Phone,
-  Instagram,
-  Facebook,
 } from "lucide-react";
 import { APIProvider, Map, Marker } from "@vis.gl/react-google-maps";
 import { useNavigate } from "react-router";
