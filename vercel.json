@@ -2,6 +2,12 @@
   "buildCommand": "npm run build",
   "installCommand": "NODE_ENV=development npm install --legacy-peer-deps",
   "framework": null,
-  "outputDirectory": "build"
+  "outputDirectory": "build",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/server.js"
+    }
+  ]
 }
 
