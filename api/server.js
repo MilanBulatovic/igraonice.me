@@ -6,6 +6,7 @@ import { dirname, join, resolve } from "node:path";
 import { existsSync, readdirSync } from "node:fs";
 
 // Install globals for React Router (Request, Response, etc.)
+// This ensures Node.js environment has Web API globals that React Router needs
 installGlobals();
 
 // Dynamically find the build server file
@@ -49,14 +50,23 @@ async function getBuildPath() {
   throw new Error(`Cannot find build/server/index.js. Tried: ${possiblePaths.join(", ")}`);
 }
 
-// Get build path and import build module
-const buildPath = await getBuildPath();
-const build = await import(buildPath);
+// Vite dev server (only in development)
+const viteDevServer =
+  process.env.NODE_ENV === "production"
+    ? undefined
+    : await import("vite").then((vite) =>
+        vite.createServer({
+          server: { middlewareMode: true },
+        })
+      ).catch(() => undefined); // Silently fail if Vite is not available
 
 const app = express();
 
-// Serve static files from build/client in production
-if (process.env.NODE_ENV === "production") {
+if (viteDevServer) {
+  // Use Vite middleware in development
+  app.use(viteDevServer.middlewares);
+} else {
+  // Serve static files from build/client in production
   app.use(express.static("build/client"));
 }
 
@@ -64,7 +74,12 @@ if (process.env.NODE_ENV === "production") {
 app.all(
   "*",
   createRequestHandler({
-    build,
+    build: viteDevServer
+      ? () => viteDevServer.ssrLoadModule("virtual:react-router/server-build")
+      : async () => {
+          const buildPath = await getBuildPath();
+          return import(buildPath);
+        },
   })
 );
 
