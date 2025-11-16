@@ -10,29 +10,35 @@ const api = new Hono();
 
 // Get API directory based on environment
 const getApiDir = async () => {
-  const currentFile = fileURLToPath(new URL(import.meta.url));
-  
-  // In production, routes should be pre-bundled with the build
-  // We don't scan the filesystem in production
-  if (import.meta.env.PROD) {
-    // Return null to signal we should use pre-registered routes
+  // Check if we're in Vercel serverless environment FIRST
+  // This prevents any filesystem operations in serverless
+  if (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) {
+    console.log('[route-builder] Serverless environment detected - skipping filesystem scan');
     return null;
   }
   
-  // Development: find src/app/api
-  let dir = currentFile;
-  for (let i = 0; i < 10; i++) {
-    const testPath = join(dir, 'src/app/api');
-    try {
-      const stats = await stat(testPath);
-      if (stats.isDirectory()) {
-        return testPath;
-      }
-    } catch {}
-    dir = join(dir, '..');
+  // Only do filesystem operations in development
+  try {
+    const currentFile = fileURLToPath(new URL(import.meta.url));
+    
+    // Development: find src/app/api
+    let dir = currentFile;
+    for (let i = 0; i < 10; i++) {
+      const testPath = join(dir, 'src/app/api');
+      try {
+        const stats = await stat(testPath);
+        if (stats.isDirectory()) {
+          return testPath;
+        }
+      } catch {}
+      dir = join(dir, '..');
+    }
+    
+    return join(fileURLToPath(new URL('.', import.meta.url)), '../src/app/api');
+  } catch (error) {
+    console.error('[route-builder] Error in getApiDir:', error);
+    return null;
   }
-  
-  return join(fileURLToPath(new URL('.', import.meta.url)), '../src/app/api');
 };
 
 let __dirname: string | null;
@@ -90,6 +96,12 @@ function getHonoPath(routeFile: string, apiDir: string): { name: string; pattern
 
 // Import and register all routes
 async function registerRoutes() {
+  // Check environment FIRST before any filesystem operations
+  if (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) {
+    console.log('Serverless environment detected - skipping route registration');
+    return;
+  }
+  
   __dirname = await getApiDir();
   
   // In production, skip filesystem scanning
@@ -128,6 +140,7 @@ async function registerRoutes() {
                 return c.json({ error: "Invalid ID parameter" }, 400);
               }
               
+              // @ts-ignore - Vite specific
               if (import.meta.env.DEV) {
                 const updatedRoute = await import(
                   /* @vite-ignore */ `${routeFile}?update=${Date.now()}`
@@ -168,20 +181,31 @@ async function registerRoutes() {
   }
 }
 
-// Initial route registration
-await registerRoutes();
+// Initial route registration - only in non-serverless environments
+if (!process.env.VERCEL && !process.env.AWS_LAMBDA_FUNCTION_NAME) {
+  await registerRoutes();
+} else {
+  console.log('Serverless environment: Skipping initial route registration');
+}
 
-// Hot reload routes in development
-if (import.meta.env.DEV) {
-  import.meta.glob('../src/app/api/**/route.js', {
-    eager: true,
-  });
-  if (import.meta.hot) {
-    import.meta.hot.accept((newSelf) => {
-      registerRoutes().catch((err) => {
-        console.error('Error reloading routes:', err);
-      });
+// Hot reload routes in development only
+// Skip in serverless environments to prevent filesystem operations
+if (!process.env.VERCEL && !process.env.AWS_LAMBDA_FUNCTION_NAME) {
+  // @ts-ignore - Vite specific
+  if (import.meta.env.DEV) {
+    // @ts-ignore - Vite specific
+    import.meta.glob('../src/app/api/**/route.js', {
+      eager: true,
     });
+    // @ts-ignore - Vite specific
+    if (import.meta.hot) {
+      // @ts-ignore - Vite specific
+      import.meta.hot.accept((newSelf) => {
+        registerRoutes().catch((err) => {
+          console.error('Error reloading routes:', err);
+        });
+      });
+    }
   }
 }
 
