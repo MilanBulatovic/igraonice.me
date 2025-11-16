@@ -5,4 +5,3 @@ const handler = createRequestHandler({
 });
 
 export default handler;
-
