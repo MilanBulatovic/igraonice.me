@@ -81,9 +81,9 @@ function generateRoutes(node) {
 				if (segment.startsWith('[') && segment.endsWith(']')) {
 					const paramName = segment.slice(1, -1);
 
-					// Handle catch-all parameters (e.g., [...ids] becomes *)
+					// Handle catch-all parameters (e.g., [...ids] becomes $)
 					if (paramName.startsWith('...')) {
-						return '*'; // React Router's catch-all syntax
+						return '$'; // React Router 7 catch-all syntax
 					}
 					// Handle optional parameters (e.g., [[id]] becomes :id?)
 					if (paramName.startsWith('[') && paramName.endsWith(']')) {
@@ -116,7 +116,7 @@ if (import.meta.env.DEV) {
 	}
 }
 const tree = buildRouteTree(__dirname);
-const notFound = route('*?', './__create/not-found.tsx');
+const notFound = route('$', './__create/not-found.tsx');
 const routes = [...generateRoutes(tree), notFound];
 
 export default routes;
