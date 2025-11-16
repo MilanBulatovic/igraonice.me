@@ -732,14 +732,22 @@ if (authConfigHandler) {
     }
   });
 }
-// Lazy load API routes only in non-serverless environments
-if (!process.env.VERCEL && !process.env.AWS_LAMBDA_FUNCTION_NAME) {
+// Load API routes - use production routes in serverless, dynamic routes in development
+if (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) {
+  // Use static route registration in serverless/production
+  const productionRoutes = await import('./production-routes');
+  await productionRoutes.registerProductionRoutes();
+  API_BASENAME = productionRoutes.API_BASENAME;
+  api = productionRoutes.api;
+  app.route(API_BASENAME, api);
+  console.log('[Server] Using static API route registration for serverless environment');
+} else {
+  // Use dynamic route registration in development
   const routeBuilder = await import('./route-builder');
   API_BASENAME = routeBuilder.API_BASENAME;
   api = routeBuilder.api;
   app.route(API_BASENAME, api);
-} else {
-  console.log('[Server] Skipping API route registration in serverless environment');
+  console.log('[Server] Using dynamic API route registration for development');
 }
 
 export default await createHonoServer({
