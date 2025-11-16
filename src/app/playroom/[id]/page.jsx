@@ -1212,13 +1212,12 @@ export default function PlayroomDetailPage({ params }) {
               <div className="flex items-center justify-between mb-4">
                 <div>
                   <h2 className="text-xl font-semibold text-gray-900">
-                    {t("playroom.title")} {t("playroom.host")}: {playroom.hostName}
+                  {t("playroom.host")}: {playroom.name}
                   </h2>
                   <p className="text-gray-600">
                     {playroom.capacity} {t("common.labels.guestsPlural")} • {playroom.ageRange}
                   </p>
                 </div>
-                <div className="w-12 h-12 bg-gray-400 rounded-full"></div>
               </div>
             </div>
 
@@ -1279,9 +1278,11 @@ export default function PlayroomDetailPage({ params }) {
             <div className="border border-gray-300 rounded-xl p-6 shadow-xl sticky top-24">
               <div className="mb-6">
                 <span className="text-2xl font-semibold">
-                  ${playroom.price}
+                  {playroom.price && playroom.price > 0 ? `€${playroom.price}` : t("common.labels.priceOnRequest")}
                 </span>
-                <span className="text-gray-600"> {t("common.labels.perHour")}</span>
+                {playroom.price && playroom.price > 0 && (
+                  <span className="text-gray-600"> {t("common.labels.perHour")}</span>
+                )}
               </div>
 
               {/* Hours and Guests fields - commented out for now */}

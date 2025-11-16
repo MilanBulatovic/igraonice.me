@@ -589,7 +589,6 @@ export async function POST(request) {
       !description ||
       !ageRange ||
       !capacity ||
-      !price ||
       !phone ||
       !hostName ||
       !images ||
@@ -629,7 +628,7 @@ export async function POST(request) {
       )
       VALUES (
         ${userId}, ${name}, ${location}, ${address}, ${neighborhood || null}, ${description},
-        ${ageRange}, ${capacity}, ${price}, ${phone}, ${hostName},
+        ${ageRange}, ${capacity}, ${price || null}, ${phone}, ${hostName},
         ${finalCoordinates?.lat || null}, ${finalCoordinates?.lng || null}, 'pending',
         ${additionalInfo || null}, ${instagramUrl || null}, ${facebookUrl || null}
       )

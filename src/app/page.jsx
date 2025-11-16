@@ -865,9 +865,11 @@ export default function PlayroomsPage() {
 
                   <div className="pt-1">
                     <span className="text-sm font-semibold text-gray-900">
-                      ${playroom.price}
+                      {playroom.price && playroom.price > 0 ? `€${playroom.price}` : t("common.labels.priceOnRequest")}
                     </span>
-                    <span className="text-sm text-gray-600"> {t("common.labels.perHour")}</span>
+                    {playroom.price && playroom.price > 0 && (
+                      <span className="text-sm text-gray-600"> {t("common.labels.perHour")}</span>
+                    )}
                   </div>
                 </div>
               </div>

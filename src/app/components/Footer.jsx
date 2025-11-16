@@ -110,6 +110,9 @@ export default function Footer() {
                 {t("sitemap.terms")}
               </a>
             </div>
+            <div className="text-xs text-gray-400 mt-4 md:mt-0">
+              by kinoqi
+            </div>
           </div>
         </div>
       </div>

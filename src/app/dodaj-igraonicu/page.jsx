@@ -488,7 +488,6 @@ export default function HostPage() {
       !formData.description ||
       !formData.ageRange ||
       !formData.capacity ||
-      !formData.price ||
       !formData.hostName ||
       imageFiles.length === 0
     ) {
@@ -683,7 +682,7 @@ export default function HostPage() {
           description: formData.description,
           ageRange: formData.ageRange,
           capacity: parseInt(formData.capacity),
-          price: parseFloat(formData.price),
+          price: formData.price ? parseFloat(formData.price) : null,
           phone: formData.phone,
           hostName: formData.hostName,
           coordinates: {
@@ -764,17 +763,13 @@ export default function HostPage() {
           <h1 className="text-4xl font-semibold text-gray-900 mb-2">
             {t("host.title")}
           </h1>
-          <p className="text-lg text-gray-600">
-            {t("host.basicInfo")}
-          </p>
+      
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-8">
           {/* Basic Information */}
           <div className="border-b border-gray-200 pb-8">
-            <h2 className="text-2xl font-semibold text-gray-900 mb-6">
-              {t("host.basicInfo")}
-            </h2>
+          
 
             <div className="space-y-6">
               <div>
@@ -919,7 +914,7 @@ export default function HostPage() {
 
               <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                  {t("host.price")} *
+                  {t("host.price")}
                 </label>
                 <input
                   type="number"
@@ -930,7 +925,6 @@ export default function HostPage() {
                   min="0"
                   step="0.01"
                   className="w-full rounded-[0.4rem] border border-gray-300 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
-                  required
                   disabled={isSubmitting}
                 />
               </div>

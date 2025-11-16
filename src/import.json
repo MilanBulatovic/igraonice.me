@@ -1,0 +1,282 @@
+[
+  {
+    "grad": "Podgorica",
+    "naziv": "Čarobni parkić",
+    "adresa": "Kotorska 3, Podgorica",
+    "telefon": "069155250",
+    "email": null,
+    "opis": "Dečija igraonica za proslave rođendana i druženje uz animatore."
+  },
+  {
+    "grad": "Podgorica",
+    "naziv": "Coco Loco",
+    "adresa": "Bulevar Pera Ćetkovića 205, Podgorica",
+    "telefon": "068230303",
+    "email": "cocolococafe@yahoo.com",
+    "opis": "Igraonica sa zonom za roditelje i caffé barom, poznata po rođendaonicama."
+  },
+  {
+    "grad": "Podgorica",
+    "naziv": "Dambo",
+    "adresa": "Radoja Dakića bb, Podgorica",
+    "telefon": "067540040",
+    "email": null,
+    "opis": "Prostrana igraonica sa ljuljaškama i toboganima za klince."
+  },
+  {
+    "grad": "Podgorica",
+    "naziv": "Happy Kids",
+    "adresa": "Pera Šoća 5, Podgorica",
+    "telefon": "067957310",
+    "email": null,
+    "opis": "Dječiji centar za igru i proslave rođendana."
+  },
+  {
+    "grad": "Podgorica",
+    "naziv": "Jump",
+    "adresa": "Hercegovačka 49, Podgorica",
+    "telefon": "069666750",
+    "email": null,
+    "opis": "Igraonica s trampolinima i poligonima za aktivnu zabavu djece."
+  },
+  {
+    "grad": "Podgorica",
+    "naziv": "Mašta",
+    "adresa": "Novi City Kvart (Zetagradnja), Podgorica",
+    "telefon": "068803555",
+    "email": null,
+    "opis": "Moderna igraonica s tematskim zonama i animatorima."
+  },
+  {
+    "grad": "Podgorica",
+    "naziv": "Modis Land",
+    "adresa": "Ulica 8. Marta 76, Podgorica",
+    "telefon": "020662621",
+    "email": null,
+    "opis": "Veliki zabavni centar s elementima za penjanje i toboganima."
+  },
+  {
+    "grad": "Podgorica",
+    "naziv": "Topolino",
+    "adresa": "Admirala Zmajevića 8, Podgorica",
+    "telefon": "069481111",
+    "email": null,
+    "opis": "Igraonica s interaktivnim sadržajima za najmlađe."
+  },
+  {
+    "grad": "Podgorica",
+    "naziv": "Zujalica",
+    "adresa": "Blaža Jovanovića 8, Podgorica",
+    "telefon": "068804804",
+    "email": null,
+    "opis": "Igraonica-rođendaonica u tržnom centru Bazar."
+  },
+  {
+    "grad": "Podgorica",
+    "naziv": "Bajka",
+    "adresa": "Blok V, Prolaz Arsenija Čarnojevića 2, Podgorica",
+    "telefon": "067444550",
+    "email": null,
+    "opis": "Igraonica s rođendaonicom i kafićem za roditelje."
+  },
+  {
+    "grad": "Podgorica",
+    "naziv": "DC Club",
+    "adresa": "Trg Nikole Kovačevića 8 (Blok 5), Podgorica",
+    "telefon": "067210141",
+    "email": null,
+    "opis": "Moderni dječiji klub sa igralištem za proslave."
+  },
+  {
+    "grad": "Podgorica",
+    "naziv": "Magic Land",
+    "adresa": "Bratstva i Jedinstva 85 (Mall of Montenegro, II sprat), Podgorica",
+    "telefon": "069102469",
+    "email": null,
+    "opis": "Igraonica u tržnom centru s animacijama i radionicama."
+  },
+  {
+    "grad": "Podgorica",
+    "naziv": "Dvorište",
+    "adresa": "Džordža Vašingtona 27/4, Podgorica",
+    "telefon": "069284876",
+    "email": null,
+    "opis": "Novi prostor za igru s rođendaonicom i zabavnim sadržajima."
+  },
+  {
+    "grad": "Nikšić",
+    "naziv": "Čarolija",
+    "adresa": "Ul. Nikole Tesle bb, Nikšić",
+    "telefon": "068033324",
+    "email": null,
+    "opis": "Igraonica i rođendaonica s animacijama za djecu."
+  },
+  {
+    "grad": "Nikšić",
+    "naziv": "Bubamara",
+    "adresa": "Vardarska 2, Nikšić",
+    "telefon": "069188878",
+    "email": null,
+    "opis": "Prostor za dječije igranje i druženje s prigodnom ponudom pića za roditelje."
+  },
+  {
+    "grad": "Nikšić",
+    "naziv": "TataMata",
+    "adresa": "13. Jul bb, Nikšić",
+    "telefon": "067021616",
+    "email": "info@tatamata.me",
+    "opis": "Moderan dječiji centar – igraonica i rođendaonica s kafićem, radionicama i animacijama."
+  },
+  {
+    "grad": "Nikšić",
+    "naziv": "Žirafa",
+    "adresa": "Danila Bojovića 3, Nikšić",
+    "telefon": "068850175",
+    "email": null,
+    "opis": "Igraonica i rođendaonica sa živopisnim dekorom i profesionalnim animatorima."
+  },
+  {
+    "grad": "Bar",
+    "naziv": "Žabac",
+    "adresa": "Makedonska E13, Bar",
+    "telefon": null,
+    "email": null,
+    "opis": "Jedna od prvih dječijih igraonica u Baru, pogodna za proslave rođendana."
+  },
+  {
+    "grad": "Budva",
+    "naziv": "Maša",
+    "adresa": "Podkošljun bb (Zaobilaznica), Budva",
+    "telefon": "068107073",
+    "email": null,
+    "opis": "Igraonica i rođendaonica u sklopu sportskog centra s animacijom."
+  },
+  {
+    "grad": "Budva",
+    "naziv": "Hotel Romanov Kids Club",
+    "adresa": "Šumet bb, Sveti Stefan (Budva)",
+    "telefon": "033468471",
+    "email": null,
+    "opis": "Dječija igraonica u hotelu sa dnevnim rasporedom animacija."
+  },
+  {
+    "grad": "Budva",
+    "naziv": "Čarobna paleta",
+    "adresa": "Babilonja 15, Budva",
+    "telefon": "0683737171",
+    "email": null,
+    "opis": "Igraonica u centru Budve s toboganima i kreativnim prostorima."
+  },
+  {
+    "grad": "Budva",
+    "naziv": "Lollipops Land",
+    "adresa": "Sportski Centar Rea (Masline 23), Budva",
+    "telefon": "068042231",
+    "email": null,
+    "opis": "Savremena igraonica u sportskom centru, pogodna za rođendane."
+  },
+  {
+    "grad": "Budva",
+    "naziv": "Royal",
+    "adresa": "4. Proleterske, Budva",
+    "telefon": "068751461",
+    "email": null,
+    "opis": "Moderan dječiji zabavni centar sa multifunkcionalnim sadržajima."
+  },
+  {
+    "grad": "Herceg Novi",
+    "naziv": "Akvarijum",
+    "adresa": "Save Ilića 46, Herceg Novi",
+    "telefon": "031330276",
+    "email": null,
+    "opis": "Igraonica u centru grada s morskom tematikom."
+  },
+  {
+    "grad": "Herceg Novi",
+    "naziv": "Zvrk",
+    "adresa": "Nikole Ljubibratića 15A, Herceg Novi",
+    "telefon": "069345192",
+    "email": null,
+    "opis": "Prostrana igraonica s trambolin parkom i toboganima."
+  },
+  {
+    "grad": "Herceg Novi",
+    "naziv": "Zig Zag",
+    "adresa": "Braće Pedišić 81, Meljine",
+    "telefon": "069777607",
+    "email": null,
+    "opis": "Igraonica na dvije etaže za mlađu i stariju djecu."
+  },
+  {
+    "grad": "Herceg Novi",
+    "naziv": "Patuljak",
+    "adresa": "Vuka Karadžića 1, Herceg Novi",
+    "telefon": "067827174",
+    "email": null,
+    "opis": "Kompaktna igraonica za rođendane i svakodnevnu igru."
+  },
+  {
+    "grad": "Herceg Novi",
+    "naziv": "Savina",
+    "adresa": "Šetalište Pet Danica 99, Herceg Novi",
+    "telefon": "069046575",
+    "email": null,
+    "opis": "Vanjska/unutrašnja igraonica u blizini manastira Savina."
+  },
+  {
+    "grad": "Herceg Novi",
+    "naziv": "KINO Kids",
+    "adresa": "Trg Nikole Đurkovića 8, Herceg Novi",
+    "telefon": "067611433",
+    "email": null,
+    "opis": "Prostor za igru s kreativnim radionicama i animacijom."
+  },
+  {
+    "grad": "Tivat",
+    "naziv": "Tiny-Winy",
+    "adresa": "Trg kulture 1, Tivat",
+    "telefon": "069505265",
+    "email": null,
+    "opis": "Igraonica sa velikim zatvorenim igralištem za malu djecu."
+  },
+  {
+    "grad": "Tivat",
+    "naziv": "Kekec",
+    "adresa": "Trg Magnolija, Tivat",
+    "telefon": "069579750",
+    "email": null,
+    "opis": "Dječiji kutak sa igraonicom i ponudom slastica za rođendane."
+  },
+  {
+    "grad": "Kotor",
+    "naziv": "Zum Zum",
+    "adresa": "TC Kamelija, Kotor",
+    "telefon": "067204529",
+    "email": null,
+    "opis": "Moderna stalna igraonica pogodna za igru i rođendane."
+  },
+  {
+    "grad": "Bijelo Polje",
+    "naziv": "Dreamland",
+    "adresa": "Vuka Karadžića 64, Bijelo Polje",
+    "telefon": "067286484",
+    "email": null,
+    "opis": "Igraonica-rođendaonica sa radionicama i kreativnim sadržajima."
+  },
+  {
+    "grad": "Berane",
+    "naziv": "Fun Town",
+    "adresa": "Njegošev trg, Berane",
+    "telefon": "068048966",
+    "email": null,
+    "opis": "Prostrana igraonica i rođendaonica sa lavirintom na više nivoa."
+  },
+  {
+    "grad": "Pljevlja",
+    "naziv": "Disneyland",
+    "adresa": "TC Franca (ul. Miloša Tošića bb), Pljevlja",
+    "telefon": null,
+    "email": null,
+    "opis": "Savremena igraonica i rođendaonica bogata šarenim sadržajima."
+  }
+]
