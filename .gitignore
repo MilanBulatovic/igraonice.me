@@ -18,4 +18,15 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 .vercel
-.md
+
+# Local development files
+PlayroomsPage.jsx
+src/import.json
+optimization.json
+database/
+*.md
+DEPLOYMENT_CHECKPOINT.md
+CHECKPOINT_ADMIN_MODAL.md
+setup-vercel.sh
+push-to-vercel.sh
+push-with-token.sh
