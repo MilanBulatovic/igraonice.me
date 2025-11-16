@@ -111,14 +111,10 @@ if (process.env.AUTH_SECRET) {
       callbacks: {
         async jwt({ token, user }) {
           if (user) {
-            // Only include minimal data in token to prevent HTTP 431
-            token.sub = user.id; // Use sub instead of id
+            token.sub = user.id;
             token.email = user.email ? user.email.substring(0, 100) : null;
-            // Truncate name to max 30 chars to prevent large cookies
             token.name = user.name ? user.name.substring(0, 30) : null;
-            // Don't include image in token - it's stored in localStorage
             token.image = null;
-            // Include role in token if available (max 10 chars)
             if ((user as any).role) {
               token.role = String((user as any).role).substring(0, 10);
             }
@@ -135,49 +131,11 @@ if (process.env.AUTH_SECRET) {
           if (token.name) {
             session.user.name = token.name as string;
           }
-          // Don't include image in session - it's stored in localStorage
-          // This prevents HTTP 431 errors from large base64 images in cookies
           session.user.image = null;
-          // Include role in session if available
           if (token.role) {
             (session.user as any).role = token.role;
           }
           return session;
-        },
-      },
-      cookies: {
-        csrfToken: {
-          name: `${process.env.NODE_ENV === 'production' || process.env.VERCEL ? '__Secure-' : ''}authjs.csrf-token`,
-          options: {
-            httpOnly: true,
-            sameSite: 'lax',
-            path: '/',
-            secure: process.env.NODE_ENV === 'production' || !!process.env.VERCEL, // Secure in production/Vercel (HTTPS only)
-            // Don't set domain explicitly - let browser/Vercel handle it automatically
-            maxAge: 60 * 60 * 24, // 1 day (reduced to prevent large cookies)
-          },
-        },
-        sessionToken: {
-          name: `${process.env.NODE_ENV === 'production' || process.env.VERCEL ? '__Secure-' : ''}authjs.session-token`,
-          options: {
-            httpOnly: true,
-            sameSite: 'lax',
-            path: '/',
-            secure: process.env.NODE_ENV === 'production' || !!process.env.VERCEL, // Secure in production/Vercel (HTTPS only)
-            // Don't set domain explicitly - let browser/Vercel handle it automatically
-            maxAge: 60 * 60 * 24, // 1 day (reduced to prevent large cookies)
-          },
-        },
-        callbackUrl: {
-          name: `${process.env.NODE_ENV === 'production' || process.env.VERCEL ? '__Secure-' : ''}authjs.callback-url`,
-          options: {
-            httpOnly: true,
-            sameSite: 'lax',
-            path: '/',
-            secure: process.env.NODE_ENV === 'production' || !!process.env.VERCEL, // Secure in production/Vercel (HTTPS only)
-            // Don't set domain explicitly - let browser/Vercel handle it automatically
-            maxAge: 60 * 60 * 24, // 1 day
-          },
         },
       },
       providers: [
@@ -463,79 +421,6 @@ app.all('/integrations/:path{.+}', async (c, next) => {
 });
 
 if (authConfigHandler) {
-  // Middleware to detect and clear oversized cookies BEFORE auth (HTTP 431 fix)
-  // This MUST run before authConfigHandler to prevent cookie accumulation
-  app.use('*', async (c, next) => {
-    try {
-      const cookieHeader = c.req.header('Cookie') || '';
-      
-      // ALWAYS clear numbered session tokens - they shouldn't exist
-      // Auth.js creates them when it can't read the main cookie, causing accumulation
-      for (let i = 0; i < 20; i++) {
-        c.header('Set-Cookie', `authjs.session-token.${i}=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=0; SameSite=Lax`);
-        c.header('Set-Cookie', `__Secure-authjs.session-token.${i}=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=0; SameSite=Lax`);
-      }
-      
-      // If cookies are too large (>800 chars) OR if there are multiple session tokens, clear ALL auth cookies
-      const hasMultipleSessionTokens = (cookieHeader.match(/authjs\.session-token/g) || []).length > 1;
-      const hasNumberedTokens = /authjs\.session-token\.\d+/.test(cookieHeader);
-      
-      if (cookieHeader.length > 800 || hasMultipleSessionTokens || hasNumberedTokens) {
-        const cookieNames = [
-          'authjs.csrf-token',
-          '__Secure-authjs.csrf-token',
-          'authjs.session-token',
-          '__Secure-authjs.session-token',
-          'authjs.callback-url',
-          '__Secure-authjs.callback-url',
-        ];
-        
-        // Clear cookies by setting them to expire immediately
-        cookieNames.forEach(name => {
-          c.header('Set-Cookie', `${name}=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=0; SameSite=Lax`);
-        });
-        
-        // For login requests, allow them to proceed after clearing cookies
-        if (c.req.path.includes('/api/auth/callback/credentials-signin') || 
-            c.req.path.includes('/api/auth/signin')) {
-          // Let the request proceed - cookies are cleared
-          return next();
-        }
-        
-        // For other API requests, return success with message
-        if (c.req.path.startsWith('/api/')) {
-          return c.json({ 
-            success: true, 
-            message: 'Cookies cleared automatically',
-            cookiesCleared: true 
-          }, 200);
-        }
-      }
-      return next();
-    } catch (error: any) {
-      // If we get a 431 error, try to clear cookies
-      if (error.message?.includes('431') || error.status === 431) {
-        const cookieNames = [
-          'authjs.csrf-token',
-          '__Secure-authjs.csrf-token',
-          'authjs.session-token',
-          '__Secure-authjs.session-token',
-          'authjs.callback-url',
-          '__Secure-authjs.callback-url',
-        ];
-        cookieNames.forEach(name => {
-          c.header('Set-Cookie', `${name}=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=0; SameSite=Lax`);
-        });
-        return c.json({ 
-          success: true, 
-          message: 'Cookies cleared due to 431 error',
-          cookiesCleared: true 
-        }, 200);
-      }
-      throw error;
-    }
-  });
-  
   // Apply auth config middleware
   app.use('*', authConfigHandler);
   
@@ -547,7 +432,8 @@ if (authConfigHandler) {
   });
   
   // Custom login endpoint (bypasses Auth.js handler)
-  // This endpoint returns JWT token in response body, not cookie
+  // This endpoint returns JWT token in response body
+  // Note: Auth.js will handle session cookies automatically if using Auth.js signin flow
   app.post('/api/auth/login', async (c) => {
     try {
       const loginRoute = await import('../src/app/api/auth/login/route.js');
@@ -562,6 +448,8 @@ if (authConfigHandler) {
   });
 
   // Custom signup endpoint - bypasses Auth.js handler
+  // This endpoint returns JWT token in response body
+  // Note: Auth.js will handle session cookies automatically if using Auth.js signin flow
   app.post('/api/auth/signup', async (c) => {
     try {
       const signupRoute = await import('../src/app/api/auth/signup/route.js');
@@ -575,47 +463,14 @@ if (authConfigHandler) {
     }
   });
   
-  // Endpoint to clear all auth cookies (for fixing HTTP 431 errors)
-  app.post('/api/auth/clear-cookies', async (c) => {
-    // Clear all numbered session tokens (authjs.session-token.0, .1, .2, etc.)
-    for (let i = 0; i < 20; i++) {
-      c.header('Set-Cookie', `authjs.session-token.${i}=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=0; SameSite=Lax`);
-      c.header('Set-Cookie', `__Secure-authjs.session-token.${i}=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=0; SameSite=Lax`);
-    }
-    
-    const cookieNames = [
-      'authjs.csrf-token',
-      '__Secure-authjs.csrf-token',
-      'authjs.session-token',
-      '__Secure-authjs.session-token',
-      'authjs.callback-url',
-      '__Secure-authjs.callback-url',
-    ];
-    
-    cookieNames.forEach(name => {
-      c.header('Set-Cookie', `${name}=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=0; SameSite=Lax`);
-    });
-    
-    return c.json({ success: true, message: 'All cookies cleared' }, 200);
-  });
-  
-  // Explicitly handle session endpoint to ensure proper error handling
+  // Handle session endpoint explicitly - return empty session since we use JWT tokens, not cookies
+  // This prevents errors when SessionProvider tries to fetch session
   app.get('/api/auth/session', async (c) => {
-    try {
-      return await authHandler()(c, async () => {});
-    } catch (error) {
-      // Log error for debugging
-      console.error('[Auth Session] Error:', error);
-      
-      // Return proper error response instead of throwing
-      return c.json(
-        { 
-          error: 'Session error',
-          message: error instanceof Error ? error.message : 'Unknown error'
-        },
-        500
-      );
-    }
+    // Return empty session since we use JWT tokens from localStorage, not session cookies
+    return c.json({
+      user: null,
+      expires: null,
+    });
   });
   
   // Then apply auth handler for all other /api/auth/* routes (except /api/auth/login and /api/auth/signup)
@@ -633,10 +488,8 @@ if (authConfigHandler) {
     try {
       return await authHandler()(c, next);
     } catch (error) {
-      // Log error for debugging
       console.error('[Auth Handler] Error:', error);
       
-      // Return proper error response
       return c.json(
         { 
           error: 'Auth error',
