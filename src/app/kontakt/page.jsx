@@ -1,24 +1,26 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import { useTranslation } from "@/i18n/useTranslation";
 import { Mail, Phone, MapPin, Send, Loader2 } from "lucide-react";
 
+// Server-side meta function - executed on server before rendering
+// This ensures meta tags are in the initial HTML for optimal SEO
 export const meta = () => {
   const baseUrl = "https://igraonice.me";
   return [
     { title: "Kontakt - igraonice.me" },
     { name: "description", content: "Kontaktirajte nas na igraonice.me. Imate pitanja, prijedloge ili želite da postavite svoju igraonicu? Javite nam se!" },
     { name: "keywords", content: "kontakt, igraonice.me, pitanja, podrška, saradnja" },
-    { rel: "canonical", href: `${baseUrl}/contact` },
+    { rel: "canonical", href: `${baseUrl}/kontakt` },
     
     // Open Graph
     { property: "og:title", content: "Kontakt - igraonice.me" },
     { property: "og:description", content: "Kontaktirajte nas na igraonice.me. Imate pitanja, prijedloge ili želite da postavite svoju igraonicu?" },
-    { property: "og:url", content: `${baseUrl}/contact` },
+    { property: "og:url", content: `${baseUrl}/kontakt` },
     { property: "og:type", content: "website" },
     
     // Twitter Card
@@ -30,6 +32,65 @@ export const meta = () => {
 export default function ContactPage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
+
+  // Client-side fallback for development mode (when SSR might not work)
+  // In production, meta function handles this server-side
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      const title = "Kontakt - igraonice.me";
+      const description = "Kontaktirajte nas na igraonice.me. Imate pitanja, prijedloge ili želite da postavite svoju igraonicu? Javite nam se!";
+      const baseUrl = "https://igraonice.me";
+      
+      // Only update if title hasn't been set by SSR
+      if (document.title !== title) {
+        document.title = title;
+      }
+      
+      // Update meta description
+      let metaDesc = document.querySelector('meta[name="description"]');
+      if (metaDesc && metaDesc.getAttribute('content') !== description) {
+        metaDesc.setAttribute('content', description);
+      } else if (!metaDesc) {
+        metaDesc = document.createElement('meta');
+        metaDesc.setAttribute('name', 'description');
+        metaDesc.setAttribute('content', description);
+        document.head.appendChild(metaDesc);
+      }
+      
+      // Update Open Graph tags
+      const updateOGTag = (property, content) => {
+        let tag = document.querySelector(`meta[property="${property}"]`);
+        if (tag && tag.getAttribute('content') !== content) {
+          tag.setAttribute('content', content);
+        } else if (!tag) {
+          tag = document.createElement('meta');
+          tag.setAttribute('property', property);
+          tag.setAttribute('content', content);
+          document.head.appendChild(tag);
+        }
+      };
+      
+      updateOGTag('og:title', title);
+      updateOGTag('og:description', description);
+      updateOGTag('og:url', `${baseUrl}/kontakt`);
+      
+      // Update Twitter Card tags
+      const updateTwitterTag = (name, content) => {
+        let tag = document.querySelector(`meta[name="${name}"]`);
+        if (tag && tag.getAttribute('content') !== content) {
+          tag.setAttribute('content', content);
+        } else if (!tag) {
+          tag = document.createElement('meta');
+          tag.setAttribute('name', name);
+          tag.setAttribute('content', content);
+          document.head.appendChild(tag);
+        }
+      };
+      
+      updateTwitterTag('twitter:title', title);
+      updateTwitterTag('twitter:description', description);
+    }
+  }, []);
   const [formData, setFormData] = useState({
     name: "",
     email: "",

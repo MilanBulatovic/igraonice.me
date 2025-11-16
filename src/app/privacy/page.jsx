@@ -4,27 +4,6 @@ import React from "react";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import { useTranslation } from "@/i18n/useTranslation";
-import { SEO_CONFIG } from "@/config/seo";
-
-export const meta = () => {
-  const baseUrl = SEO_CONFIG.baseUrl;
-  return [
-    { title: "Politika privatnosti - igraonice.me" },
-    { name: "description", content: "Politika privatnosti igraonice.me - saznajte kako prikupljamo, koristimo i štitimo vaše lične podatke." },
-    { name: "keywords", content: "politika privatnosti, zaštita podataka, GDPR, privatnost, igraonice.me" },
-    { rel: "canonical", href: `${baseUrl}/privacy` },
-    
-    // Open Graph
-    { property: "og:title", content: "Politika privatnosti - igraonice.me" },
-    { property: "og:description", content: "Politika privatnosti igraonice.me - saznajte kako prikupljamo, koristimo i štitimo vaše lične podatke." },
-    { property: "og:url", content: `${baseUrl}/privacy` },
-    { property: "og:type", content: "website" },
-    
-    // Twitter Card
-    { name: "twitter:title", content: "Politika privatnosti - igraonice.me" },
-    { name: "twitter:description", content: "Politika privatnosti igraonice.me - saznajte kako prikupljamo, koristimo i štitimo vaše lične podatke." },
-  ];
-};
 
 export default function PrivacyPage() {
   const { t } = useTranslation();

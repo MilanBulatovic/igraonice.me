@@ -7,6 +7,29 @@ import Footer from "../../components/Footer";
 import { showErrorToast, showSuccessToast } from "@/utils/toast.jsx";
 import { login } from "@/utils/auth";
 import { useTranslation } from "@/i18n/useTranslation";
+import { SEO_CONFIG } from "@/config/seo";
+
+// Server-side meta function - executed on server before rendering
+// This ensures meta tags are in the initial HTML for optimal SEO
+export const meta = () => {
+  const baseUrl = SEO_CONFIG.baseUrl;
+  return [
+    { title: "Prijavi se - igraonice.me" },
+    { name: "description", content: "Prijavite se na svoj nalog na igraonice.me - pristupite svojim omiljenim igraonicama i postavkama profila." },
+    { name: "keywords", content: "prijava, login, nalog, igraonice.me" },
+    { rel: "canonical", href: `${baseUrl}/account/signin` },
+    
+    // Open Graph
+    { property: "og:title", content: "Prijavi se - igraonice.me" },
+    { property: "og:description", content: "Prijavite se na svoj nalog na igraonice.me - pristupite svojim omiljenim igraonicama." },
+    { property: "og:url", content: `${baseUrl}/account/signin` },
+    { property: "og:type", content: "website" },
+    
+    // Twitter Card
+    { name: "twitter:title", content: "Prijavi se - igraonice.me" },
+    { name: "twitter:description", content: "Prijavite se na svoj nalog na igraonice.me - pristupite svojim omiljenim igraonicama." },
+  ];
+};
 
 export default function SignInPage() {
   const navigate = useNavigate();

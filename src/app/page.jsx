@@ -21,7 +21,8 @@ import useFavorites from "@/utils/useFavorites";
 import { getOptimizedImageUrl } from "@/utils/imageOptimization";
 import { useTranslation } from "@/i18n/useTranslation";
 
-// SEO Meta tags for homepage
+// Server-side meta function - executed on server before rendering
+// This ensures meta tags are in the initial HTML for optimal SEO
 export const meta = () => {
   const baseUrl = "https://igraonice.me";
   return [
@@ -934,8 +935,8 @@ export default function PlayroomsPage() {
           >
             <div className="text-center p-8">
               <MapPin size={48} className="mx-auto mb-4 text-gray-400" />
-              <p className="text-gray-600">{t("common.messages.mapNotAvailable") || "Mapa nije dostupna"}</p>
-              <p className="text-sm text-gray-400 mt-2">Google Maps API key nije konfigurisan</p>
+              <p className="text-gray-600">{t("common.messages.mapNotAvailable")}</p>
+              <p className="text-sm text-gray-400 mt-2">{t("common.messages.googleMapsApiKeyNotConfigured")}</p>
             </div>
           </div>
         )}

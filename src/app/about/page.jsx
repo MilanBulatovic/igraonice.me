@@ -1,23 +1,25 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import { useNavigate } from "react-router";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import { useTranslation } from "@/i18n/useTranslation";
 
+// Server-side meta function - executed on server before rendering
+// This ensures meta tags are in the initial HTML for optimal SEO
 export const meta = () => {
   const baseUrl = "https://igraonice.me";
   return [
     { title: "O nama - igraonice.me" },
     { name: "description", content: "Saznajte više o igraonice.me - vašoj destinaciji za pronalaženje dječijih igraonica u Crnoj Gori. Naša misija je da roditeljima i djeci olakšamo pronalazak idealnog mjesta za igru i zabavu." },
     { name: "keywords", content: "o nama, igraonice.me, misija, Crna Gora, dječije igraonice" },
-    { rel: "canonical", href: `${baseUrl}/about` },
+    { rel: "canonical", href: `${baseUrl}/o-nama` },
     
     // Open Graph
     { property: "og:title", content: "O nama - igraonice.me" },
     { property: "og:description", content: "Saznajte više o igraonice.me - vašoj destinaciji za pronalaženje dječijih igraonica u Crnoj Gori." },
-    { property: "og:url", content: `${baseUrl}/about` },
+    { property: "og:url", content: `${baseUrl}/o-nama` },
     { property: "og:type", content: "website" },
     
     // Twitter Card
@@ -29,6 +31,65 @@ export const meta = () => {
 export default function AboutPage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
+
+  // Client-side fallback for development mode (when SSR might not work)
+  // In production, meta function handles this server-side
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      const title = "O nama - igraonice.me";
+      const description = "Saznajte više o igraonice.me - vašoj destinaciji za pronalaženje dječijih igraonica u Crnoj Gori. Naša misija je da roditeljima i djeci olakšamo pronalazak idealnog mjesta za igru i zabavu.";
+      const baseUrl = "https://igraonice.me";
+      
+      // Only update if title hasn't been set by SSR
+      if (document.title !== title) {
+        document.title = title;
+      }
+      
+      // Update meta description
+      let metaDesc = document.querySelector('meta[name="description"]');
+      if (metaDesc && metaDesc.getAttribute('content') !== description) {
+        metaDesc.setAttribute('content', description);
+      } else if (!metaDesc) {
+        metaDesc = document.createElement('meta');
+        metaDesc.setAttribute('name', 'description');
+        metaDesc.setAttribute('content', description);
+        document.head.appendChild(metaDesc);
+      }
+      
+      // Update Open Graph tags
+      const updateOGTag = (property, content) => {
+        let tag = document.querySelector(`meta[property="${property}"]`);
+        if (tag && tag.getAttribute('content') !== content) {
+          tag.setAttribute('content', content);
+        } else if (!tag) {
+          tag = document.createElement('meta');
+          tag.setAttribute('property', property);
+          tag.setAttribute('content', content);
+          document.head.appendChild(tag);
+        }
+      };
+      
+      updateOGTag('og:title', title);
+      updateOGTag('og:description', description);
+      updateOGTag('og:url', `${baseUrl}/o-nama`);
+      
+      // Update Twitter Card tags
+      const updateTwitterTag = (name, content) => {
+        let tag = document.querySelector(`meta[name="${name}"]`);
+        if (tag && tag.getAttribute('content') !== content) {
+          tag.setAttribute('content', content);
+        } else if (!tag) {
+          tag = document.createElement('meta');
+          tag.setAttribute('name', name);
+          tag.setAttribute('content', content);
+          document.head.appendChild(tag);
+        }
+      };
+      
+      updateTwitterTag('twitter:title', title);
+      updateTwitterTag('twitter:description', description);
+    }
+  }, []);
 
   return (
     <div className="min-h-screen bg-white flex flex-col">

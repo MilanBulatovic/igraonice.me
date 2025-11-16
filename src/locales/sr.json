@@ -29,7 +29,9 @@
       "makeSureApproved": "Proverite da li postoje odobrene igraonice u bazi podataka.",
       "loadingMore": "Učitavanje više igraonica...",
       "scrollToLoad": "Skrolujte dole da učitete više",
-      "noMorePlayrooms": "Nema više igraonica za učitavanje"
+      "noMorePlayrooms": "Nema više igraonica za učitavanje",
+      "mapNotAvailable": "Mapa nije dostupna",
+      "googleMapsApiKeyNotConfigured": "Google Maps API key nije konfigurisan"
     },
     "labels": {
       "search": "Pretraži",
@@ -181,6 +183,7 @@
     "hostYourSpace": "Postavite svoj prostor",
     "contactForListing": "Kontaktirajte nas za prikaz na sajtu",
     "contactForCooperation": "Kontakt za saradnju",
+    "webAndMobileApps": "Izrada web i mobilnih aplikacija",
     "resourceCenter": "Resursni centar",
     "newsroom": "Vijesti",
     "newFeatures": "Nove funkcije",

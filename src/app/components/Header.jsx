@@ -17,8 +17,8 @@ export default function Header({ showSearch = false, searchTerm = "", onSearchCh
   const [showUserMenu, setShowUserMenu] = useState(false);
   const { t } = useTranslation();
   
-  // Check if user is on /host page
-  const isOnHostPage = location.pathname === "/host";
+  // Check if user is on /dodaj-igraonicu page
+  const isOnHostPage = location.pathname === "/dodaj-igraonicu";
 
   const cities = [
     "all",
@@ -166,12 +166,12 @@ export default function Header({ showSearch = false, searchTerm = "", onSearchCh
       <div className="max-w-7xl mx-auto px-6 py-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center">
-            <button
-              onClick={() => navigate("/")}
+            <a
+              href="/"
               className="text-2xl font-semibold text-[#FF5A5F] hover:opacity-80 transition-opacity"
             >
               playbnb
-            </button>
+            </a>
           </div>
 
           {/* Search Bar - Desktop - Hidden, moved to Filter Bar */}
@@ -230,7 +230,7 @@ export default function Header({ showSearch = false, searchTerm = "", onSearchCh
                   <>
                     {!isOnHostPage && (
                       <button
-                        onClick={() => navigate("/host")}
+                        onClick={() => navigate("/dodaj-igraonicu")}
                         className="hidden md:flex items-center space-x-2 text-sm font-semibold text-white bg-[#FF5A5F] hover:bg-[#E74C3C] px-5 py-2.5 rounded-[0.4rem] transition-all"
                       >
                         <Store size={18} />
@@ -280,7 +280,7 @@ export default function Header({ showSearch = false, searchTerm = "", onSearchCh
                         <div className="py-1">
                           <button
                             onClick={() => {
-                              navigate("/host");
+                              navigate("/dodaj-igraonicu");
                               setShowUserMenu(false);
                             }}
                             className="w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
@@ -333,7 +333,7 @@ export default function Header({ showSearch = false, searchTerm = "", onSearchCh
                 ) : (
                         <>
                           <button
-                            onClick={() => navigate("/account/signin?callbackUrl=/host")}
+                            onClick={() => navigate("/account/signin?callbackUrl=/dodaj-igraonicu")}
                             className="hidden md:flex items-center space-x-2 text-sm font-semibold text-white bg-[#FF5A5F] hover:bg-[#E74C3C] px-5 py-2.5 rounded-[0.4rem] transition-all"
                           >
                             <Store size={18} />

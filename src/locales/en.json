@@ -29,7 +29,9 @@
       "makeSureApproved": "Make sure there are approved playrooms in the database.",
       "loadingMore": "Loading more playrooms...",
       "scrollToLoad": "Scroll down to load more",
-      "noMorePlayrooms": "No more playrooms to load"
+      "noMorePlayrooms": "No more playrooms to load",
+      "mapNotAvailable": "Map is not available",
+      "googleMapsApiKeyNotConfigured": "Google Maps API key is not configured"
     },
     "labels": {
       "search": "Search",
@@ -181,6 +183,7 @@
     "hostYourSpace": "Host your space",
     "contactForListing": "Contact us for listing",
     "contactForCooperation": "Contact for cooperation",
+    "webAndMobileApps": "Web and mobile app development",
     "resourceCenter": "Resource center",
     "newsroom": "News",
     "newFeatures": "New features",

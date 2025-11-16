@@ -4,27 +4,6 @@ import React from "react";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import { useTranslation } from "@/i18n/useTranslation";
-import { SEO_CONFIG } from "@/config/seo";
-
-export const meta = () => {
-  const baseUrl = SEO_CONFIG.baseUrl;
-  return [
-    { title: "Uslovi korištenja - igraonice.me" },
-    { name: "description", content: "Uslovi korištenja igraonice.me - pročitajte pravila i uslove za korištenje naše platforme za pronalaženje dječijih igraonica." },
-    { name: "keywords", content: "uslovi korištenja, pravila, terms of service, igraonice.me" },
-    { rel: "canonical", href: `${baseUrl}/terms` },
-    
-    // Open Graph
-    { property: "og:title", content: "Uslovi korištenja - igraonice.me" },
-    { property: "og:description", content: "Uslovi korištenja igraonice.me - pročitajte pravila i uslove za korištenje naše platforme." },
-    { property: "og:url", content: `${baseUrl}/terms` },
-    { property: "og:type", content: "website" },
-    
-    // Twitter Card
-    { name: "twitter:title", content: "Uslovi korištenja - igraonice.me" },
-    { name: "twitter:description", content: "Uslovi korištenja igraonice.me - pročitajte pravila i uslove za korištenje naše platforme." },
-  ];
-};
 
 export default function TermsPage() {
   const { t } = useTranslation();

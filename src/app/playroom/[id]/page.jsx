@@ -33,7 +33,9 @@ import { showSuccessToast, showErrorToast } from "@/utils/toast.jsx";
 import { getOptimizedImageUrl } from "@/utils/imageOptimization";
 import { useTranslation } from "@/i18n/useTranslation";
 
-// SEO Meta tags for playroom detail page
+// Server-side meta function - executed on server before rendering
+// This ensures meta tags are in the initial HTML for optimal SEO
+// Note: Meta tags are also updated client-side with dynamic playroom data
 export const meta = ({ params }) => {
   const baseUrl = "https://igraonice.me";
   const playroomId = params?.id;

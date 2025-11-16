@@ -7,6 +7,29 @@ import Footer from "../../components/Footer";
 import { showErrorToast, showSuccessToast } from "@/utils/toast.jsx";
 import { signup } from "@/utils/auth";
 import { useTranslation } from "@/i18n/useTranslation";
+import { SEO_CONFIG } from "@/config/seo";
+
+// Server-side meta function - executed on server before rendering
+// This ensures meta tags are in the initial HTML for optimal SEO
+export const meta = () => {
+  const baseUrl = SEO_CONFIG.baseUrl;
+  return [
+    { title: "Registruj se - igraonice.me" },
+    { name: "description", content: "Kreirajte novi nalog na igraonice.me - registrujte se i počnite da koristite sve funkcionalnosti platforme za pronalaženje dječijih igraonica." },
+    { name: "keywords", content: "registracija, signup, novi nalog, kreiranje naloga, igraonice.me" },
+    { rel: "canonical", href: `${baseUrl}/account/signup` },
+    
+    // Open Graph
+    { property: "og:title", content: "Registruj se - igraonice.me" },
+    { property: "og:description", content: "Kreirajte novi nalog na igraonice.me - registrujte se i počnite da koristite sve funkcionalnosti platforme." },
+    { property: "og:url", content: `${baseUrl}/account/signup` },
+    { property: "og:type", content: "website" },
+    
+    // Twitter Card
+    { name: "twitter:title", content: "Registruj se - igraonice.me" },
+    { name: "twitter:description", content: "Kreirajte novi nalog na igraonice.me - registrujte se i počnite da koristite sve funkcionalnosti platforme." },
+  ];
+};
 
 export default function SignUpPage() {
   const navigate = useNavigate();

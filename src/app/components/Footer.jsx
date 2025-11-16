@@ -14,7 +14,7 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Prva kolona - Logo */}
           <div>
-            <h3 className="font-semibold text-gray-900 mb-4 text-2xl">igraonice.me</h3>
+            <h3 className="font-semibold text-[#FF5A5F] mb-4 text-2xl">igraonice.me</h3>
           </div>
 
           {/* Druga kolona - Linkovi */}
@@ -23,7 +23,7 @@ export default function Footer() {
             <ul className="space-y-2 text-sm text-gray-600">
               <li>
                 <button
-                  onClick={() => navigate("/about")}
+                  onClick={() => navigate("/o-nama")}
                   className="hover:text-gray-900 text-left"
                 >
                   {t("footer.about")}
@@ -31,7 +31,7 @@ export default function Footer() {
               </li>
               <li>
                 <button
-                  onClick={() => navigate("/contact")}
+                  onClick={() => navigate("/kontakt")}
                   className="hover:text-gray-900 text-left"
                 >
                   {t("footer.contact")}
@@ -51,7 +51,7 @@ export default function Footer() {
             <ul className="space-y-2 text-sm text-gray-600">
               <li>
                 <button
-                  onClick={() => navigate("/host")}
+                  onClick={() => navigate("/dodaj-igraonicu")}
                   className="hover:text-gray-900 text-left"
                 >
                   {t("footer.hostYourSpace")}
@@ -66,7 +66,12 @@ export default function Footer() {
                 </a>
               </li>
               <li>
-                <span className="text-gray-600">Web sajtovi i aplikacije izrada</span>
+                <a 
+                  href={`mailto:${t("footer.email")}?subject=${encodeURIComponent("Izrada web i mobilnih aplikacija")}`}
+                  className="hover:text-gray-900"
+                >
+                  {t("footer.webAndMobileApps")}
+                </a>
               </li>
             </ul>
           </div>

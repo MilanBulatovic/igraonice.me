@@ -26,18 +26,20 @@ import { HostFormSkeleton } from "../components/SkeletonLoader";
 import { useTranslation } from "@/i18n/useTranslation";
 import { SEO_CONFIG } from "@/config/seo";
 
+// Server-side meta function - executed on server before rendering
+// This ensures meta tags are in the initial HTML for optimal SEO
 export const meta = () => {
   const baseUrl = SEO_CONFIG.baseUrl;
   return [
     { title: "Dodaj igraonicu - igraonice.me" },
     { name: "description", content: "Dodajte svoju igraonicu na igraonice.me i dođite do više roditelja i djece. Besplatno dodavanje listinga za sve dječije igraonice u Crnoj Gori." },
     { name: "keywords", content: "dodaj igraonicu, registracija igraonice, listing igraonice, Crna Gora, dječije igraonice" },
-    { rel: "canonical", href: `${baseUrl}/host` },
+    { rel: "canonical", href: `${baseUrl}/dodaj-igraonicu` },
     
     // Open Graph
     { property: "og:title", content: "Dodaj igraonicu - igraonice.me" },
     { property: "og:description", content: "Dodajte svoju igraonicu na igraonice.me i dođite do više roditelja i djece." },
-    { property: "og:url", content: `${baseUrl}/host` },
+    { property: "og:url", content: `${baseUrl}/dodaj-igraonicu` },
     { property: "og:type", content: "website" },
     
     // Twitter Card
@@ -156,11 +158,12 @@ function LocationMap({ coordinates, address }) {
   const position = { lat, lng };
 
   const apiKey = import.meta.env.VITE_PUBLIC_GOOGLE_MAPS_API_KEY;
+  const { t } = useTranslation();
   
   if (!apiKey) {
   return (
       <div className="w-full h-64 rounded-[0.4rem] overflow-hidden border border-gray-300 flex items-center justify-center bg-gray-100">
-        <p className="text-gray-500 text-sm">Google Maps API key nije konfigurisan</p>
+        <p className="text-gray-500 text-sm">{t("common.messages.googleMapsApiKeyNotConfigured")}</p>
       </div>
     );
   }
@@ -219,7 +222,7 @@ export default function HostPage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
   // Route guard - protects this route
-  const { user, loading, isAuthenticated } = useRouteGuard("/account/signin", "/host");
+  const { user, loading, isAuthenticated } = useRouteGuard("/account/signin", "/dodaj-igraonicu");
   const [formData, setFormData] = useState({
     name: "",
     location: "",

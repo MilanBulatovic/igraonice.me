@@ -15,7 +15,7 @@ export default function SitemapPage() {
       category: t("sitemap.mainPages"),
       items: [
         { label: t("navigation.home"), path: "/" },
-        { label: t("navigation.host"), path: "/host" },
+        { label: t("navigation.host"), path: "/dodaj-igraonicu" },
         { label: t("navigation.favorites"), path: "/account/favorites" },
         { label: t("navigation.profile"), path: "/account/profile" },
       ],
@@ -32,7 +32,7 @@ export default function SitemapPage() {
     {
       category: t("sitemap.legal"),
       items: [
-        { label: t("footer.about"), path: "/about" },
+        { label: t("footer.about"), path: "/o-nama" },
         { label: t("sitemap.privacy"), path: "/privacy" },
         { label: t("sitemap.terms"), path: "/terms" },
         { label: t("sitemap.sitemap"), path: "/sitemap" },
