@@ -2,13 +2,12 @@
   "buildCommand": "npm run build",
   "installCommand": "npm install --legacy-peer-deps --include=dev",
   "framework": null,
+  "env": {
+    "VERCEL_FORCE_NO_BUILD_CACHE": "1"
+  },
   "functions": {
     "api/server.js": {
-      "includeFiles": [
-        "build/server/**/*.js",
-        "build/server/assets/**/*.js",
-        "build/server/assets/**/*.json"
-      ]
+      "includeFiles": "build/server/**"
     }
   },
   "rewrites": [
