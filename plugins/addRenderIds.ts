@@ -155,7 +155,7 @@ export function addRenderIds(): PluginOption {
 
       const result = await babel.transformAsync(code, {
         filename: id,
-        sourceMaps: true,
+        sourceMaps: process.env.NODE_ENV === 'production' ? false : true, // Disable sourcemaps in production
         babelrc: false,
         configFile: false,
         presets: [['@babel/preset-react', { runtime: 'automatic' }], '@babel/preset-typescript'],

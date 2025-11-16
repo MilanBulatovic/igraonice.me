@@ -50,6 +50,7 @@ export default defineConfig({
         babelrc: false, // don't merge other Babel files
         configFile: false,
         plugins: ['styled-jsx/babel'],
+        sourceMaps: process.env.NODE_ENV === 'production' ? false : true, // Disable sourcemaps in production
       },
     }),
     restart({
