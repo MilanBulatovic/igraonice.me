@@ -97,6 +97,8 @@ if (process.env.AUTH_SECRET) {
       secret: process.env.AUTH_SECRET || c.env?.AUTH_SECRET,
       adapter: adapter,
       trustHost: true,
+      // Set AUTH_URL if available (required for production)
+      ...(process.env.AUTH_URL && { baseURL: process.env.AUTH_URL }),
       pages: {
         signIn: '/account/signin',
         signOut: '/account/logout',
@@ -597,6 +599,25 @@ if (authConfigHandler) {
     return c.json({ success: true, message: 'All cookies cleared' }, 200);
   });
   
+  // Explicitly handle session endpoint to ensure proper error handling
+  app.get('/api/auth/session', async (c) => {
+    try {
+      return await authHandler()(c, async () => {});
+    } catch (error) {
+      // Log error for debugging
+      console.error('[Auth Session] Error:', error);
+      
+      // Return proper error response instead of throwing
+      return c.json(
+        { 
+          error: 'Session error',
+          message: error instanceof Error ? error.message : 'Unknown error'
+        },
+        500
+      );
+    }
+  });
+  
   // Then apply auth handler for all other /api/auth/* routes (except /api/auth/login and /api/auth/signup)
   app.all('/api/auth/*', async (c, next) => {
     // Skip Auth.js handler for custom login and signup endpoints - they're handled above
@@ -604,10 +625,25 @@ if (authConfigHandler) {
       return next();
     }
     
+    // Skip session endpoint - it's handled above
+    if (c.req.path === '/api/auth/session' && c.req.method === 'GET') {
+      return next();
+    }
+    
     try {
       return await authHandler()(c, next);
     } catch (error) {
-      throw error;
+      // Log error for debugging
+      console.error('[Auth Handler] Error:', error);
+      
+      // Return proper error response
+      return c.json(
+        { 
+          error: 'Auth error',
+          message: error instanceof Error ? error.message : 'Unknown error'
+        },
+        500
+      );
     }
   });
 }
