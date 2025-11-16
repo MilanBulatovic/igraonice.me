@@ -146,32 +146,35 @@ if (process.env.AUTH_SECRET) {
       },
       cookies: {
         csrfToken: {
-          name: `${process.env.NODE_ENV === 'production' ? '__Secure-' : ''}authjs.csrf-token`,
+          name: `${process.env.NODE_ENV === 'production' || process.env.VERCEL ? '__Secure-' : ''}authjs.csrf-token`,
           options: {
             httpOnly: true,
             sameSite: 'lax',
             path: '/',
-            secure: false, // Allow cookies on HTTP for development
+            secure: process.env.NODE_ENV === 'production' || !!process.env.VERCEL, // Secure in production/Vercel (HTTPS only)
+            // Don't set domain explicitly - let browser/Vercel handle it automatically
             maxAge: 60 * 60 * 24, // 1 day (reduced to prevent large cookies)
           },
         },
         sessionToken: {
-          name: `${process.env.NODE_ENV === 'production' ? '__Secure-' : ''}authjs.session-token`,
+          name: `${process.env.NODE_ENV === 'production' || process.env.VERCEL ? '__Secure-' : ''}authjs.session-token`,
           options: {
             httpOnly: true,
             sameSite: 'lax',
             path: '/',
-            secure: false, // Allow cookies on HTTP for development
+            secure: process.env.NODE_ENV === 'production' || !!process.env.VERCEL, // Secure in production/Vercel (HTTPS only)
+            // Don't set domain explicitly - let browser/Vercel handle it automatically
             maxAge: 60 * 60 * 24, // 1 day (reduced to prevent large cookies)
           },
         },
         callbackUrl: {
-          name: `${process.env.NODE_ENV === 'production' ? '__Secure-' : ''}authjs.callback-url`,
+          name: `${process.env.NODE_ENV === 'production' || process.env.VERCEL ? '__Secure-' : ''}authjs.callback-url`,
           options: {
             httpOnly: true,
             sameSite: 'lax',
             path: '/',
-            secure: false, // Allow cookies on HTTP for development
+            secure: process.env.NODE_ENV === 'production' || !!process.env.VERCEL, // Secure in production/Vercel (HTTPS only)
+            // Don't set domain explicitly - let browser/Vercel handle it automatically
             maxAge: 60 * 60 * 24, // 1 day
           },
         },
