@@ -1,13 +1,12 @@
 import { createRequestHandler } from "@react-router/express";
+import { installGlobals } from "@react-router/node";
 import express from "express";
 import { fileURLToPath } from "node:url";
 import { dirname, join, resolve } from "node:path";
 import { existsSync, readdirSync } from "node:fs";
 
-const app = express();
-
-// Serve static files from build/client
-app.use(express.static("build/client"));
+// Install globals for React Router (Request, Response, etc.)
+installGlobals();
 
 // Dynamically find the build server file
 async function getBuildPath() {
@@ -50,20 +49,22 @@ async function getBuildPath() {
   throw new Error(`Cannot find build/server/index.js. Tried: ${possiblePaths.join(", ")}`);
 }
 
-// Cache the build module
-let buildModuleCache = null;
+// Get build path and import build module
+const buildPath = await getBuildPath();
+const build = await import(buildPath);
+
+const app = express();
+
+// Serve static files from build/client in production
+if (process.env.NODE_ENV === "production") {
+  app.use(express.static("build/client"));
+}
 
 // Handle all routes with React Router
 app.all(
   "*",
   createRequestHandler({
-    build: async () => {
-      if (!buildModuleCache) {
-        const buildPath = await getBuildPath();
-        buildModuleCache = await import(buildPath);
-      }
-      return buildModuleCache;
-    },
+    build,
   })
 );
 
