@@ -1,5 +1,8 @@
 import { createRequestHandler } from "@react-router/node";
-import * as build from "./build/server/index.js";
+import buildModule from "./build/server/index.js";
+
+// The build exports default, so we use it directly
+const build = buildModule.default || buildModule;
 
 export default createRequestHandler({
   build,
