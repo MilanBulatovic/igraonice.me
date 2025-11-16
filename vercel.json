@@ -3,7 +3,7 @@
   "installCommand": "npm install --legacy-peer-deps --include=dev",
   "outputDirectory": "build/client",
   "functions": {
-    "api/server.js": {
+    "api/**/*.js": {
       "includeFiles": "build/server/**",
       "maxDuration": 10
     }
