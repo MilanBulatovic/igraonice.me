@@ -95,7 +95,7 @@ let authConfigHandler: ReturnType<typeof initAuthConfig> | null = null;
 
 if (process.env.AUTH_SECRET) {
   authConfigHandler = initAuthConfig((c) => ({
-      secret: c.env.AUTH_SECRET,
+      secret: process.env.AUTH_SECRET || c.env?.AUTH_SECRET,
       adapter: adapter,
       trustHost: true,
       pages: {
