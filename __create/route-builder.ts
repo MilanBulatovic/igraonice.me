@@ -15,7 +15,7 @@ const api = new Hono();
 const getApiDir = async () => {
   // Check if we're in Vercel serverless environment FIRST
   // This prevents ANY filesystem operations in serverless
-  if (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) {
+  if (isServerless) {
     console.log('[route-builder] Serverless environment detected - skipping filesystem scan');
     return null;
   }
@@ -107,8 +107,8 @@ function getHonoPath(routeFile: string, apiDir: string): { name: string; pattern
 // Import and register all routes
 async function registerRoutes() {
   // Check environment FIRST before any filesystem operations
-  if (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) {
-    console.log('Serverless environment detected - skipping route registration');
+  if (isServerless) {
+    console.log('[route-builder] Serverless environment detected - skipping route registration');
     return;
   }
   
@@ -192,15 +192,19 @@ async function registerRoutes() {
 }
 
 // Initial route registration - SAMO u development-u
-if (!process.env.VERCEL && !process.env.AWS_LAMBDA_FUNCTION_NAME) {
+// IMPORTANT: This top-level await will NOT execute in serverless because
+// we check isServerless at the very top of the file before any imports
+if (!isServerless) {
   await registerRoutes();
 } else {
-  console.log('[route-builder] Serverless environment: Skipping route registration');
+  // In serverless, we skip route registration completely
+  // The api object will be empty, which is fine since we're not using Hono API routes
+  console.log('[route-builder] Serverless environment: Skipping route registration - api object will be empty');
 }
 
 // Hot reload routes in development
 // @ts-ignore - Vite specific
-if (import.meta.env.DEV && !process.env.VERCEL && !process.env.AWS_LAMBDA_FUNCTION_NAME) {
+if (import.meta.env.DEV && !isServerless) {
   // @ts-ignore - Vite specific
   import.meta.glob('../src/app/api/**/route.js', {
     eager: true,
