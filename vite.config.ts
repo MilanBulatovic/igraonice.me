@@ -47,7 +47,7 @@ export default defineConfig({
   optimizeDeps: {
     // Explicitly include fast-glob, since it gets dynamically imported and we
     // don't want that to cause a re-bundle.
-    include: ['fast-glob', 'lucide-react', '@stackframe/react', '@stackframe/stack-ui'],
+    include: ['fast-glob', 'lucide-react', '@stackframe/react', '@stackframe/stack-ui', 'react-idle-timer'],
     exclude: [
       '@hono/auth-js/react',
       '@hono/auth-js',
@@ -113,6 +113,24 @@ export default defineConfig({
   clearScreen: false,
   build: {
     sourcemap: false, // Disable sourcemaps in production to avoid build warnings
+    rollupOptions: {
+      onwarn(warning, warn) {
+        // Suppress "is imported but never used" warnings for ReactNode and other common unused imports
+        if (warning.code === 'UNUSED_EXTERNAL_IMPORT' && 
+            (warning.names?.includes('ReactNode') || 
+             warning.names?.includes('Instagram') || 
+             warning.names?.includes('Facebook') ||
+             warning.names?.includes('AdvancedMarker'))) {
+          return;
+        }
+        warn(warning);
+      },
+      // Handle CommonJS modules that don't export default
+      external: (id) => {
+        // Don't externalize react-idle-timer, let Vite handle it
+        return false;
+      },
+    },
   },
   server: {
     allowedHosts: true,

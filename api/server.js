@@ -8,14 +8,13 @@ const __dirname = dirname(__filename);
 
 // Try multiple possible paths for build/server/index.js
 // With @vercel/react-router, the build output is in nodejs_* subdirectory
+// On Vercel, the working directory is /var/task, and build is at /var/task/build
 const possiblePaths = [
-  // Vercel preset path (new structure)
-  join(__dirname, "build", "server", "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0", "index.js"),
-  join(__dirname, "..", "build", "server", "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0", "index.js"),
+  // Vercel: /var/task/build/server/nodejs_*/index.js
   resolve(process.cwd(), "build", "server", "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0", "index.js"),
-  // Try to find any nodejs_* directory dynamically
+  // Try to find any nodejs_* directory dynamically (Vercel path)
   ...(function() {
-    const serverDir = join(__dirname, "..", "build", "server");
+    const serverDir = resolve(process.cwd(), "build", "server");
     if (existsSync(serverDir)) {
       try {
         const dirs = readdirSync(serverDir, { withFileTypes: true });
@@ -28,10 +27,13 @@ const possiblePaths = [
     }
     return [];
   })(),
+  // Local development paths
+  join(__dirname, "..", "build", "server", "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0", "index.js"),
+  join(__dirname, "build", "server", "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0", "index.js"),
   // Fallback to old structure
-  join(__dirname, "build", "server", "index.js"),
-  join(__dirname, "..", "build", "server", "index.js"),
   resolve(process.cwd(), "build", "server", "index.js"),
+  join(__dirname, "..", "build", "server", "index.js"),
+  join(__dirname, "build", "server", "index.js"),
 ];
 
 let buildModule;
