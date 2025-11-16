@@ -1,9 +1,7 @@
 import { createRequestHandler } from "@react-router/node";
+import buildModule from "../build/server/index.js";
 
-// Koristi new URL da bi path bio validan u serverless funkciji
-import buildModule from new URL('../../build/server/index.js', import.meta.url);
-
-// buildModule export default
+// The build exports default, so we use it directly
 const build = buildModule.default || buildModule;
 
 export default createRequestHandler({
