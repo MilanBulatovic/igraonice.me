@@ -1,5 +1,6 @@
 import sql from "../utils/sql.js";
 import { requireAuth } from "../utils/auth.js";
+import generateSlug from "@/utils/slug.js";
 
 // GET - Get all favorites for the current user
 export async function GET(request) {
@@ -60,7 +61,13 @@ export async function GET(request) {
       ORDER BY f.created_at DESC
     `;
 
-    return Response.json({ favorites }, { 
+    // Add slug to each favorite playroom
+    const favoritesWithSlugs = favorites.map(fav => ({
+      ...fav,
+      slug: generateSlug(fav.name)
+    }));
+    
+    return Response.json({ favorites: favoritesWithSlugs }, { 
       status: 200,
       headers: { 'Content-Type': 'application/json' }
     });

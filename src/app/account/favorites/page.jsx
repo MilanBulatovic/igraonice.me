@@ -12,6 +12,7 @@ import { PlayroomCardSkeleton } from "../../components/SkeletonLoader";
 import PlayroomCard from "../../components/PlayroomCard";
 import { getOptimizedImageUrl } from "@/utils/imageOptimization";
 import { useTranslation } from "@/i18n/useTranslation";
+import generateSlug from "@/utils/slug.js";
 
 // Helper function to detect if URL is a video
 const isVideoUrl = (url) => {
@@ -143,8 +144,10 @@ export default function FavoritesPage() {
     return null;
   }
 
-  const handlePlayroomClick = (playroomId) => {
-    navigate(`/playroom/${playroomId}`);
+  const handlePlayroomClick = (playroom) => {
+    const slug = playroom.slug || (playroom.name ? generateSlug(playroom.name) : '');
+    if (!slug) return;
+    navigate(`/igraonica/${slug}`);
   };
 
   return (
@@ -238,6 +241,7 @@ export default function FavoritesPage() {
                     playroom={{
                       id: playroomId,
                       name: favorite.name,
+                      slug: favorite.slug,
                       rating: favorite.rating ? parseFloat(favorite.rating) : 0,
                       distance: formattedLocation,
                       location: favorite.location,
@@ -247,7 +251,11 @@ export default function FavoritesPage() {
                       firstImage: firstImage,
                       isFirstVideo: isFirstVideo,
                     }}
-                    onClick={() => handlePlayroomClick(playroomId)}
+                    onClick={() => handlePlayroomClick({
+                      id: playroomId,
+                      name: favorite.name,
+                      slug: favorite.slug
+                    })}
                     onFavoriteToggle={async () => {
                       await toggleFavorite(playroomId);
                       // Dispatch event to refresh favorites list (debounced in useEffect)

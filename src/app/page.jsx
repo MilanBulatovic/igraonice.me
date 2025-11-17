@@ -22,6 +22,7 @@ import PlayroomCard from "./components/PlayroomCard";
 import useFavorites from "@/utils/useFavorites";
 import { getOptimizedImageUrl } from "@/utils/imageOptimization";
 import { useTranslation } from "@/i18n/useTranslation";
+import generateSlug from "@/utils/slug.js";
 
 // Helper to check if production
 const isProduction = () => {
@@ -582,8 +583,11 @@ export default function PlayroomsPage() {
   const filteredPlayrooms = playrooms;
 
 
-  const navigateToDetails = (id) => {
-    window.location.href = `/playroom/${id}`;
+  const navigateToDetails = (playroom) => {
+    // Use slug from playroom if available, otherwise generate it
+    const slug = playroom.slug || (playroom.name ? generateSlug(playroom.name) : '');
+    if (!slug) return;
+    window.location.href = `/igraonica/${slug}`;
   };
 
   return (
@@ -859,7 +863,7 @@ export default function PlayroomsPage() {
                             firstImage: playroom.image,
                             isFirstVideo: playroom.isFirstVideo,
                           }}
-                          onClick={() => navigateToDetails(playroom.id)}
+                          onClick={() => navigateToDetails(playroom)}
                           onFavoriteToggle={() => toggleFavorite(playroom.id)}
                           isFavorite={isFavorite(playroom.id)}
                         />

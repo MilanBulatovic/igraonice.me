@@ -1,5 +1,6 @@
 import sql from "../../utils/sql.js";
 import { requireAdmin } from "../../utils/auth.js";
+import generateSlug from "@/utils/slug.js";
 
 // GET - Get all pending playrooms (admin only)
 export async function GET(request) {
@@ -42,10 +43,16 @@ export async function GET(request) {
       ORDER BY p.created_at DESC
     `;
 
+    // Add slug to each playroom
+    const playroomsWithSlugs = (playrooms || []).map(playroom => ({
+      ...playroom,
+      slug: generateSlug(playroom.name)
+    }));
+
     return Response.json(
       { 
         success: true, 
-        playrooms: playrooms || [] 
+        playrooms: playroomsWithSlugs 
       },
       { 
         status: 200,

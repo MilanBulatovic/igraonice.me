@@ -37,10 +37,10 @@ import { useTranslation } from "@/i18n/useTranslation";
 // Note: Meta tags are also updated client-side with dynamic playroom data
 export const meta = ({ params }) => {
   const baseUrl = "https://igraonice.me";
-  const playroomId = params?.id;
+  const slug = params?.slug;
   
   // Basic meta tags - will be updated client-side when playroom data loads
-  const canonicalUrl = `${baseUrl}/playroom/${playroomId}`;
+  const canonicalUrl = `${baseUrl}/igraonica/${slug}`;
   
   return [
     { title: "Igraonica - igraonice.me" },
@@ -294,50 +294,29 @@ export default function PlayroomDetailPage({ params }) {
   const imageSliderWidthRef = React.useRef(null);
   const { user } = useUser();
 
-  // Clean ID parameter - remove any file extensions like .data
-  const cleanId = React.useMemo(() => {
-    if (!params?.id) return null;
-    // Remove any file extension (e.g., .data, .json, etc.)
-    const id = String(params.id).split('.')[0];
-    return id;
-  }, [params?.id]);
+  // Get slug from params and clean it (remove trailing dashes)
+  const slug = React.useMemo(() => {
+    if (!params?.slug) return null;
+    return String(params.slug).replace(/-+$/, ''); // Remove trailing dashes
+  }, [params?.slug]);
 
-  // Redirect if ID has file extension
-  React.useEffect(() => {
-    if (params?.id && params.id.includes('.')) {
-      const cleanId = params.id.split('.')[0];
-      navigate(`/playroom/${cleanId}`, { replace: true });
-      return;
-    }
-  }, [params?.id, navigate]);
-
-  // Fetch playroom data from API - only once per playroom ID
+  // Fetch playroom data from API - find by slug first, then fetch details by ID
   useEffect(() => {
-    // Use cleaned ID
-    const playroomId = cleanId;
-    
-    if (!playroomId) {
-      setError("Invalid playroom ID");
+    if (!slug) {
+      setError("Invalid slug");
       setIsLoading(false);
       return;
     }
 
-    // Reset if playroom ID changed
-    if (currentPlayroomIdRef.current !== playroomId) {
+    // Reset if slug changed
+    if (currentPlayroomIdRef.current !== slug) {
       hasFetchedRef.current = false;
       isFetchingRef.current = false;
-      currentPlayroomIdRef.current = playroomId;
+      currentPlayroomIdRef.current = slug;
     }
 
     // Skip if already fetched or currently fetching
     if (hasFetchedRef.current || isFetchingRef.current) {
-      return;
-    }
-
-    // Validate ID - must be a number
-    if (isNaN(Number(playroomId))) {
-      setError("Invalid playroom ID");
-      setIsLoading(false);
       return;
     }
 
@@ -347,7 +326,31 @@ export default function PlayroomDetailPage({ params }) {
         setIsLoading(true);
         setError(null);
         
-        const response = await fetch(`/api/playrooms/${playroomId}`);
+        // First, fetch all playrooms to find the one with matching slug
+        const listResponse = await fetch('/api/playrooms?status=approved');
+        
+        if (!listResponse.ok) {
+          throw new Error('Failed to fetch playrooms list');
+        }
+        
+        const playroomsList = await listResponse.json();
+        
+        // Find playroom with matching slug (normalize both slugs for comparison)
+        const normalizedSlug = slug.replace(/-+$/, ''); // Remove trailing dashes
+        const matchingPlayroom = playroomsList.find(p => {
+          const playroomSlug = (p.slug || '').replace(/-+$/, ''); // Remove trailing dashes
+          return playroomSlug === normalizedSlug;
+        });
+        
+        if (!matchingPlayroom) {
+          setError("Playroom not found");
+          setIsLoading(false);
+          isFetchingRef.current = false;
+          return;
+        }
+        
+        // Now fetch full details using the ID
+        const response = await fetch(`/api/playrooms/${matchingPlayroom.id}`);
         
         if (!response.ok) {
           if (response.status === 404) {
@@ -534,7 +537,7 @@ export default function PlayroomDetailPage({ params }) {
           updateOGTag('og:title', title);
           updateOGTag('og:description', description);
           updateOGTag('og:image', imageUrl);
-          updateOGTag('og:url', `https://igraonice.me/playroom/${cleanId}`);
+          updateOGTag('og:url', `https://igraonice.me/igraonica/${slug}`);
           
           // Update Twitter Card tags
           const updateTwitterTag = (name, content) => {
@@ -562,7 +565,7 @@ export default function PlayroomDetailPage({ params }) {
     };
     
     fetchPlayroom();
-  }, [params.id]);
+  }, [slug]);
 
   const nextImage = (e) => {
     if (e) e.stopPropagation();
@@ -1496,18 +1499,23 @@ export default function PlayroomDetailPage({ params }) {
           <div className="hidden md:block">
             <div className="grid grid-cols-2 gap-2 rounded-none" style={{ height: "80vh" }}>
               {/* Left side - Full height main image */}
-              <div className="relative overflow-hidden rounded-lg h-full w-full bg-gray-200">
+              <div className="relative overflow-hidden rounded-lg h-full w-full bg-gray-200 flex items-center justify-center">
+                <span className="text-gray-400">{t("playroom.noImage")}</span>
               </div>
               
               {/* Right side - 2x2 grid for 4 smaller images */}
               <div className="grid grid-cols-2 gap-2 h-full">
-                <div className="relative overflow-hidden rounded-lg bg-gray-200" style={{ height: "calc((80vh - 0.5rem) / 2)" }}>
+                <div className="relative overflow-hidden rounded-lg bg-gray-200 flex items-center justify-center" style={{ height: "calc((80vh - 0.5rem) / 2)" }}>
+                  <span className="text-gray-400 text-sm">{t("playroom.noImage")}</span>
                 </div>
-                <div className="relative overflow-hidden rounded-lg bg-gray-200" style={{ height: "calc((80vh - 0.5rem) / 2)" }}>
+                <div className="relative overflow-hidden rounded-lg bg-gray-200 flex items-center justify-center" style={{ height: "calc((80vh - 0.5rem) / 2)" }}>
+                  <span className="text-gray-400 text-sm">{t("playroom.noImage")}</span>
                 </div>
-                <div className="relative overflow-hidden rounded-lg bg-gray-200" style={{ height: "calc((80vh - 0.5rem) / 2)" }}>
+                <div className="relative overflow-hidden rounded-lg bg-gray-200 flex items-center justify-center" style={{ height: "calc((80vh - 0.5rem) / 2)" }}>
+                  <span className="text-gray-400 text-sm">{t("playroom.noImage")}</span>
                 </div>
-                <div className="relative overflow-hidden rounded-lg bg-gray-200" style={{ height: "calc((80vh - 0.5rem) / 2)" }}>
+                <div className="relative overflow-hidden rounded-lg bg-gray-200 flex items-center justify-center" style={{ height: "calc((80vh - 0.5rem) / 2)" }}>
+                  <span className="text-gray-400 text-sm">{t("playroom.noImage")}</span>
                 </div>
               </div>
             </div>
@@ -1515,7 +1523,8 @@ export default function PlayroomDetailPage({ params }) {
 
           {/* Mobile Slider */}
           <div className="md:hidden relative">
-            <div className="relative w-full bg-gray-200 rounded-xl" style={{ height: "400px" }}>
+            <div className="relative w-full bg-gray-200 rounded-xl flex items-center justify-center" style={{ height: "400px" }}>
+              <span className="text-gray-400">{t("playroom.noImage")}</span>
             </div>
           </div>
         </div>

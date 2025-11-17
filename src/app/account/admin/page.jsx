@@ -9,6 +9,8 @@ import useUser from "@/utils/useUser";
 import { showSuccessToast, showErrorToast } from "@/utils/toast.jsx";
 import { getOptimizedImageUrl } from "@/utils/imageOptimization";
 import { useTranslation } from "@/i18n/useTranslation";
+import generateSlug from "@/utils/slug.js";
+import { apiFetch } from "@/utils/api.js";
 
 export default function AdminPage() {
   const navigate = useNavigate();
@@ -30,9 +32,14 @@ export default function AdminPage() {
   const fetchPendingPlayrooms = useCallback(async () => {
     try {
       setIsLoading(true);
-      const response = await fetch("/api/admin/pending-playrooms");
+      const response = await apiFetch("/api/admin/pending-playrooms");
       
       if (!response.ok) {
+        if (response.status === 401) {
+          showErrorToast("Morate biti ulogovani da biste pristupili admin panelu.");
+          navigate("/");
+          return;
+        }
         if (response.status === 403) {
           showErrorToast(t("admin.title"));
           navigate("/");
@@ -62,7 +69,7 @@ export default function AdminPage() {
     try {
       setUpdatingId(playroomId);
       
-      const response = await fetch(`/api/playrooms/${playroomId}/status`, {
+      const response = await apiFetch(`/api/playrooms/${playroomId}/status`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -411,7 +418,9 @@ export default function AdminPage() {
                 {selectedPlayroom.status === 'approved' && (
                   <button
                     onClick={() => {
-                      window.open(`/playroom/${selectedPlayroom.id}`, '_blank');
+                      const slug = selectedPlayroom.slug || (selectedPlayroom.name ? generateSlug(selectedPlayroom.name) : '');
+                      if (!slug) return;
+                      window.open(`/igraonica/${slug}`, '_blank');
                     }}
                     className="flex items-center justify-center gap-2 px-4 py-2 bg-[#357AFF] text-white rounded-[0.4rem] text-sm font-medium hover:bg-[#2a62cc] transition-colors"
                   >

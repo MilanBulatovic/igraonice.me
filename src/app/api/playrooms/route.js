@@ -1,4 +1,5 @@
 import sql from "../utils/sql.js";
+import generateSlug from "@/utils/slug.js";
 
 export async function GET(request) {
   try {
@@ -538,7 +539,13 @@ export async function GET(request) {
 
     const result = await query;
     
-    return Response.json(result);
+    // Add slug to each playroom
+    const resultWithSlugs = result.map(playroom => ({
+      ...playroom,
+      slug: generateSlug(playroom.name)
+    }));
+    
+    return Response.json(resultWithSlugs);
   } catch (error) {
     console.error("Error fetching playrooms:", error);
     return Response.json(

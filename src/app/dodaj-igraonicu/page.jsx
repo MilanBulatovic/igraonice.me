@@ -25,6 +25,7 @@ import { showSuccessToast, showErrorToast } from "@/utils/toast.jsx";
 import { HostFormSkeleton } from "../components/SkeletonLoader";
 import { useTranslation } from "@/i18n/useTranslation";
 import { SEO_CONFIG } from "@/config/seo";
+import { apiFetch } from "@/utils/api.js";
 
 // Server-side meta function - executed on server before rendering
 // This ensures meta tags are in the initial HTML for optimal SEO
@@ -550,10 +551,13 @@ export default function HostPage() {
           // Get upload signature from our API
           const resourceType = file.type.startsWith('video/') ? 'video' : 'auto';
           const signatureUrl = `/api/upload/signature?resource_type=${encodeURIComponent(resourceType)}`;
-          const signatureResponse = await fetch(signatureUrl);
+          const signatureResponse = await apiFetch(signatureUrl);
           
           if (!signatureResponse.ok) {
             const errorData = await signatureResponse.json();
+            if (signatureResponse.status === 401) {
+              throw new Error('Morate biti ulogovani da biste uploadovali fajlove. Molimo prijavite se i pokušajte ponovo.');
+            }
             throw new Error(errorData.error || errorData.message || 'Failed to get upload signature');
           }
           
