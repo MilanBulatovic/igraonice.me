@@ -6,6 +6,7 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import { useTranslation } from "@/i18n/useTranslation";
 import { Mail, Phone, MapPin, Send, Loader2 } from "lucide-react";
+import { apiFetch } from "@/utils/api.js";
 
 // Server-side meta function - executed on server before rendering
 // This ensures meta tags are in the initial HTML for optimal SEO
@@ -121,7 +122,7 @@ export default function ContactPage() {
     setErrorMessage("");
 
     try {
-      const response = await fetch("/api/contact", {
+      const response = await apiFetch("/api/contact", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

@@ -11,6 +11,7 @@ import { showSuccessToast, showErrorToast } from "@/utils/toast.jsx";
 import { ProfilePageSkeleton } from "../../components/SkeletonLoader";
 import { saveUserData } from "@/utils/userStorage";
 import { useTranslation } from "@/i18n/useTranslation";
+import { apiFetch } from "@/utils/api.js";
 
 export default function ProfilePage() {
   // Route guard - protects this route
@@ -77,7 +78,7 @@ export default function ProfilePage() {
         image: imageUrl,
       };
       
-      const response = await fetch("/api/user/profile", {
+      const response = await apiFetch("/api/user/profile", {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -233,7 +234,7 @@ export default function ProfilePage() {
     setIsSaving(true);
 
     try {
-      const response = await fetch("/api/user/profile", {
+      const response = await apiFetch("/api/user/profile", {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",

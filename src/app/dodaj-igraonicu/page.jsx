@@ -699,7 +699,7 @@ export default function HostPage() {
 
     try {
       // Send data to API
-      const response = await fetch("/api/playrooms", {
+      const response = await apiFetch("/api/playrooms", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

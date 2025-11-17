@@ -28,6 +28,7 @@ import Footer from "../../components/Footer";
 import { PlayroomDetailSkeleton } from "../../components/SkeletonLoader";
 import useFavorites from "@/utils/useFavorites";
 import useUser from "@/utils/useUser";
+import { apiFetch } from "@/utils/api.js";
 import { showSuccessToast, showErrorToast } from "@/utils/toast.jsx";
 import { getOptimizedImageUrl } from "@/utils/imageOptimization";
 import { useTranslation } from "@/i18n/useTranslation";
@@ -327,7 +328,7 @@ export default function PlayroomDetailPage({ params }) {
         setError(null);
         
         // First, fetch all playrooms to find the one with matching slug
-        const listResponse = await fetch('/api/playrooms?status=approved');
+        const listResponse = await apiFetch('/api/playrooms?status=approved');
         
         if (!listResponse.ok) {
           throw new Error('Failed to fetch playrooms list');
@@ -350,7 +351,7 @@ export default function PlayroomDetailPage({ params }) {
         }
         
         // Now fetch full details using the ID
-        const response = await fetch(`/api/playrooms/${matchingPlayroom.id}`);
+        const response = await apiFetch(`/api/playrooms/${matchingPlayroom.id}`);
         
         if (!response.ok) {
           if (response.status === 404) {
