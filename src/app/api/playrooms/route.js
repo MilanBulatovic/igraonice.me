@@ -537,7 +537,7 @@ export async function GET(request) {
     }
 
     const result = await query;
-
+    
     return Response.json(result);
   } catch (error) {
     console.error("Error fetching playrooms:", error);

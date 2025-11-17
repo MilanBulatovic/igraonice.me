@@ -66,7 +66,7 @@ function generateRoutes(node) {
 
 	if (node.hasPage) {
 		const componentPath =
-			node.path === '' ? `./${node.path}page.jsx` : `./${node.path}/page.jsx`;
+			node.path === '' ? './page.jsx' : `./${node.path}/page.jsx`;
 
 		if (node.path === '') {
 			// Homepage

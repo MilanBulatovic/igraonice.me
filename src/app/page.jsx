@@ -926,7 +926,7 @@ export default function PlayroomsPage() {
                       {playroom.price && playroom.price > 0 ? `€${playroom.price}` : t("common.labels.priceOnRequest")}
                     </span>
                     {playroom.price && playroom.price > 0 && (
-                      <span className="text-sm text-gray-600"> {t("common.labels.perHour")}</span>
+                    <span className="text-sm text-gray-600"> {t("common.labels.perHour")}</span>
                     )}
                   </div>
                 </div>
@@ -974,13 +974,13 @@ export default function PlayroomsPage() {
                   allPlayroomsForMap
                     .filter((playroom) => playroom.coordinates && playroom.coordinates.lat && playroom.coordinates.lng)
                     .map((playroom) => (
-                      <Marker
-                        key={`marker-${playroom.id}`}
-                        position={playroom.coordinates}
-                        title={playroom.name}
-                        onClick={() => navigateToDetails(playroom.id)}
-                      />
-                    ))
+                    <Marker
+                      key={`marker-${playroom.id}`}
+                      position={playroom.coordinates}
+                      title={playroom.name}
+                      onClick={() => navigateToDetails(playroom.id)}
+                    />
+                  ))
                 ) : !isLoadingMapPlayrooms ? (
                   <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                     <div className="bg-white/90 px-4 py-2 rounded-lg shadow-md">

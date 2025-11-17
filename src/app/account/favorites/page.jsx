@@ -231,9 +231,9 @@ export default function FavoritesPage() {
                 if (typeof favorite.images === 'string') {
                   try {
                     images = JSON.parse(favorite.images);
-                    } catch (e) {
-                      images = [];
-                    }
+                  } catch (e) {
+                    images = [];
+                  }
                 } else if (Array.isArray(favorite.images)) {
                   images = favorite.images;
                 }

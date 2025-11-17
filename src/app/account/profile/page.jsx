@@ -333,78 +333,78 @@ export default function ProfilePage() {
             <div className="mb-8 pb-8 border-b border-gray-200">
               <div className="flex flex-col md:flex-row md:items-center md:space-x-6 space-y-4 md:space-y-0">
                 <div className="relative group flex-shrink-0 w-24 h-24">
-                  {formData.image ? (
-                    <>
-                      <img
-                        key={formData.image}
-                        src={formData.image}
-                        alt={formData.name || formData.email || "User"}
-                        className="w-24 h-24 rounded-lg object-cover border-4 border-gray-100"
-                      />
-                      {isEditing && (
-                        <button
-                          type="button"
-                          onClick={handleRemoveImage}
-                          className="absolute -top-1 -right-1 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center hover:bg-red-600 transition-colors shadow-lg z-10"
-                        >
-                          <X size={14} />
-                        </button>
-                      )}
-                    </>
-                  ) : (
-                    <div className="w-24 h-24 rounded-lg bg-[#FF5A5F] flex items-center justify-center border-4 border-gray-100">
-                      <span className="text-white text-3xl font-semibold">
-                        {formData.name
-                          ? formData.name
-                              .split(" ")
-                              .map((n) => n[0])
-                              .join("")
-                              .toUpperCase()
-                              .slice(0, 2)
-                          : formData.email
-                          ? formData.email[0].toUpperCase()
-                          : "U"}
-                      </span>
-                    </div>
-                  )}
-                  {/* Upload button - always visible */}
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="absolute bottom-0 right-0 w-8 h-8 bg-[#FF5A5F] text-white rounded-full flex items-center justify-center hover:bg-[#E74C3C] transition-colors shadow-lg border-2 border-white cursor-pointer"
-                    disabled={isUploading}
-                    title={t("profile.uploadImage")}
-                  >
-                    {isUploading ? (
-                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    ) : (
-                      <Camera size={16} />
+                {formData.image ? (
+                  <>
+                    <img
+                      key={formData.image}
+                      src={formData.image}
+                      alt={formData.name || formData.email || "User"}
+                      className="w-24 h-24 rounded-lg object-cover border-4 border-gray-100"
+                    />
+                    {isEditing && (
+                      <button
+                        type="button"
+                        onClick={handleRemoveImage}
+                        className="absolute -top-1 -right-1 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center hover:bg-red-600 transition-colors shadow-lg z-10"
+                      >
+                        <X size={14} />
+                      </button>
                     )}
-                  </button>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    onChange={handleImageUpload}
-                    className="hidden"
-                  />
-                </div>
-                <div className="flex-1">
-                  <h2 className="text-2xl font-semibold text-gray-900">
-                    {formData.name || formData.email || "User"}
-                  </h2>
-                  {formData.name && (
-                    <p className="text-gray-600 mt-1">{formData.email}</p>
-                  )}
-                </div>
-                {!isEditing && (
-                  <button
-                    onClick={() => setIsEditing(true)}
-                    className="px-6 py-2.5 bg-[#FF5A5F] text-white rounded-[0.4rem] hover:bg-[#E74C3C] transition-colors font-medium w-full md:w-auto"
-                  >
-                    {t("profile.editProfile")}
-                  </button>
+                  </>
+                ) : (
+                  <div className="w-24 h-24 rounded-lg bg-[#FF5A5F] flex items-center justify-center border-4 border-gray-100">
+                    <span className="text-white text-3xl font-semibold">
+                      {formData.name
+                        ? formData.name
+                            .split(" ")
+                            .map((n) => n[0])
+                            .join("")
+                            .toUpperCase()
+                            .slice(0, 2)
+                        : formData.email
+                        ? formData.email[0].toUpperCase()
+                        : "U"}
+                    </span>
+                  </div>
                 )}
+                {/* Upload button - always visible */}
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="absolute bottom-0 right-0 w-8 h-8 bg-[#FF5A5F] text-white rounded-full flex items-center justify-center hover:bg-[#E74C3C] transition-colors shadow-lg border-2 border-white cursor-pointer"
+                  disabled={isUploading}
+                  title={t("profile.uploadImage")}
+                >
+                  {isUploading ? (
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  ) : (
+                    <Camera size={16} />
+                  )}
+                </button>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageUpload}
+                  className="hidden"
+                />
+              </div>
+              <div className="flex-1">
+                <h2 className="text-2xl font-semibold text-gray-900">
+                  {formData.name || formData.email || "User"}
+                </h2>
+                {formData.name && (
+                  <p className="text-gray-600 mt-1">{formData.email}</p>
+                )}
+              </div>
+              {!isEditing && (
+                <button
+                  onClick={() => setIsEditing(true)}
+                    className="px-6 py-2.5 bg-[#FF5A5F] text-white rounded-[0.4rem] hover:bg-[#E74C3C] transition-colors font-medium w-full md:w-auto"
+                >
+                  {t("profile.editProfile")}
+                </button>
+              )}
               </div>
             </div>
 

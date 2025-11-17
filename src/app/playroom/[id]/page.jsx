@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
   Star,
   MapPin,
@@ -145,7 +145,7 @@ function PlayroomMap({ playroom }) {
   const apiKey = import.meta.env.VITE_PUBLIC_GOOGLE_MAPS_API_KEY;
   
   if (!apiKey) {
-    return (
+  return (
       <div className="w-full h-full flex flex-col items-center justify-center bg-gray-100 text-gray-500">
         <MapPin size={48} className="mb-4 text-gray-400" />
         <p className="text-lg">{t("playroom.noCoordinates")}</p>
@@ -265,10 +265,23 @@ export default function PlayroomDetailPage({ params }) {
   const [error, setError] = useState(null);
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
   const [isBannerVisible, setIsBannerVisible] = useState(false);
+  const [showMobileContact, setShowMobileContact] = useState(false);
+  const [reviewSlideIndex, setReviewSlideIndex] = useState(0);
+  const [swipeOffset, setSwipeOffset] = useState(0);
+  const [isSwiping, setIsSwiping] = useState(false);
+  const [reviewsPerSlide, setReviewsPerSlide] = useState(2);
   const hasFetchedRef = React.useRef(false);
   const isFetchingRef = React.useRef(false);
   const currentPlayroomIdRef = React.useRef(null);
   const bannerRef = React.useRef(null);
+  const reviewSliderRef = React.useRef(null);
+  const touchStartXRef = React.useRef(null);
+  const touchEndXRef = React.useRef(null);
+  const touchStartTimeRef = React.useRef(null);
+  const mouseStartXRef = React.useRef(null);
+  const mouseEndXRef = React.useRef(null);
+  const mouseStartTimeRef = React.useRef(null);
+  const sliderWidthRef = React.useRef(null);
   const { user } = useUser();
 
   // Clean ID parameter - remove any file extensions like .data
@@ -586,6 +599,223 @@ export default function PlayroomDetailPage({ params }) {
       setMobileImageIndex(0);
     }
   }, [playroom?.id]);
+
+  // Detect screen size for reviews per slide
+  useEffect(() => {
+    const updateReviewsPerSlide = () => {
+      // Mobile: 1 review per slide, Desktop (md and up): 2 reviews per slide
+      const newReviewsPerSlide = window.innerWidth < 768 ? 1 : 2;
+      setReviewsPerSlide(newReviewsPerSlide);
+      
+      // Recalculate total slides and ensure index is valid
+      if (playroom) {
+        const reviews = playroom.reviewsData && playroom.reviewsData.length > 0 
+          ? playroom.reviewsData 
+          : SAMPLE_REVIEWS;
+        const totalSlides = Math.ceil(reviews.length / newReviewsPerSlide);
+        // Reset slide index when reviews per slide changes, but ensure it's not out of bounds
+        setReviewSlideIndex((prev) => Math.min(prev, Math.max(0, totalSlides - 1)));
+      } else {
+        setReviewSlideIndex(0);
+      }
+    };
+
+    updateReviewsPerSlide();
+    window.addEventListener('resize', updateReviewsPerSlide);
+    
+    return () => {
+      window.removeEventListener('resize', updateReviewsPerSlide);
+    };
+  }, [playroom]);
+
+  // Ensure reviewSlideIndex is always within bounds when reviewsPerSlide or playroom changes
+  useEffect(() => {
+    if (playroom) {
+      const reviews = playroom.reviewsData && playroom.reviewsData.length > 0 
+        ? playroom.reviewsData 
+        : SAMPLE_REVIEWS;
+      const totalSlides = Math.ceil(reviews.length / reviewsPerSlide);
+      if (reviewSlideIndex >= totalSlides) {
+        setReviewSlideIndex(Math.max(0, totalSlides - 1));
+      }
+    }
+  }, [playroom, reviewsPerSlide, reviewSlideIndex]);
+
+  // Swipe handlers for review slider with free mode
+  const minSwipeDistance = 50;
+
+  // Shared function to calculate offset and bounds
+  const calculateOffset = (currentX, startX) => {
+    if (!startX || !sliderWidthRef.current) return 0;
+    
+    const diff = currentX - startX;
+    const offsetPercent = (diff / sliderWidthRef.current) * 100;
+    
+    const reviews = playroom?.reviewsData && playroom.reviewsData.length > 0 
+      ? playroom.reviewsData 
+      : SAMPLE_REVIEWS;
+    const totalSlides = Math.ceil(reviews.length / reviewsPerSlide);
+    
+    const currentSlideIndex = Math.min(reviewSlideIndex, Math.max(0, totalSlides - 1));
+    
+    let minOffset = currentSlideIndex >= totalSlides - 1 ? 0 : -100;
+    let maxOffset = currentSlideIndex <= 0 ? 0 : 100;
+    
+    let clampedOffset = Math.max(minOffset, Math.min(maxOffset, offsetPercent));
+    
+    // Add resistance when trying to swipe beyond bounds
+    if (offsetPercent < minOffset) {
+      const excess = minOffset - offsetPercent;
+      clampedOffset = minOffset - excess * 0.3;
+    } else if (offsetPercent > maxOffset) {
+      const excess = offsetPercent - maxOffset;
+      clampedOffset = maxOffset + excess * 0.3;
+    }
+    
+    return clampedOffset;
+  };
+
+  // Shared function to handle drag end
+  const handleDragEnd = (startX, endX, startTime) => {
+    if (!startX || !endX || !sliderWidthRef.current || !startTime) {
+      setIsSwiping(false);
+      setSwipeOffset(0);
+      return;
+    }
+    
+    const distance = endX - startX;
+    const distancePercent = Math.abs(distance / sliderWidthRef.current) * 100;
+    const timeElapsed = Date.now() - startTime;
+    const velocity = Math.abs(distance) / timeElapsed;
+    const isLeftDrag = distance < 0;
+    const isRightDrag = distance > 0;
+
+    const reviews = playroom?.reviewsData && playroom.reviewsData.length > 0 
+      ? playroom.reviewsData 
+      : SAMPLE_REVIEWS;
+    const totalSlides = Math.ceil(reviews.length / reviewsPerSlide);
+    
+    const fastDrag = velocity > 0.3;
+    const longDrag = distancePercent > 15;
+    const shouldSwitch = fastDrag || longDrag;
+    
+    if (shouldSwitch) {
+      if (isLeftDrag && reviewSlideIndex < totalSlides - 1) {
+        setReviewSlideIndex((prev) => Math.min(prev + 1, totalSlides - 1));
+      } else if (isRightDrag && reviewSlideIndex > 0) {
+        setReviewSlideIndex((prev) => Math.max(prev - 1, 0));
+      }
+    }
+    
+    setIsSwiping(false);
+    setSwipeOffset(0);
+  };
+
+  const onTouchStart = (e) => {
+    if (!reviewSliderRef.current) return;
+    touchEndXRef.current = null;
+    touchStartXRef.current = e.targetTouches[0].clientX;
+    touchStartTimeRef.current = Date.now();
+    setIsSwiping(true);
+    setSwipeOffset(0);
+    
+    // Get slider width
+    if (reviewSliderRef.current) {
+      sliderWidthRef.current = reviewSliderRef.current.offsetWidth;
+    }
+  };
+
+  const onTouchMove = (e) => {
+    if (!touchStartXRef.current || !sliderWidthRef.current) return;
+    
+    e.preventDefault();
+    
+    const currentX = e.targetTouches[0].clientX;
+    touchEndXRef.current = currentX;
+    
+    const clampedOffset = calculateOffset(currentX, touchStartXRef.current);
+    setSwipeOffset(clampedOffset);
+  };
+
+  const onTouchEnd = () => {
+    handleDragEnd(touchStartXRef.current, touchEndXRef.current, touchStartTimeRef.current);
+    touchStartXRef.current = null;
+    touchEndXRef.current = null;
+    touchStartTimeRef.current = null;
+  };
+
+  // Mouse drag handlers for desktop
+  const onMouseDown = (e) => {
+    if (!reviewSliderRef.current) return;
+    e.preventDefault();
+    mouseEndXRef.current = null;
+    mouseStartXRef.current = e.clientX;
+    mouseStartTimeRef.current = Date.now();
+    setIsSwiping(true);
+    setSwipeOffset(0);
+    
+    if (reviewSliderRef.current) {
+      sliderWidthRef.current = reviewSliderRef.current.offsetWidth;
+    }
+  };
+
+  const onMouseMove = (e) => {
+    if (!mouseStartXRef.current || !sliderWidthRef.current) return;
+    
+    const currentX = e.clientX;
+    mouseEndXRef.current = currentX;
+    
+    const clampedOffset = calculateOffset(currentX, mouseStartXRef.current);
+    setSwipeOffset(clampedOffset);
+  };
+
+  const onMouseUp = () => {
+    handleDragEnd(mouseStartXRef.current, mouseEndXRef.current, mouseStartTimeRef.current);
+    mouseStartXRef.current = null;
+    mouseEndXRef.current = null;
+    mouseStartTimeRef.current = null;
+  };
+
+  // Handle mouse leave to reset drag
+  const onMouseLeave = () => {
+    if (mouseStartXRef.current) {
+      handleDragEnd(mouseStartXRef.current, mouseEndXRef.current || mouseStartXRef.current, mouseStartTimeRef.current);
+      mouseStartXRef.current = null;
+      mouseEndXRef.current = null;
+      mouseStartTimeRef.current = null;
+    }
+  };
+
+  // Global mouse event listeners for drag outside element
+  useEffect(() => {
+    if (!isSwiping || !mouseStartXRef.current) return;
+
+    const handleGlobalMouseMove = (e) => {
+      if (mouseStartXRef.current && sliderWidthRef.current) {
+        const currentX = e.clientX;
+        mouseEndXRef.current = currentX;
+        const clampedOffset = calculateOffset(currentX, mouseStartXRef.current);
+        setSwipeOffset(clampedOffset);
+      }
+    };
+
+    const handleGlobalMouseUp = () => {
+      if (mouseStartXRef.current) {
+        handleDragEnd(mouseStartXRef.current, mouseEndXRef.current || mouseStartXRef.current, mouseStartTimeRef.current);
+        mouseStartXRef.current = null;
+        mouseEndXRef.current = null;
+        mouseStartTimeRef.current = null;
+      }
+    };
+
+    document.addEventListener('mousemove', handleGlobalMouseMove);
+    document.addEventListener('mouseup', handleGlobalMouseUp);
+
+    return () => {
+      document.removeEventListener('mousemove', handleGlobalMouseMove);
+      document.removeEventListener('mouseup', handleGlobalMouseUp);
+    };
+  }, [isSwiping]);
 
   // Track banner visibility on scroll
   useEffect(() => {
@@ -1051,8 +1281,13 @@ export default function PlayroomDetailPage({ params }) {
       )}
 
       <div className="max-w-7xl mx-auto px-6 py-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-16">
+          {/* Main Content */}
+          <div className="lg:col-span-2 space-y-8">
         {/* Title Section */}
         <div className="mb-6">
+              <div className="flex items-start justify-between gap-4 mb-2">
+                <div className="flex-1">
           <h1 className="text-3xl font-semibold text-gray-900 mb-2">
             {playroom.name}
           </h1>
@@ -1062,6 +1297,16 @@ export default function PlayroomDetailPage({ params }) {
             <span className="text-gray-500">({playroom.reviews} {t("common.labels.reviews")})</span>
             <span className="text-gray-500">•</span>
             <span className="text-gray-500 underline">{playroom.location?.replace(/, Montenegro$/, "").trim() || playroom.location}</span>
+                  </div>
+                </div>
+                {/* Mobile Contact Button */}
+                <button
+                  onClick={() => setShowMobileContact(true)}
+                  className="lg:hidden flex items-center gap-2 px-4 py-2 bg-[#FF5A5F] text-white rounded-lg font-medium hover:bg-[#E74C3C] transition-colors whitespace-nowrap"
+                >
+                  <Phone size={18} />
+                  <span>{t("playroom.contact")}</span>
+                </button>
           </div>
           
           {/* Admin Status Badge and Controls */}
@@ -1141,9 +1386,6 @@ export default function PlayroomDetailPage({ params }) {
           )}
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-16">
-          {/* Main Content */}
-          <div className="lg:col-span-2 space-y-8">
             {/* Host Info */}
             <div className="pb-8 border-b border-gray-200">
               <div className="flex items-center justify-between mb-4">
@@ -1167,16 +1409,43 @@ export default function PlayroomDetailPage({ params }) {
 
             {/* Reviews */}
             <div>
-              <div className="flex items-center space-x-2 mb-6">
+              <div className="flex items-center justify-between mb-6">
+                <div className="flex items-center space-x-2">
                 <Star size={20} className="text-black fill-current" />
                 <span className="text-xl font-semibold">
                   {playroom.rating} • {playroom.reviews} {t("common.labels.reviews")}
                 </span>
+                </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {(playroom.reviewsData && playroom.reviewsData.length > 0 ? playroom.reviewsData : SAMPLE_REVIEWS).map((review, index) => {
-                  // Handle both API review format and sample review format
+              {/* Reviews Slider */}
+              <div 
+                className="relative select-none cursor-grab active:cursor-grabbing"
+                ref={reviewSliderRef}
+                onTouchStart={onTouchStart}
+                onTouchMove={onTouchMove}
+                onTouchEnd={onTouchEnd}
+                onMouseDown={onMouseDown}
+                onMouseLeave={onMouseLeave}
+              >
+                <div className="overflow-hidden">
+                  <div 
+                    className={`flex ${!isSwiping ? 'transition-transform duration-300 ease-in-out' : ''}`}
+                    style={{ 
+                      transform: `translateX(calc(-${reviewSlideIndex * 100}% + ${swipeOffset}%))`,
+                      touchAction: 'pan-x',
+                      willChange: isSwiping ? 'transform' : 'auto'
+                    }}
+                  >
+                    {(() => {
+                      const reviews = playroom.reviewsData && playroom.reviewsData.length > 0 ? playroom.reviewsData : SAMPLE_REVIEWS;
+                      const slides = [];
+                      for (let i = 0; i < reviews.length; i += reviewsPerSlide) {
+                        slides.push(reviews.slice(i, i + reviewsPerSlide));
+                      }
+                      return slides.map((slideReviews, slideIndex) => (
+                        <div key={slideIndex} className="min-w-full grid grid-cols-1 md:grid-cols-2 gap-6">
+                          {slideReviews.map((review, index) => {
                   const reviewName = review.name || review.user_id || "Anonymous";
                   const reviewDate = review.date || (review.created_at ? new Date(review.created_at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : "Recently");
                   const reviewRating = review.rating || 5;
@@ -1207,46 +1476,53 @@ export default function PlayroomDetailPage({ params }) {
                   );
                 })}
               </div>
+                      ));
+                    })()}
             </div>
           </div>
 
-          {/* Booking Widget */}
+                {/* Pagination */}
+                {(() => {
+                  const reviews = playroom.reviewsData && playroom.reviewsData.length > 0 ? playroom.reviewsData : SAMPLE_REVIEWS;
+                  const totalSlides = Math.ceil(reviews.length / reviewsPerSlide);
+                  if (totalSlides <= 1) return null;
+                  
+                  return (
+                    <div className="flex items-center justify-center mt-6">
+                      {/* Pagination Dots */}
+                      <div className="flex items-center gap-2">
+                        {Array.from({ length: totalSlides }).map((_, index) => (
+                          <button
+                            key={index}
+                            onClick={() => setReviewSlideIndex(index)}
+                            className={`transition-all rounded-full ${
+                              index === reviewSlideIndex
+                                ? 'w-2.5 h-2.5 bg-[#FF5A5F]'
+                                : 'w-2 h-2 bg-gray-300 hover:bg-gray-400'
+                            }`}
+                            aria-label={`Go to slide ${index + 1}`}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })()}
+                </div>
+            </div>
+          </div>
+
+          {/* Price and Contact Widget */}
           <div className="lg:col-span-1">
-            <div className="border border-gray-300 rounded-xl p-6 shadow-xl sticky top-24">
+            <div className="border border-gray-300 rounded-xl p-6 shadow-xl lg:sticky lg:top-24">
+              {/* Price */}
               <div className="mb-6">
-                <span className="text-2xl font-semibold">
+                <span className="text-3xl font-semibold text-gray-900">
                   {playroom.price && playroom.price > 0 ? `€${playroom.price}` : t("common.labels.priceOnRequest")}
                 </span>
                 {playroom.price && playroom.price > 0 && (
-                  <span className="text-gray-600"> {t("common.labels.perHour")}</span>
+                  <span className="text-lg text-gray-600 font-normal"> {t("common.labels.perHour")}</span>
                 )}
               </div>
-
-              {/* Hours and Guests fields - commented out for now */}
-              {/* <div className="space-y-4 mb-6">
-                <div className="border border-gray-300 rounded-[0.4rem] p-3">
-                  <label className="block text-xs font-semibold text-gray-900 mb-1">
-                    {t("common.labels.hours")}
-                  </label>
-                  <select className="w-full text-sm border-0 p-0 focus:ring-0">
-                    <option>1 {t("common.labels.hour")}</option>
-                    <option>2 {t("common.labels.hoursPlural")}</option>
-                    <option>3 {t("common.labels.hoursPlural")}</option>
-                    <option>4 {t("common.labels.hoursPlural")}</option>
-                  </select>
-                </div>
-                <div className="border border-gray-300 rounded-[0.4rem] p-3">
-                  <label className="block text-xs font-semibold text-gray-900 mb-1">
-                    {t("common.labels.guests")}
-                  </label>
-                  <select className="w-full text-sm border-0 p-0 focus:ring-0">
-                    <option>1 {t("common.labels.guest")}</option>
-                    <option>2 {t("common.labels.guestsPlural")}</option>
-                    <option>3 {t("common.labels.guestsPlural")}</option>
-                    <option>4 {t("common.labels.guestsPlural")}</option>
-                  </select>
-                </div>
-              </div> */}
 
               {/* What this place offers */}
               <div className="border-t border-gray-200 pt-6 mb-6">
@@ -1268,8 +1544,8 @@ export default function PlayroomDetailPage({ params }) {
                 </div>
               </div>
 
-              {/* Contact Buttons */}
-              <div className="space-y-2 mb-6">
+              {/* Contact Buttons - Desktop Only */}
+              <div className="hidden lg:block space-y-2">
                 {playroom.phone && (
                   <>
                     {/* WhatsApp */}
@@ -1349,8 +1625,6 @@ export default function PlayroomDetailPage({ params }) {
                   </a>
                 )}
               </div>
-
-            
             </div>
           </div>
         </div>
@@ -1392,6 +1666,115 @@ export default function PlayroomDetailPage({ params }) {
           </div>
         </div>
       </div>
+
+      {/* Mobile Contact Modal */}
+      {showMobileContact && (
+        <div className="lg:hidden fixed inset-0 z-50 bg-black/50" onClick={() => setShowMobileContact(false)}>
+          <div className="absolute bottom-0 left-0 right-0 bg-white rounded-t-2xl shadow-lg max-h-[90vh] overflow-hidden" onClick={(e) => e.stopPropagation()}>
+            <div className="flex flex-col">
+              {/* Header */}
+              <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
+                <h2 className="text-lg font-semibold text-gray-900">{t("playroom.contact")}</h2>
+                <button
+                  onClick={() => setShowMobileContact(false)}
+                  className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+                  aria-label="Close contact"
+                >
+                  <X size={20} className="text-gray-600" />
+                </button>
+              </div>
+
+              {/* Contact Buttons */}
+              <div className="overflow-y-auto px-6 py-6 space-y-2">
+                {playroom.phone && (
+                  <>
+                    {/* WhatsApp */}
+                    <a
+                      href={`https://wa.me/${playroom.phone.replace(/[^0-9]/g, '')}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setShowMobileContact(false)}
+                      className="w-full flex items-center justify-center gap-2 bg-transparent border-2 border-gray-700 text-gray-700 py-3 rounded-[0.4rem] font-medium hover:bg-[#25D366] hover:text-white hover:border-[#25D366] transition-all"
+                    >
+                      <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" fill="currentColor"/>
+                      </svg>
+                      <span>WhatsApp</span>
+                    </a>
+                    
+                    {/* Viber */}
+                    <a
+                      href={`viber://chat?number=${playroom.phone.replace(/[^0-9]/g, '')}`}
+                      onClick={() => setShowMobileContact(false)}
+                      className="w-full flex items-center justify-center gap-2 bg-transparent border-2 border-gray-700 text-gray-700 py-3 rounded-[0.4rem] font-medium hover:bg-[#665CAC] hover:text-white hover:border-[#665CAC] transition-all"
+                    >
+                      <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M13.066 0C8.606 0 5.055 3.615 5.055 8.145c0 1.528.406 2.972 1.105 4.22L.057 24l11.89-6.09c1.248.699 2.692 1.105 4.22 1.105 4.46 0 8.011-3.615 8.011-8.145S17.526 0 13.066 0zm.02 14.305c-.305 0-.61-.046-.915-.137l-2.494-.682-2.494.682c-.305.091-.61.137-.915.137-1.676 0-3.048-1.372-3.048-3.048 0-1.676 1.372-3.048 3.048-3.048.305 0 .61.046.915.137l2.494.682 2.494-.682c.305-.091.61-.137.915-.137 1.676 0 3.048 1.372 3.048 3.048 0 1.676-1.372 3.048-3.048 3.048z" fill="currentColor"/>
+                      </svg>
+                      <span>Viber</span>
+                    </a>
+                    
+                    {/* Phone Call */}
+                    <a
+                      href={`tel:${playroom.phone}`}
+                      onClick={() => setShowMobileContact(false)}
+                      className="w-full flex items-center justify-center gap-2 bg-transparent border-2 border-gray-700 text-gray-700 py-3 rounded-[0.4rem] font-medium hover:bg-[#FF5A5F] hover:text-white hover:border-[#FF5A5F] transition-all"
+                    >
+                      <Phone size={20} />
+                      <span>{t("playroom.contact")}</span>
+                    </a>
+                  </>
+                )}
+                
+                {/* Email */}
+                {playroom.hostEmail && (
+                  <a
+                    href={`mailto:${playroom.hostEmail}?subject=${encodeURIComponent(t("playroom.contact") + " - " + playroom.name)}`}
+                    onClick={() => setShowMobileContact(false)}
+                    className="w-full flex items-center justify-center gap-2 bg-transparent border-2 border-gray-700 text-gray-700 py-3 rounded-[0.4rem] font-medium hover:bg-gray-700 hover:text-white hover:border-gray-700 transition-all"
+                  >
+                    <Mail size={20} />
+                    <span>Email</span>
+                  </a>
+                )}
+                
+                {/* Social Media */}
+                {playroom.instagramUrl && (
+                  <a
+                    href={playroom.instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => setShowMobileContact(false)}
+                    className="w-full flex items-center justify-center gap-2 bg-transparent border-2 border-gray-700 text-gray-700 py-3 rounded-[0.4rem] font-medium hover:bg-gradient-to-r hover:from-[#E4405F] hover:to-[#C13584] hover:text-white hover:border-[#E4405F] transition-all"
+                  >
+                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path fillRule="evenodd" d="M12.315 2c2.43 0 2.784.013 3.808.06 1.064.049 1.791.218 2.427.465a4.902 4.902 0 011.772 1.153 4.902 4.902 0 011.153 1.772c.247.636.416 1.363.465 2.427.048 1.024.06 1.379.06 3.808 0 2.43-.013 2.784-.06 3.808-.049 1.064-.218 1.791-.465 2.427a4.902 4.902 0 01-1.153 1.772 4.902 4.902 0 01-1.772 1.153c-.636.247-1.363.416-2.427.465-1.024.048-1.379.06-3.808.06-2.43 0-2.784-.013-3.808-.06-1.064-.049-1.791-.218-2.427-.465a4.902 4.902 0 01-1.772-1.153 4.902 4.902 0 01-1.153-1.772c-.247-.636-.416-1.363-.465-2.427-.047-1.024-.06-1.379-.06-3.808 0-2.43.013-2.784.06-3.808.049-1.064.218-1.791.465-2.427a4.902 4.902 0 011.153-1.772A4.902 4.902 0 015.45 2.525c.636-.247 1.363-.416 2.427-.465C9.901 2.013 10.256 2 12.315 2zm0-2a9.985 9.985 0 00-1.567.12C9.064.24 8.13.38 7.26.617a6.904 6.904 0 00-2.498 1.625A6.904 6.904 0 00.617 7.26C.38 8.13.24 9.064.12 10.748.04 11.8 0 12.156 0 12.315s.04.515.12 1.567c.12 1.684.26 2.618.497 3.488a6.904 6.904 0 001.625 2.498 6.904 6.904 0 002.498 1.625c.87.237 1.804.377 3.488.497 1.052.08 1.408.12 1.567.12s.515-.04 1.567-.12c1.684-.12 2.618-.26 3.488-.497a6.904 6.904 0 002.498-1.625 6.904 6.904 0 001.625-2.498c.237-.87.377-1.804.497-3.488.08-1.052.12-1.408.12-1.567s-.04-.515-.12-1.567c-.12-1.684-.26-2.618-.497-3.488a6.904 6.904 0 00-1.625-2.498A6.904 6.904 0 0018.74.617c-.87-.237-1.804-.377-3.488-.497C13.8.04 13.444 0 13.285 0h-.57z" clipRule="evenodd"/>
+                      <path fillRule="evenodd" d="M12.315 5.838a6.477 6.477 0 100 12.954 6.477 6.477 0 000-12.954zM8.23 12.315a4.085 4.085 0 118.17 0 4.085 4.085 0 01-8.17 0z" clipRule="evenodd"/>
+                      <path d="M16.714 5.285a1.532 1.532 0 11-3.064 0 1.532 1.532 0 013.064 0z"/>
+                    </svg>
+                    <span>Instagram</span>
+                  </a>
+                )}
+                
+                {playroom.facebookUrl && (
+                  <a
+                    href={playroom.facebookUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => setShowMobileContact(false)}
+                    className="w-full flex items-center justify-center gap-2 bg-transparent border-2 border-gray-700 text-gray-700 py-3 rounded-[0.4rem] font-medium hover:bg-[#1877F2] hover:text-white hover:border-[#1877F2] transition-all"
+                  >
+                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path fillRule="evenodd" d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" clipRule="evenodd"/>
+                    </svg>
+                    <span>Facebook</span>
+                  </a>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       <Footer />
     </div>

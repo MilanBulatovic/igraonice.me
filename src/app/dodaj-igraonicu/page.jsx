@@ -76,32 +76,32 @@ function AddressAutocompleteInner({ value, onChange, placeholder, disabled }) {
 
     let listener = null;
     try {
-      const autocompleteInstance = new places.Autocomplete(inputRef.current, {
-        fields: ['formatted_address', 'geometry'],
-        types: ['address'],
-        componentRestrictions: { country: 'me' }, // Restrict to Montenegro
-      });
+    const autocompleteInstance = new places.Autocomplete(inputRef.current, {
+      fields: ['formatted_address', 'geometry'],
+      types: ['address'],
+      componentRestrictions: { country: 'me' }, // Restrict to Montenegro
+    });
 
       listener = autocompleteInstance.addListener('place_changed', () => {
-        const place = autocompleteInstance.getPlace();
-        if (place.formatted_address && place.geometry?.location) {
-          const address = place.formatted_address;
-          const coordinates = {
-            lat: place.geometry.location.lat(),
-            lng: place.geometry.location.lng(),
-          };
+      const place = autocompleteInstance.getPlace();
+      if (place.formatted_address && place.geometry?.location) {
+        const address = place.formatted_address;
+        const coordinates = {
+          lat: place.geometry.location.lat(),
+          lng: place.geometry.location.lng(),
+        };
           
           // Update input value
-          if (inputRef.current) {
-            inputRef.current.value = address;
-          }
+        if (inputRef.current) {
+          inputRef.current.value = address;
+        }
           
           // Update form state - mapa će se automatski ažurirati
-          onChange(address, coordinates);
-        }
-      });
+        onChange(address, coordinates);
+      }
+    });
 
-      autocompleteRef.current = autocompleteInstance;
+    autocompleteRef.current = autocompleteInstance;
     } catch (error) {
       console.error('[Places Autocomplete] Error creating autocomplete:', error);
       console.error('[Places Autocomplete] Make sure Places API is enabled in Google Cloud Console.');
@@ -178,9 +178,9 @@ function LocationMap({ coordinates, address }) {
       </div>
     );
   }
-
+  
   if (!apiKey) {
-    return (
+  return (
       <div className="w-full h-64 rounded-[0.4rem] overflow-hidden border border-gray-300 flex items-center justify-center bg-gray-100">
         <p className="text-gray-500 text-sm">{t("common.messages.googleMapsApiKeyNotConfigured")}</p>
       </div>
