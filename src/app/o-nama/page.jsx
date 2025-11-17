@@ -103,46 +103,40 @@ export default function AboutPage() {
           <div className="prose prose-lg max-w-none">
             <section className="mb-8">
               <h2 className="text-3xl font-semibold text-gray-900 mb-6">
-                {t("about.subtitle")}
+                Sve igraonice na jednom mjestu
               </h2>
             </section>
 
             <section className="mb-8">
-              <p className="text-gray-700 leading-relaxed text-lg mb-4">
-                {t("about.paragraph1.part1")}
-              </p>
-              <p className="text-gray-900 leading-relaxed text-xl font-semibold mb-4">
-                {t("about.paragraph1.brand")}
+              <p className="text-gray-700 leading-relaxed text-lg mb-6">
+                Traženje igraonice može izgledati različito za svakog roditelja – ali jedno je sigurno: lutanje po pet različitih aplikacija, direktorijuma i društvenih mreža je frustrirajuće i gubi se vrijeme.
               </p>
             </section>
 
             <section className="mb-8">
-              <p className="text-gray-700 leading-relaxed text-lg mb-4">
-                {t("about.paragraph2.content")}
+              <p className="text-gray-700 leading-relaxed text-lg mb-6">
+                <strong>Igraonice.me</strong> rješava to jednom jednostavnom logikom – sve igraonice u Crnoj Gori na jednom mjestu. Adrese, kontakti, sadržaji, rođendaonice – pregledno i brzo. Nema skitanja, nema frustracija, samo par klikova do potrebne informacije.
               </p>
             </section>
 
             <section className="mb-8">
-              <p className="text-gray-700 leading-relaxed text-lg mb-4">
-                {t("about.paragraph3.part1")}
-              </p>
-              <p className="text-gray-900 leading-relaxed text-xl font-semibold mb-4">
-                {t("about.paragraph3.brand")}
+              <p className="text-gray-700 leading-relaxed text-lg mb-6">
+                Za roditelje znači manje gubljenja vremena i manje stresa. Za igraonice znači vidljivost, priliku da pokažu šta nude i više posjeta. Dodaj svoju igraonicu i postani dio platforme koja olakšava svima.
               </p>
             </section>
 
             <section className="mb-8 flex flex-col sm:flex-row gap-4">
               <button
-                onClick={() => navigate("/")}
+                onClick={() => navigate("/dodaj-igraonicu")}
                 className="bg-[#FF5A5F] text-white px-6 py-3 rounded-lg font-medium hover:bg-[#E74C3C] transition-colors"
               >
-                {t("about.cta.viewList")}
+                Dodaj igraonicu
               </button>
               <button
                 onClick={() => navigate("/")}
                 className="bg-white border-2 border-[#FF5A5F] text-[#FF5A5F] px-6 py-3 rounded-lg font-medium hover:bg-[#FF5A5F]/5 transition-colors"
               >
-                {t("about.cta.findNearest")}
+                Pogledaj sve igraonice
               </button>
             </section>
           </div>

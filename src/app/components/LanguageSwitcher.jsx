@@ -11,6 +11,8 @@ export default function LanguageSwitcher() {
     setLanguage(language === 'sr' ? 'en' : 'sr');
   };
 
+  const displayLabel = language === 'sr' ? 'CG' : 'EN';
+
   return (
     <button
       onClick={toggleLanguage}
@@ -18,7 +20,7 @@ export default function LanguageSwitcher() {
       title={language === 'sr' ? 'Switch to English' : 'Prebaci na srpski'}
     >
       <Globe size={18} />
-      <span className="uppercase">{language}</span>
+      <span>{displayLabel}</span>
     </button>
   );
 }

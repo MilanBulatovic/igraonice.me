@@ -749,7 +749,7 @@ export default function PlayroomsPage() {
               </button>
 
               {/* Mobile View Mode Toggle */}
-              <div className="md:hidden flex items-center border border-gray-300 rounded-xl">
+              <div className="md:hidden flex items-center border border-gray-300 rounded-xl overflow-hidden">
                 <button
                   onClick={() => setViewMode("grid")}
                   className={`p-2 text-sm font-medium transition-colors ${
@@ -769,7 +769,7 @@ export default function PlayroomsPage() {
               </div>
 
               {/* Desktop View Mode Toggle */}
-              <div className="hidden md:flex items-center border border-gray-300 rounded-xl">
+              <div className="hidden md:flex items-center border border-gray-300 rounded-xl overflow-hidden">
                 <button
                   onClick={() => setViewMode("grid")}
                   className={`p-2 text-sm font-medium transition-colors ${

@@ -90,11 +90,13 @@ function AddressAutocompleteInner({ value, onChange, placeholder, disabled }) {
             lat: place.geometry.location.lat(),
             lng: place.geometry.location.lng(),
           };
-          // Update input value directly
+          
+          // Update input value
           if (inputRef.current) {
             inputRef.current.value = address;
           }
-          // Call onChange to update form state
+          
+          // Update form state - mapa će se automatski ažurirati
           onChange(address, coordinates);
         }
       });
@@ -119,8 +121,7 @@ function AddressAutocompleteInner({ value, onChange, placeholder, disabled }) {
     <input
       ref={inputRef}
       type="text"
-      value={value}
-      onChange={(e) => onChange(e.target.value, null)}
+      defaultValue={value || ''}
       placeholder={placeholder}
       className="w-full rounded-[0.4rem] border border-gray-300 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
       required
@@ -131,11 +132,15 @@ function AddressAutocompleteInner({ value, onChange, placeholder, disabled }) {
 
 // Map component to show selected location
 function LocationMap({ coordinates, address }) {
+  // All hooks must be called before any conditional returns
   const [mapCenter, setMapCenter] = React.useState(
     coordinates && coordinates.lat && coordinates.lng 
       ? { lat: parseFloat(coordinates.lat), lng: parseFloat(coordinates.lng) }
       : { lat: 42.4304, lng: 18.7717 }
   );
+
+  const apiKey = import.meta.env.VITE_PUBLIC_GOOGLE_MAPS_API_KEY;
+  const { t } = useTranslation();
 
   React.useEffect(() => {
     if (coordinates && coordinates.lat && coordinates.lng) {
@@ -145,6 +150,7 @@ function LocationMap({ coordinates, address }) {
     }
   }, [coordinates]);
 
+  // Now we can do conditional returns after all hooks
   if (!coordinates || !coordinates.lat || !coordinates.lng) {
     // If address is provided but no coordinates, show link to Google Maps
     if (address && address.trim()) {
@@ -173,21 +179,18 @@ function LocationMap({ coordinates, address }) {
     );
   }
 
-  // Convert to numbers to ensure proper format
-  const lat = parseFloat(coordinates.lat);
-  const lng = parseFloat(coordinates.lng);
-  const position = { lat, lng };
-
-  const apiKey = import.meta.env.VITE_PUBLIC_GOOGLE_MAPS_API_KEY;
-  const { t } = useTranslation();
-  
   if (!apiKey) {
-  return (
+    return (
       <div className="w-full h-64 rounded-[0.4rem] overflow-hidden border border-gray-300 flex items-center justify-center bg-gray-100">
         <p className="text-gray-500 text-sm">{t("common.messages.googleMapsApiKeyNotConfigured")}</p>
       </div>
     );
   }
+
+  // Convert to numbers to ensure proper format
+  const lat = parseFloat(coordinates.lat);
+  const lng = parseFloat(coordinates.lng);
+  const position = { lat, lng };
   
   return (
     <APIProvider apiKey={apiKey}>
