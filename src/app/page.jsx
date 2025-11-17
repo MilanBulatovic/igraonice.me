@@ -18,6 +18,7 @@ import Header from "./components/Header";
 import Footer from "./components/Footer";
 import { showSuccessToast } from "@/utils/toast.jsx";
 import { PlayroomCardSkeleton } from "./components/SkeletonLoader";
+import PlayroomCard from "./components/PlayroomCard";
 import useFavorites from "@/utils/useFavorites";
 import { getOptimizedImageUrl } from "@/utils/imageOptimization";
 import { useTranslation } from "@/i18n/useTranslation";
@@ -287,7 +288,7 @@ export default function PlayroomsPage() {
       });
       
       if (selectedCity && selectedCity !== 'all') {
-        queryParams.append('location', `${selectedCity}, Montenegro`);
+        queryParams.append('location', selectedCity);
       }
       
       if (selectedNeighborhood && selectedNeighborhood !== 'all') {
@@ -850,87 +851,18 @@ export default function PlayroomsPage() {
                       </div>
                     ) : (
                       filteredPlayrooms.map((playroom) => (
-              <div
-                key={playroom.id}
-                className="group cursor-pointer"
-                onClick={() => navigateToDetails(playroom.id)}
-              >
-                <div className="relative mb-3">
-                  <div className="aspect-square rounded-xl overflow-hidden bg-gray-200">
-                    {playroom.image ? (
-                      playroom.isFirstVideo ? (
-                        <div className="relative w-full h-full">
-                          <video
-                            src={playroom.image}
-                            poster={playroom.videoThumbnail || undefined}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                            muted
-                            playsInline
-                            preload="metadata"
-                          />
-                          {/* Play icon overlay */}
-                          <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
-                            <div className="bg-black/50 rounded-full p-2 backdrop-blur-sm">
-                              <Play size={20} className="text-white fill-white ml-0.5" />
-                            </div>
-                          </div>
-                        </div>
-                      ) : (
-                        <img
-                          src={playroom.image}
-                          alt={playroom.name}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                          loading="lazy"
+                        <PlayroomCard
+                          key={playroom.id}
+                          playroom={{
+                            ...playroom,
+                            image: playroom.image,
+                            firstImage: playroom.image,
+                            isFirstVideo: playroom.isFirstVideo,
+                          }}
+                          onClick={() => navigateToDetails(playroom.id)}
+                          onFavoriteToggle={() => toggleFavorite(playroom.id)}
+                          isFavorite={isFavorite(playroom.id)}
                         />
-                      )
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-gray-400">
-                        <span>{t("playroom.noImage")}</span>
-                      </div>
-                    )}
-                  </div>
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      toggleFavorite(playroom.id);
-                    }}
-                    className="absolute top-3 right-3 p-2 hover:scale-110 transition-transform"
-                  >
-                    <Heart
-                      size={24}
-                                className={`${isFavorite(playroom.id) ? "fill-red-500 text-red-500" : "fill-white/70 text-white stroke-2"} drop-shadow-sm`}
-                    />
-                  </button>
-                </div>
-
-                <div className="space-y-1">
-                  <div className="flex items-center justify-between">
-                              <p className="text-sm font-semibold text-gray-900 truncate pr-2">
-                      {playroom.name}
-                    </p>
-                    <div className="flex items-center space-x-1">
-                      <Star size={12} className="text-black fill-current" />
-                      <span className="text-sm font-medium">
-                        {playroom.rating.toFixed(2)}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-1.5">
-                    <MapPin size={14} className="text-gray-500 flex-shrink-0" />
-                    <p className="text-sm text-gray-600">{playroom.distance}</p>
-                  </div>
-
-                  <div className="pt-1">
-                    <span className="text-sm font-semibold text-gray-900">
-                      {playroom.price && playroom.price > 0 ? `€${playroom.price}` : t("common.labels.priceOnRequest")}
-                    </span>
-                    {playroom.price && playroom.price > 0 && (
-                    <span className="text-sm text-gray-600"> {t("common.labels.perHour")}</span>
-                    )}
-                  </div>
-                </div>
-              </div>
                       ))
                     )}
                   </div>

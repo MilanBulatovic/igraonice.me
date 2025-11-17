@@ -513,8 +513,7 @@ export default function HostPage() {
       !formData.description ||
       !formData.ageRange ||
       !formData.capacity ||
-      !formData.hostName ||
-      imageFiles.length === 0
+      !formData.hostName
     ) {
       setError(t("common.messages.error"));
       setIsSubmitting(false);
@@ -652,17 +651,20 @@ export default function HostPage() {
         }
       }
 
-      if (uploadError || uploadedImageUrls.length !== imageFiles.length) {
-        const errorMsg = uploadError || `Failed to upload ${imageFiles.length - uploadedImageUrls.length} file(s). Please try again.`;
-        setError(errorMsg);
-        showErrorToast(errorMsg);
-        setIsSubmitting(false);
-        setUploadProgress(0);
-        return;
+      // Only validate upload errors if there were files to upload
+      if (imageFiles.length > 0) {
+        if (uploadError || uploadedImageUrls.length !== imageFiles.length) {
+          const errorMsg = uploadError || `Failed to upload ${imageFiles.length - uploadedImageUrls.length} file(s). Please try again.`;
+          setError(errorMsg);
+          showErrorToast(errorMsg);
+          setIsSubmitting(false);
+          setUploadProgress(0);
+          return;
+        }
+        
+        // Set progress to 100% after all uploads complete
+        setUploadProgress(100);
       }
-      
-      // Set progress to 100% after all uploads complete
-      setUploadProgress(100);
     } catch (error) {
       console.error('[Host] Upload error:', error);
       setError(t("host.errors.uploadFailed"));

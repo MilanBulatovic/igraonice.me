@@ -270,11 +270,14 @@ export default function PlayroomDetailPage({ params }) {
   const [swipeOffset, setSwipeOffset] = useState(0);
   const [isSwiping, setIsSwiping] = useState(false);
   const [reviewsPerSlide, setReviewsPerSlide] = useState(2);
+  const [imageSwipeOffset, setImageSwipeOffset] = useState(0);
+  const [isImageSwiping, setIsImageSwiping] = useState(false);
   const hasFetchedRef = React.useRef(false);
   const isFetchingRef = React.useRef(false);
   const currentPlayroomIdRef = React.useRef(null);
   const bannerRef = React.useRef(null);
   const reviewSliderRef = React.useRef(null);
+  const imageSliderRef = React.useRef(null);
   const touchStartXRef = React.useRef(null);
   const touchEndXRef = React.useRef(null);
   const touchStartTimeRef = React.useRef(null);
@@ -282,6 +285,13 @@ export default function PlayroomDetailPage({ params }) {
   const mouseEndXRef = React.useRef(null);
   const mouseStartTimeRef = React.useRef(null);
   const sliderWidthRef = React.useRef(null);
+  const imageTouchStartXRef = React.useRef(null);
+  const imageTouchEndXRef = React.useRef(null);
+  const imageTouchStartTimeRef = React.useRef(null);
+  const imageMouseStartXRef = React.useRef(null);
+  const imageMouseEndXRef = React.useRef(null);
+  const imageMouseStartTimeRef = React.useRef(null);
+  const imageSliderWidthRef = React.useRef(null);
   const { user } = useUser();
 
   // Clean ID parameter - remove any file extensions like .data
@@ -817,6 +827,174 @@ export default function PlayroomDetailPage({ params }) {
     };
   }, [isSwiping]);
 
+  // Image slider swipe handlers
+  const calculateImageOffset = useCallback((currentX, startX) => {
+    if (!startX || !imageSliderWidthRef.current) return 0;
+    
+    const diff = currentX - startX;
+    const offsetPercent = (diff / imageSliderWidthRef.current) * 100;
+    
+    if (!playroom || !playroom.images) return 0;
+    const totalImages = playroom.images.length;
+    const currentImageIndex = Math.min(mobileImageIndex, Math.max(0, totalImages - 1));
+    
+    let minOffset = currentImageIndex >= totalImages - 1 ? 0 : -100;
+    let maxOffset = currentImageIndex <= 0 ? 0 : 100;
+    
+    let clampedOffset = Math.max(minOffset, Math.min(maxOffset, offsetPercent));
+    
+    // Add resistance when trying to swipe beyond bounds
+    if (offsetPercent < minOffset) {
+      const excess = minOffset - offsetPercent;
+      clampedOffset = minOffset - excess * 0.3;
+    } else if (offsetPercent > maxOffset) {
+      const excess = offsetPercent - maxOffset;
+      clampedOffset = maxOffset + excess * 0.3;
+    }
+    
+    return clampedOffset;
+  }, [playroom, mobileImageIndex]);
+
+  const handleImageDragEnd = useCallback((startX, endX, startTime) => {
+    if (!startX || !endX || !imageSliderWidthRef.current || !startTime) {
+      setIsImageSwiping(false);
+      setImageSwipeOffset(0);
+      return;
+    }
+    
+    const distance = endX - startX;
+    const distancePercent = Math.abs(distance / imageSliderWidthRef.current) * 100;
+    const timeElapsed = Date.now() - startTime;
+    const velocity = Math.abs(distance) / timeElapsed;
+    const isLeftDrag = distance < 0;
+    const isRightDrag = distance > 0;
+
+    if (!playroom || !playroom.images) {
+      setIsImageSwiping(false);
+      setImageSwipeOffset(0);
+      return;
+    }
+    
+    const totalImages = playroom.images.length;
+    const fastDrag = velocity > 0.3;
+    const longDrag = distancePercent > 15;
+    const shouldSwitch = fastDrag || longDrag;
+    
+    if (shouldSwitch) {
+      if (isLeftDrag && mobileImageIndex < totalImages - 1) {
+        setMobileImageIndex((prev) => Math.min(prev + 1, totalImages - 1));
+      } else if (isRightDrag && mobileImageIndex > 0) {
+        setMobileImageIndex((prev) => Math.max(prev - 1, 0));
+      }
+    }
+    
+    setIsImageSwiping(false);
+    setImageSwipeOffset(0);
+  }, [playroom, mobileImageIndex]);
+
+  const onImageTouchStart = (e) => {
+    if (!imageSliderRef.current) return;
+    imageTouchEndXRef.current = null;
+    imageTouchStartXRef.current = e.targetTouches[0].clientX;
+    imageTouchStartTimeRef.current = Date.now();
+    setIsImageSwiping(true);
+    setImageSwipeOffset(0);
+    
+    if (imageSliderRef.current) {
+      imageSliderWidthRef.current = imageSliderRef.current.offsetWidth;
+    }
+  };
+
+  const onImageTouchMove = (e) => {
+    if (!imageTouchStartXRef.current || !imageSliderWidthRef.current) return;
+    
+    e.preventDefault();
+    
+    const currentX = e.targetTouches[0].clientX;
+    imageTouchEndXRef.current = currentX;
+    
+    const clampedOffset = calculateImageOffset(currentX, imageTouchStartXRef.current);
+    setImageSwipeOffset(clampedOffset);
+  };
+
+  const onImageTouchEnd = () => {
+    handleImageDragEnd(imageTouchStartXRef.current, imageTouchEndXRef.current, imageTouchStartTimeRef.current);
+    imageTouchStartXRef.current = null;
+    imageTouchEndXRef.current = null;
+    imageTouchStartTimeRef.current = null;
+  };
+
+  const onImageMouseDown = (e) => {
+    if (!imageSliderRef.current) return;
+    e.preventDefault();
+    imageMouseEndXRef.current = null;
+    imageMouseStartXRef.current = e.clientX;
+    imageMouseStartTimeRef.current = Date.now();
+    setIsImageSwiping(true);
+    setImageSwipeOffset(0);
+    
+    if (imageSliderRef.current) {
+      imageSliderWidthRef.current = imageSliderRef.current.offsetWidth;
+    }
+  };
+
+  const onImageMouseMove = (e) => {
+    if (!imageMouseStartXRef.current || !imageSliderWidthRef.current) return;
+    
+    const currentX = e.clientX;
+    imageMouseEndXRef.current = currentX;
+    
+    const clampedOffset = calculateImageOffset(currentX, imageMouseStartXRef.current);
+    setImageSwipeOffset(clampedOffset);
+  };
+
+  const onImageMouseUp = () => {
+    handleImageDragEnd(imageMouseStartXRef.current, imageMouseEndXRef.current, imageMouseStartTimeRef.current);
+    imageMouseStartXRef.current = null;
+    imageMouseEndXRef.current = null;
+    imageMouseStartTimeRef.current = null;
+  };
+
+  const onImageMouseLeave = () => {
+    if (imageMouseStartXRef.current) {
+      handleImageDragEnd(imageMouseStartXRef.current, imageMouseEndXRef.current || imageMouseStartXRef.current, imageMouseStartTimeRef.current);
+      imageMouseStartXRef.current = null;
+      imageMouseEndXRef.current = null;
+      imageMouseStartTimeRef.current = null;
+    }
+  };
+
+  // Global mouse event listeners for image slider drag outside element
+  useEffect(() => {
+    if (!isImageSwiping || !imageMouseStartXRef.current) return;
+
+    const handleGlobalMouseMove = (e) => {
+      if (imageMouseStartXRef.current && imageSliderWidthRef.current) {
+        const currentX = e.clientX;
+        imageMouseEndXRef.current = currentX;
+        const clampedOffset = calculateImageOffset(currentX, imageMouseStartXRef.current);
+        setImageSwipeOffset(clampedOffset);
+      }
+    };
+
+    const handleGlobalMouseUp = () => {
+      if (imageMouseStartXRef.current) {
+        handleImageDragEnd(imageMouseStartXRef.current, imageMouseEndXRef.current || imageMouseStartXRef.current, imageMouseStartTimeRef.current);
+        imageMouseStartXRef.current = null;
+        imageMouseEndXRef.current = null;
+        imageMouseStartTimeRef.current = null;
+      }
+    };
+
+    document.addEventListener('mousemove', handleGlobalMouseMove);
+    document.addEventListener('mouseup', handleGlobalMouseUp);
+
+    return () => {
+      document.removeEventListener('mousemove', handleGlobalMouseMove);
+      document.removeEventListener('mouseup', handleGlobalMouseUp);
+    };
+  }, [isImageSwiping, calculateImageOffset, handleImageDragEnd]);
+
   // Track banner visibility on scroll
   useEffect(() => {
     const handleScroll = () => {
@@ -1165,17 +1343,39 @@ export default function PlayroomDetailPage({ params }) {
           </div>
 
           {/* Mobile Slider Layout */}
-          <div className="md:hidden relative">
-            <div className="relative w-full" style={{ height: "400px" }}>
-              {/* Images/Videos with fade transition */}
+          <div 
+            className="md:hidden relative select-none cursor-grab active:cursor-grabbing"
+            ref={imageSliderRef}
+            onTouchStart={onImageTouchStart}
+            onTouchMove={onImageTouchMove}
+            onTouchEnd={onImageTouchEnd}
+            onMouseDown={onImageMouseDown}
+            onMouseMove={onImageMouseMove}
+            onMouseUp={onImageMouseUp}
+            onMouseLeave={onImageMouseLeave}
+            style={{ touchAction: 'pan-x', willChange: isImageSwiping ? 'transform' : 'auto' }}
+          >
+            <div 
+              className="relative w-full overflow-hidden" 
+              style={{ 
+                height: "400px"
+              }}
+            >
+              {/* Images/Videos with swipe transition */}
+              <div
+                className="flex h-full"
+                style={{
+                  transform: `translateX(calc(-${mobileImageIndex * 100}% + ${imageSwipeOffset}%))`,
+                  transition: isImageSwiping ? 'none' : 'transform 0.3s ease-out',
+                  willChange: isImageSwiping ? 'transform' : 'auto'
+                }}
+              >
               {playroom.images.map((image, index) => {
                 const isVideo = isVideoUrl(image);
                 return (
                   <div
                     key={index}
-                    className={`absolute inset-0 transition-opacity duration-300 ${
-                      index === mobileImageIndex ? 'opacity-100 z-10' : 'opacity-0 z-0'
-                    }`}
+                    className="flex-shrink-0 w-full h-full relative"
                   >
                     {isVideo ? (
                       <>
@@ -1217,12 +1417,18 @@ export default function PlayroomDetailPage({ params }) {
                   </div>
                 );
               })}
+              </div>
 
               {/* Navigation Buttons - Left */}
               {playroom.images.length > 1 && (
                 <>
                   <button
-                    onClick={prevMobileImage}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      prevMobileImage();
+                    }}
+                    onMouseDown={(e) => e.stopPropagation()}
+                    onTouchStart={(e) => e.stopPropagation()}
                     className="absolute left-4 top-1/2 -translate-y-1/2 z-20 bg-white rounded-full p-2 shadow-lg hover:shadow-xl transition-all hover:scale-110"
                     aria-label="Previous image"
                   >
@@ -1231,7 +1437,12 @@ export default function PlayroomDetailPage({ params }) {
 
                   {/* Navigation Buttons - Right */}
                   <button
-                    onClick={nextMobileImage}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      nextMobileImage();
+                    }}
+                    onMouseDown={(e) => e.stopPropagation()}
+                    onTouchStart={(e) => e.stopPropagation()}
                     className="absolute right-4 top-1/2 -translate-y-1/2 z-20 bg-white rounded-full p-2 shadow-lg hover:shadow-xl transition-all hover:scale-110"
                     aria-label="Next image"
                   >
@@ -1242,11 +1453,16 @@ export default function PlayroomDetailPage({ params }) {
 
               {/* Dots Indicator */}
               {playroom.images.length > 1 && (
-                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex gap-2">
+                <div 
+                  className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex gap-2"
+                  onMouseDown={(e) => e.stopPropagation()}
+                  onTouchStart={(e) => e.stopPropagation()}
+                >
                   {playroom.images.map((_, index) => (
                     <button
                       key={index}
-                      onClick={() => {
+                      onClick={(e) => {
+                        e.stopPropagation();
                         setIsTransitioning(true);
                         setMobileImageIndex(index);
                         setTimeout(() => setIsTransitioning(false), 300);
@@ -1273,10 +1489,35 @@ export default function PlayroomDetailPage({ params }) {
         </div>
       )}
       
-      {/* Fallback if no images */}
+      {/* Fixed Layout if no images */}
       {playroom && (!playroom.images || playroom.images.length === 0) && (
-        <div className="w-full h-[500px] md:h-[500px] bg-gray-200 flex items-center justify-center">
-          <p className="text-gray-500">{t("playroom.noImage")}</p>
+        <div className="w-full mb-8" ref={bannerRef}>
+          {/* Desktop Grid Layout */}
+          <div className="hidden md:block">
+            <div className="grid grid-cols-2 gap-2 rounded-none" style={{ height: "80vh" }}>
+              {/* Left side - Full height main image */}
+              <div className="relative overflow-hidden rounded-lg h-full w-full bg-gray-200">
+              </div>
+              
+              {/* Right side - 2x2 grid for 4 smaller images */}
+              <div className="grid grid-cols-2 gap-2 h-full">
+                <div className="relative overflow-hidden rounded-lg bg-gray-200" style={{ height: "calc((80vh - 0.5rem) / 2)" }}>
+                </div>
+                <div className="relative overflow-hidden rounded-lg bg-gray-200" style={{ height: "calc((80vh - 0.5rem) / 2)" }}>
+                </div>
+                <div className="relative overflow-hidden rounded-lg bg-gray-200" style={{ height: "calc((80vh - 0.5rem) / 2)" }}>
+                </div>
+                <div className="relative overflow-hidden rounded-lg bg-gray-200" style={{ height: "calc((80vh - 0.5rem) / 2)" }}>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Mobile Slider */}
+          <div className="md:hidden relative">
+            <div className="relative w-full bg-gray-200 rounded-xl" style={{ height: "400px" }}>
+            </div>
+          </div>
         </div>
       )}
 
@@ -1284,30 +1525,31 @@ export default function PlayroomDetailPage({ params }) {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-16">
           {/* Main Content */}
           <div className="lg:col-span-2 space-y-8">
-        {/* Title Section */}
-        <div className="mb-6">
-              <div className="flex items-start justify-between gap-4 mb-2">
-                <div className="flex-1">
-          <h1 className="text-3xl font-semibold text-gray-900 mb-2">
-            {playroom.name}
-          </h1>
-          <div className="flex items-center space-x-1 text-sm mb-2">
-            <Star size={14} className="text-black fill-current" />
-            <span className="font-medium">{playroom.rating}</span>
-            <span className="text-gray-500">({playroom.reviews} {t("common.labels.reviews")})</span>
-            <span className="text-gray-500">•</span>
-            <span className="text-gray-500 underline">{playroom.location?.replace(/, Montenegro$/, "").trim() || playroom.location}</span>
-                  </div>
-                </div>
+          {/* Title Section */}
+          <div className="mb-6">
+                <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4 mb-2">
+                  <div className="flex-1">
+            <h1 className="text-3xl font-semibold text-gray-900 mb-2">
+              {playroom.name}
+            </h1>
+        
+          </div>
                 {/* Mobile Contact Button */}
                 <button
                   onClick={() => setShowMobileContact(true)}
-                  className="lg:hidden flex items-center gap-2 px-4 py-2 bg-[#FF5A5F] text-white rounded-lg font-medium hover:bg-[#E74C3C] transition-colors whitespace-nowrap"
+                  className="lg:hidden inline-flex items-center gap-2 px-4 py-2 bg-[#FF5A5F] text-white rounded-lg font-medium hover:bg-[#E74C3C] transition-colors whitespace-nowrap w-fit"
                 >
                   <Phone size={18} />
                   <span>{t("playroom.contact")}</span>
                 </button>
           </div>
+          <div className="flex items-center space-x-1 text-sm mb-2">
+                <Star size={14} className="text-black fill-current" />
+                <span className="font-medium">{playroom.rating}</span>
+                <span className="text-gray-500">({playroom.reviews} {t("common.labels.reviews")})</span>
+                <span className="text-gray-500">•</span>
+                <span className="text-gray-500 underline">{playroom.location?.replace(/, Montenegro$/, "").trim() || playroom.location}</span>
+            </div>
           
           {/* Admin Status Badge and Controls */}
           {user?.isAdmin && (
@@ -1631,8 +1873,8 @@ export default function PlayroomDetailPage({ params }) {
 
         {/* Location */}
         <div className="mt-16 pt-8 border-t border-gray-200">
-          <div className="flex items-center justify-between mb-6">
-            <div>
+          <div className="flex flex-col md:flex-row md:items-center gap-4 mb-6">
+            <div className="flex-1">
               <h3 className="text-2xl font-semibold text-gray-900 mb-2">
                 {t("playroom.location")}
               </h3>
@@ -1649,7 +1891,7 @@ export default function PlayroomDetailPage({ params }) {
                 href={`https://www.google.com/maps?q=${playroom.coordinates.lat},${playroom.coordinates.lng}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center space-x-2 px-4 py-2 bg-[#FF5A5F] text-white rounded-lg hover:bg-[#E74C3C] transition-colors"
+                className="inline-flex items-center space-x-2 px-4 py-2 bg-[#FF5A5F] text-white rounded-lg hover:bg-[#E74C3C] transition-colors whitespace-nowrap w-fit md:ml-auto"
               >
                 <MapPin size={18} />
                 <span className="text-sm font-medium">{t("playroom.openInMaps")}</span>

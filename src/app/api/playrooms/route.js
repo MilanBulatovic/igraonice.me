@@ -38,7 +38,7 @@ export async function GET(request) {
             SELECT p.*
             FROM playrooms p
             WHERE p.status = ANY(${statuses}) 
-              AND p.location = ${location}
+              AND (p.location = ${location} OR p.location = ${location + ', Montenegro'} OR p.location LIKE ${location + ',%'})
               AND p.neighborhood = ${neighborhood}
               AND (
                 p.name ILIKE ${searchTerm} OR 
@@ -82,7 +82,7 @@ export async function GET(request) {
             SELECT p.*
             FROM playrooms p
             WHERE p.status = ANY(${statuses}) 
-              AND p.location = ${location}
+              AND (p.location = ${location} OR p.location = ${location + ', Montenegro'} OR p.location LIKE ${location + ',%'})
               AND p.neighborhood = ${neighborhood}
               AND (
                 p.name ILIKE ${searchTerm} OR 
@@ -130,7 +130,7 @@ export async function GET(request) {
             SELECT p.*
             FROM playrooms p
             WHERE p.status = ANY(${statuses}) 
-              AND p.location = ${location}
+              AND (p.location = ${location} OR p.location = ${location + ', Montenegro'} OR p.location LIKE ${location + ',%'})
               AND p.neighborhood = ${neighborhood}
               AND p.coordinates_lat IS NOT NULL AND p.coordinates_lng IS NOT NULL
             ORDER BY p.created_at DESC
@@ -169,7 +169,7 @@ export async function GET(request) {
             SELECT p.*
             FROM playrooms p
             WHERE p.status = ANY(${statuses}) 
-              AND p.location = ${location}
+              AND (p.location = ${location} OR p.location = ${location + ', Montenegro'} OR p.location LIKE ${location + ',%'})
               AND p.neighborhood = ${neighborhood}
             ORDER BY p.created_at DESC
             LIMIT ${limit} OFFSET ${offset}
@@ -213,7 +213,7 @@ export async function GET(request) {
             SELECT p.*
             FROM playrooms p
             WHERE p.status = ANY(${statuses}) 
-              AND p.location = ${location}
+              AND (p.location = ${location} OR p.location = ${location + ', Montenegro'} OR p.location LIKE ${location + ',%'})
               AND (
                 p.name ILIKE ${searchTerm} OR 
                 p.address ILIKE ${searchTerm} OR 
@@ -256,7 +256,7 @@ export async function GET(request) {
             SELECT p.*
             FROM playrooms p
             WHERE p.status = ANY(${statuses}) 
-              AND p.location = ${location}
+              AND (p.location = ${location} OR p.location = ${location + ', Montenegro'} OR p.location LIKE ${location + ',%'})
               AND (
                 p.name ILIKE ${searchTerm} OR 
                 p.address ILIKE ${searchTerm} OR 
@@ -301,7 +301,7 @@ export async function GET(request) {
             SELECT p.*
             FROM playrooms p
             WHERE p.status = ANY(${statuses}) 
-              AND p.location = ${location}
+              AND (p.location = ${location} OR p.location = ${location + ', Montenegro'} OR p.location LIKE ${location + ',%'})
               AND p.coordinates_lat IS NOT NULL AND p.coordinates_lng IS NOT NULL
             ORDER BY p.created_at DESC
             LIMIT ${limit} OFFSET ${offset}
@@ -339,7 +339,7 @@ export async function GET(request) {
             SELECT p.*
             FROM playrooms p
             WHERE p.status = ANY(${statuses}) 
-              AND p.location = ${location}
+              AND (p.location = ${location} OR p.location = ${location + ', Montenegro'} OR p.location LIKE ${location + ',%'})
             ORDER BY p.created_at DESC
             LIMIT ${limit} OFFSET ${offset}
           )
@@ -590,9 +590,7 @@ export async function POST(request) {
       !ageRange ||
       !capacity ||
       !phone ||
-      !hostName ||
-      !images ||
-      images.length === 0
+      !hostName
     ) {
       return Response.json(
         { error: "Missing required fields" },
@@ -601,16 +599,19 @@ export async function POST(request) {
     }
 
     // Validate images - accept Cloudinary URLs or regular URLs, reject blob URLs
-    const blobUrlPattern = /^blob:/i;
-    const invalidImages = images.filter(url => blobUrlPattern.test(url));
-    if (invalidImages.length > 0) {
-      return Response.json(
-        { 
-          error: "Invalid image URLs detected. Please ensure all images are uploaded before submitting.",
-          details: "Blob URLs cannot be saved. Please wait for all images to finish uploading."
-        },
-        { status: 400 }
-      );
+    // Only validate if images are provided
+    if (images && images.length > 0) {
+      const blobUrlPattern = /^blob:/i;
+      const invalidImages = images.filter(url => blobUrlPattern.test(url));
+      if (invalidImages.length > 0) {
+        return Response.json(
+          { 
+            error: "Invalid image URLs detected. Please ensure all images are uploaded before submitting.",
+            details: "Blob URLs cannot be saved. Please wait for all images to finish uploading."
+          },
+          { status: 400 }
+        );
+      }
     }
     
     // Cloudinary URLs (res.cloudinary.com) and regular HTTP/HTTPS URLs are allowed

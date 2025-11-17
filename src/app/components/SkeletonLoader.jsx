@@ -173,33 +173,44 @@ export function HostFormSkeleton() {
 export function PlayroomDetailSkeleton() {
   return (
     <div className="min-h-screen bg-white">
+      {/* Image Gallery - Hero Section - Full Width */}
+      <div className="w-full mb-8">
+        {/* Desktop Grid Layout */}
+        <div className="hidden md:block">
+          <div className="grid grid-cols-2 gap-2 rounded-none" style={{ height: "80vh" }}>
+            {/* Left side - Full height main image */}
+            <div className="relative overflow-hidden rounded-lg h-full w-full">
+              <SkeletonLoader className="w-full h-full rounded-lg" />
+            </div>
+            
+            {/* Right side - 2x2 grid for 4 smaller images */}
+            <div className="grid grid-cols-2 gap-2 h-full">
+              <div className="relative overflow-hidden rounded-lg" style={{ height: "calc((80vh - 0.5rem) / 2)" }}>
+                <SkeletonLoader className="w-full h-full rounded-lg" />
+              </div>
+              <div className="relative overflow-hidden rounded-lg" style={{ height: "calc((80vh - 0.5rem) / 2)" }}>
+                <SkeletonLoader className="w-full h-full rounded-lg" />
+              </div>
+              <div className="relative overflow-hidden rounded-lg" style={{ height: "calc((80vh - 0.5rem) / 2)" }}>
+                <SkeletonLoader className="w-full h-full rounded-lg" />
+              </div>
+              <div className="relative overflow-hidden rounded-lg" style={{ height: "calc((80vh - 0.5rem) / 2)" }}>
+                <SkeletonLoader className="w-full h-full rounded-lg" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Mobile Slider */}
+        <div className="md:hidden relative">
+          <div className="relative w-full" style={{ height: "400px" }}>
+            <SkeletonLoader className="w-full h-full rounded-xl" />
+          </div>
+        </div>
+      </div>
+
+      {/* Content Grid */}
       <div className="max-w-7xl mx-auto px-6 py-8">
-        {/* Title and Rating */}
-        <div className="mb-6">
-          <SkeletonLoader className="h-10 w-3/4 rounded mb-4" />
-          <div className="flex items-center space-x-4">
-            <SkeletonLoader className="h-6 w-24 rounded" />
-            <SkeletonLoader className="h-6 w-32 rounded" />
-            <SkeletonLoader className="h-6 w-40 rounded" />
-          </div>
-        </div>
-
-        {/* Image Grid */}
-        <div className="grid grid-cols-4 gap-2 mb-8" style={{ height: "400px" }}>
-          <div className="col-span-2">
-            <SkeletonLoader className="w-full h-full rounded-xl" />
-          </div>
-          <div className="grid grid-rows-2 gap-2">
-            <SkeletonLoader className="w-full h-full rounded-xl" />
-            <SkeletonLoader className="w-full h-full rounded-xl" />
-          </div>
-          <div className="grid grid-rows-2 gap-2">
-            <SkeletonLoader className="w-full h-full rounded-xl" />
-            <SkeletonLoader className="w-full h-full rounded-xl" />
-          </div>
-        </div>
-
-        {/* Content Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-16">
           <div className="lg:col-span-2">
             <SkeletonLoader className="h-8 w-48 rounded mb-4" />

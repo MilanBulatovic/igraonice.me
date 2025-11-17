@@ -87,7 +87,8 @@
     "contactHost": "Kontaktiraj domaćina",
     "share": "Podeli",
     "favorite": "Omiljeni",
-    "openInMaps": "Otvori u Google Maps"
+    "openInMaps": "Otvori u Google Maps",
+    "mapNotAvailable": "Mapa nije dostupna"
   },
   "auth": {
     "signIn": "Prijavi se",

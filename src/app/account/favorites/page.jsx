@@ -2,13 +2,14 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router";
-import { Heart, Star, MapPin, Play } from "lucide-react";
+import { Heart } from "lucide-react";
 import useFavorites from "@/utils/useFavorites";
 import useRouteGuard from "@/utils/useRouteGuard";
 import { authFetch } from "@/utils/fetch";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import { PlayroomCardSkeleton } from "../../components/SkeletonLoader";
+import PlayroomCard from "../../components/PlayroomCard";
 import { getOptimizedImageUrl } from "@/utils/imageOptimization";
 import { useTranslation } from "@/i18n/useTranslation";
 
@@ -18,45 +19,6 @@ const isVideoUrl = (url) => {
   return /\.(mp4|webm|mov|avi|mkv)$/i.test(url) || 
          /\/video\/upload\//.test(url) ||
          /resource_type=video/.test(url);
-};
-
-// Helper function to get video thumbnail from Cloudinary
-const getVideoThumbnail = (videoUrl) => {
-  if (!videoUrl || !isVideoUrl(videoUrl)) return null;
-  
-  if (/res\.cloudinary\.com/.test(videoUrl)) {
-    try {
-      // Remove query parameters
-      let cleanUrl = videoUrl.split('?')[0];
-      
-      // Extract base URL (everything before /upload/)
-      const uploadIndex = cleanUrl.indexOf('/upload/');
-      if (uploadIndex === -1) return null;
-      
-      let baseUrl = cleanUrl.substring(0, uploadIndex);
-      // Replace /video/ with /image/ in base URL
-      baseUrl = baseUrl.replace('/video/', '/image/');
-      
-      const pathAfterUpload = cleanUrl.substring(uploadIndex + '/upload/'.length);
-      
-      // Extract version if present
-      const versionMatch = pathAfterUpload.match(/^(v\d+\/)/);
-      const version = versionMatch ? versionMatch[1] : '';
-      const pathWithoutVersion = version ? pathAfterUpload.substring(version.length) : pathAfterUpload;
-      
-      // Remove video extension
-      const cleanPublicId = pathWithoutVersion.replace(/\.(mp4|webm|mov|avi|mkv)$/i, '');
-      
-      // Build thumbnail URL: add so_0 transformation
-      const thumbnailUrl = `${baseUrl}/upload/so_0/${version}${cleanPublicId}.jpg`;
-      
-      return thumbnailUrl;
-    } catch (error) {
-      // Thumbnail generation failed, return null
-    }
-  }
-  
-  return null;
 };
 
 export default function FavoritesPage() {
@@ -244,7 +206,6 @@ export default function FavoritesPage() {
                 // Get first media (image or video)
                 const firstMedia = images.length > 0 && images[0]?.url ? images[0].url : null;
                 const isFirstVideo = firstMedia && isVideoUrl(firstMedia);
-                const videoThumbnail = isFirstVideo ? getVideoThumbnail(firstMedia) : null;
                 
                 // For images, optimize; for videos, use as-is
                 const firstImage = firstMedia 
@@ -253,92 +214,51 @@ export default function FavoritesPage() {
 
                 const playroomId = favorite.playroom_id || favorite.playroom_id_full;
 
+                // Format location: show city and neighborhood
+                const formatLocation = (location, neighborhood) => {
+                  if (!location) return "Unknown Location";
+                  
+                  // Remove ", Montenegro" from location
+                  const city = location.replace(/, Montenegro$/, "").trim();
+                  
+                  // Show neighborhood if available
+                  if (neighborhood && neighborhood.trim()) {
+                    return `${city} • ${neighborhood.trim()}`;
+                  }
+                  
+                  // No neighborhood, just city
+                  return city;
+                };
+                
+                const formattedLocation = formatLocation(favorite.location, favorite.neighborhood);
+
                 return (
-                  <div
+                  <PlayroomCard
                     key={favorite.id || playroomId}
-                    className="group cursor-pointer"
+                    playroom={{
+                      id: playroomId,
+                      name: favorite.name,
+                      rating: favorite.rating ? parseFloat(favorite.rating) : 0,
+                      distance: formattedLocation,
+                      location: favorite.location,
+                      neighborhood: favorite.neighborhood,
+                      price: favorite.price ? parseFloat(favorite.price) : null,
+                      image: firstImage,
+                      firstImage: firstImage,
+                      isFirstVideo: isFirstVideo,
+                    }}
                     onClick={() => handlePlayroomClick(playroomId)}
-                  >
-                    <div className="relative mb-3">
-                      <div className="aspect-square rounded-xl overflow-hidden">
-                        {firstImage ? (
-                          isFirstVideo ? (
-                            <div className="relative w-full h-full">
-                              <video
-                                src={firstImage}
-                                poster={videoThumbnail || undefined}
-                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                                muted
-                                playsInline
-                                preload="metadata"
-                              />
-                              {/* Play icon overlay */}
-                              <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
-                                <div className="bg-black/50 rounded-full p-2 backdrop-blur-sm">
-                                  <Play size={20} className="text-white fill-white ml-0.5" />
-                                </div>
-                              </div>
-                            </div>
-                          ) : (
-                            <img
-                              src={firstImage}
-                              alt={favorite.name}
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                              loading="lazy"
-                            />
-                          )
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center text-gray-400">
-                            <span>{t("playroom.noImage")}</span>
-                          </div>
-                        )}
-                      </div>
-                      <button
-                        onClick={async (e) => {
-                          e.stopPropagation();
-                          await toggleFavorite(playroomId);
-                          // Dispatch event to refresh favorites list (debounced in useEffect)
-                          window.dispatchEvent(new CustomEvent('favorite:toggled'));
-                          // Optimistically remove from local state if unfavorited
-                          if (isFavorite(playroomId)) {
-                            setFavorites(prev => prev.filter(f => (f.playroom_id || f.playroom_id_full) !== playroomId));
-                          }
-                        }}
-                        className="absolute top-3 right-3 p-2 hover:scale-110 transition-transform bg-white/80 rounded-full"
-                      >
-                        <Heart
-                          size={24}
-                          className={`${isFavorite(playroomId) ? "fill-red-500 text-red-500" : "fill-white/70 text-white stroke-2"} drop-shadow-sm`}
-                        />
-                      </button>
-                    </div>
-
-                    <div className="space-y-1">
-                      <div className="flex items-center justify-between">
-                        <p className="text-sm font-medium text-gray-900 truncate pr-2">
-                          {favorite.name}
-                        </p>
-                        <div className="flex items-center space-x-1">
-                          <Star size={12} className="text-black fill-current" />
-                          <span className="text-sm font-medium">
-                            {favorite.rating ? parseFloat(favorite.rating).toFixed(2) : '0.00'}
-                          </span>
-                        </div>
-                      </div>
-
-                      <p className="text-sm text-gray-600 flex items-center">
-                        <MapPin size={12} className="mr-1" />
-                        {favorite.location}
-                      </p>
-
-                      <div className="pt-1">
-                        <span className="text-sm font-semibold text-gray-900">
-                          ${favorite.price ? parseFloat(favorite.price).toFixed(2) : '0.00'}
-                        </span>
-                        <span className="text-sm text-gray-600"> per hour</span>
-                      </div>
-                    </div>
-                  </div>
+                    onFavoriteToggle={async () => {
+                      await toggleFavorite(playroomId);
+                      // Dispatch event to refresh favorites list (debounced in useEffect)
+                      window.dispatchEvent(new CustomEvent('favorite:toggled'));
+                      // Optimistically remove from local state if unfavorited
+                      if (isFavorite(playroomId)) {
+                        setFavorites(prev => prev.filter(f => (f.playroom_id || f.playroom_id_full) !== playroomId));
+                      }
+                    }}
+                    isFavorite={isFavorite(playroomId)}
+                  />
                 );
               })}
             </div>
