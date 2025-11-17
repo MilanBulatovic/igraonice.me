@@ -23,6 +23,7 @@ import useFavorites from "@/utils/useFavorites";
 import { getOptimizedImageUrl } from "@/utils/imageOptimization";
 import { useTranslation } from "@/i18n/useTranslation";
 import generateSlug from "@/utils/slug.js";
+import AdsBanner from "./components/AdsBanner";
 
 // Helper to check if production
 const isProduction = () => {
@@ -172,6 +173,7 @@ export default function PlayroomsPage() {
   const [currentOffset, setCurrentOffset] = useState(0);
   const observerTarget = useRef(null);
   const isFetchingRef = useRef(false);
+  const [showBanners, setShowBanners] = useState(false); // Toggle for displaying ad banners
   const [allPlayroomsForMap, setAllPlayroomsForMap] = useState([]);
   const [isLoadingMapPlayrooms, setIsLoadingMapPlayrooms] = useState(false);
 
@@ -840,9 +842,15 @@ export default function PlayroomsPage() {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-6 py-6">
-        {viewMode === "grid" ? (
-                <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <div className="flex gap-6 justify-center">
+          {/* Left Ad Banner - Only visible on XL screens */}
+          <AdsBanner position="left" showBanners={showBanners} />
+          
+          {/* Main Content Area */}
+          <div className="flex-1">
+            {viewMode === "grid" ? (
+              <>
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
                     {isLoadingPlayrooms ? (
                       // Show skeleton loaders while loading/filtering
                       Array.from({ length: 8 }).map((_, index) => (
@@ -891,7 +899,7 @@ export default function PlayroomsPage() {
                     </div>
                   )}
                 </>
-        ) : import.meta.env.VITE_PUBLIC_GOOGLE_MAPS_API_KEY ? (
+              ) : import.meta.env.VITE_PUBLIC_GOOGLE_MAPS_API_KEY ? (
           <div
             className="bg-white rounded-xl overflow-hidden border border-gray-200"
             style={{ height: "70vh" }}
@@ -938,7 +946,12 @@ export default function PlayroomsPage() {
               <p className="text-sm text-gray-400 mt-2">{t("common.messages.googleMapsApiKeyNotConfigured")}</p>
             </div>
           </div>
-        )}
+            )}
+          </div>
+          
+          {/* Right Ad Banner - Only visible on XL screens */}
+          <AdsBanner position="right" showBanners={showBanners} />
+        </div>
       </main>
       <Footer />
     </div>

@@ -229,10 +229,10 @@ export default function Header({ showSearch = false, searchTerm = "", onSearchCh
                 {user ? (
                   <>
                     {!isOnHostPage && (
-                      <button
-                        onClick={() => navigate("/dodaj-igraonicu")}
-                        className="hidden md:flex items-center space-x-2 text-sm font-semibold text-white bg-[#FF5A5F] hover:bg-[#E74C3C] px-5 py-2.5 rounded-[0.4rem] transition-all"
-                      >
+                    <button
+                      onClick={() => navigate("/dodaj-igraonicu")}
+                      className="hidden md:flex items-center space-x-2 text-sm font-semibold text-white bg-[#FF5A5F] hover:bg-[#E74C3C] px-5 py-2 rounded-[0.4rem] transition-all"
+                    >
                         <Store size={18} />
                         <span>{t("navigation.host")}</span>
                       </button>
@@ -331,21 +331,21 @@ export default function Header({ showSearch = false, searchTerm = "", onSearchCh
                     </div>
                   </>
                 ) : (
-                        <>
-                          <button
-                            onClick={() => navigate("/account/signin?callbackUrl=/dodaj-igraonicu")}
-                            className="hidden md:flex items-center space-x-2 text-sm font-semibold text-white bg-[#FF5A5F] hover:bg-[#E74C3C] px-5 py-2.5 rounded-[0.4rem] transition-all"
-                          >
-                            <Store size={18} />
-                            <span>{t("navigation.host")}</span>
-                          </button>
-                          <button
-                            onClick={() => navigate("/account/signin")}
-                            className="text-sm font-medium text-white bg-[#FF5A5F] hover:bg-[#E74C3C] px-4 py-2 rounded-[0.4rem] transition-colors"
-                          >
-                            {t("navigation.signIn")}
-                          </button>
-                  </>
+                  <div className="flex items-center gap-3">
+                    <button
+                      onClick={() => navigate("/account/signin?callbackUrl=/dodaj-igraonicu")}
+                      className="hidden md:flex items-center space-x-2 text-sm font-semibold text-white bg-[#FF5A5F] hover:bg-[#E74C3C] px-5 py-2 rounded-[0.4rem] transition-all"
+                    >
+                      <Store size={18} />
+                      <span>{t("navigation.host")}</span>
+                    </button>
+                    <button
+                      onClick={() => navigate("/account/signin")}
+                      className="flex items-center text-sm font-medium text-black bg-transparent border border-black hover:bg-black hover:text-white px-5 py-1.5 rounded-[0.4rem] transition-all"
+                    >
+                      {t("navigation.signIn")}
+                    </button>
+                  </div>
                 )}
               </>
             )}
