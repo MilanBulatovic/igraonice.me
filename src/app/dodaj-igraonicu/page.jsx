@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router";
-import { APIProvider, useMapsLibrary, Map, Marker } from "@vis.gl/react-google-maps";
+import { APIProvider, useMapsLibrary, Map, Marker, useApiIsLoaded } from "@vis.gl/react-google-maps";
 import {
   MapPin,
   Camera,
@@ -53,46 +53,67 @@ function AddressAutocompleteInner({ value, onChange, placeholder, disabled }) {
   const inputRef = useRef(null);
   const places = useMapsLibrary('places');
   const autocompleteRef = useRef(null);
+  const isApiLoaded = useApiIsLoaded();
 
   useEffect(() => {
-    if (!places || !inputRef.current) return;
-
-    // Cleanup previous autocomplete
-    if (autocompleteRef.current) {
-      // Autocomplete cleanup
+    if (!isApiLoaded) {
+      return;
+    }
+    
+    if (!places) {
+      console.warn('[Places Autocomplete] Places library not loaded yet. Waiting...');
+      return;
+    }
+    
+    if (!inputRef.current) {
+      return;
     }
 
-    const autocompleteInstance = new places.Autocomplete(inputRef.current, {
-      fields: ['formatted_address', 'geometry'],
-      types: ['address'],
-      componentRestrictions: { country: 'me' }, // Restrict to Montenegro
-    });
+    // Cleanup previous autocomplete
+    if (autocompleteRef.current && typeof google !== 'undefined' && google.maps && google.maps.event) {
+      google.maps.event.clearInstanceListeners(autocompleteRef.current);
+    }
 
-    const listener = autocompleteInstance.addListener('place_changed', () => {
-      const place = autocompleteInstance.getPlace();
-      if (place.formatted_address && place.geometry?.location) {
-        const address = place.formatted_address;
-        const coordinates = {
-          lat: place.geometry.location.lat(),
-          lng: place.geometry.location.lng(),
-        };
-        // Update input value directly
-        if (inputRef.current) {
-          inputRef.current.value = address;
+    let listener = null;
+    try {
+      const autocompleteInstance = new places.Autocomplete(inputRef.current, {
+        fields: ['formatted_address', 'geometry'],
+        types: ['address'],
+        componentRestrictions: { country: 'me' }, // Restrict to Montenegro
+      });
+
+      listener = autocompleteInstance.addListener('place_changed', () => {
+        const place = autocompleteInstance.getPlace();
+        if (place.formatted_address && place.geometry?.location) {
+          const address = place.formatted_address;
+          const coordinates = {
+            lat: place.geometry.location.lat(),
+            lng: place.geometry.location.lng(),
+          };
+          // Update input value directly
+          if (inputRef.current) {
+            inputRef.current.value = address;
+          }
+          // Call onChange to update form state
+          onChange(address, coordinates);
         }
-        // Call onChange to update form state
-        onChange(address, coordinates);
-      }
-    });
+      });
 
-    autocompleteRef.current = autocompleteInstance;
+      autocompleteRef.current = autocompleteInstance;
+    } catch (error) {
+      console.error('[Places Autocomplete] Error creating autocomplete:', error);
+      console.error('[Places Autocomplete] Make sure Places API is enabled in Google Cloud Console.');
+    }
 
     return () => {
       if (autocompleteRef.current && listener) {
-        // Listener cleanup is handled by Google Maps
+        if (typeof google !== 'undefined' && google.maps && google.maps.event) {
+          google.maps.event.removeListener(listener);
+          google.maps.event.clearInstanceListeners(autocompleteRef.current);
+        }
       }
     };
-  }, [places, onChange]);
+  }, [isApiLoaded, places, onChange]);
 
   return (
     <input
@@ -172,6 +193,7 @@ function LocationMap({ coordinates, address }) {
     <APIProvider apiKey={apiKey}>
       <div className="w-full h-64 rounded-[0.4rem] overflow-hidden border border-gray-300">
         <Map
+          mapId="location-map"
           key={`${lat}-${lng}`} // Force re-render when coordinates change
           style={{ width: "100%", height: "100%" }}
           defaultCenter={mapCenter}
@@ -207,7 +229,7 @@ function AddressAutocomplete({ value, onChange, placeholder, disabled }) {
   }
   
   return (
-    <APIProvider apiKey={apiKey}>
+    <APIProvider apiKey={apiKey} libraries={['places']}>
       <AddressAutocompleteInner
         value={value}
         onChange={onChange}

@@ -17,7 +17,6 @@ import {
   Wrench,
   Baby,
   Check,
-  Loader2,
   Play,
   Mail,
   Phone,
@@ -91,115 +90,39 @@ const isVideoUrl = (url) => {
          /resource_type=video/.test(url);
 };
 
-// Component to handle map display with geocoding fallback
 function PlayroomMapInner({ playroom, t }) {
   const [mapCoordinates, setMapCoordinates] = useState(null);
-  const [isGeocoding, setIsGeocoding] = useState(false);
-  const [geocodeError, setGeocodeError] = useState(false);
 
   useEffect(() => {
-    // If coordinates exist, use them directly
-    if (playroom.coordinates && playroom.coordinates.lat && playroom.coordinates.lng) {
-      setMapCoordinates(playroom.coordinates);
-      return;
-    }
-
-    // Otherwise, try to geocode the address
-    if (!playroom.address && !playroom.location) {
-      setGeocodeError(true);
-      return;
-    }
-
-    setIsGeocoding(true);
-    const geocodeAddress = async () => {
-      try {
-        const apiKey = import.meta.env.VITE_PUBLIC_GOOGLE_MAPS_API_KEY;
-        if (!apiKey) {
-          setGeocodeError(true);
-          setIsGeocoding(false);
-          return;
-        }
-
-        // Try multiple address combinations
-        const addressOptions = [];
-        
-        // Option 1: Full address with location (most specific)
-        if (playroom.address && playroom.location) {
-          addressOptions.push(`${playroom.address}, ${playroom.location}`);
-        }
-        
-        // Option 2: Just location (city)
-        if (playroom.location && playroom.location.trim()) {
-          addressOptions.push(playroom.location);
-        }
-        
-        // Option 3: Just address if it's complete (fallback)
-        if (playroom.address && playroom.address.trim()) {
-          addressOptions.push(playroom.address);
-        }
-
-        // Try each address option until one works
-        for (const addressOption of addressOptions) {
-          try {
-            const encodedAddress = encodeURIComponent(addressOption);
-            const geocodingUrl = `https://maps.googleapis.com/maps/api/geocode/json?address=${encodedAddress}&key=${apiKey}`;
-            
-            const geocodeResponse = await fetch(geocodingUrl);
-            const geocodeData = await geocodeResponse.json();
-
-            if (geocodeData.status === 'OK' && geocodeData.results && geocodeData.results.length > 0) {
-              const geoLocation = geocodeData.results[0].geometry.location;
-              const coordinates = {
-                lat: parseFloat(geoLocation.lat),
-                lng: parseFloat(geoLocation.lng),
-              };
-              setMapCoordinates(coordinates);
-              setIsGeocoding(false);
-              return;
-            }
-          } catch (error) {
-            // Continue to next address option
-            continue;
-          }
-        }
-
-        // All address options failed
-        setGeocodeError(true);
-        setIsGeocoding(false);
-      } catch (error) {
-        console.error('Geocoding error:', error);
-        setGeocodeError(true);
-        setIsGeocoding(false);
+    if (playroom.coordinates && 
+        playroom.coordinates.lat != null && 
+        playroom.coordinates.lng != null) {
+      const lat = typeof playroom.coordinates.lat === 'string' 
+        ? parseFloat(playroom.coordinates.lat) 
+        : Number(playroom.coordinates.lat);
+      const lng = typeof playroom.coordinates.lng === 'string' 
+        ? parseFloat(playroom.coordinates.lng) 
+        : Number(playroom.coordinates.lng);
+      
+      if (!isNaN(lat) && !isNaN(lng)) {
+        setMapCoordinates({ lat, lng });
       }
-    };
+    }
+  }, [playroom.coordinates]);
 
-    geocodeAddress();
-  }, [playroom.coordinates, playroom.address, playroom.location]);
-
-  // Show loading state while geocoding
-  if (isGeocoding) {
-    return (
-      <div className="w-full h-full flex flex-col items-center justify-center bg-gray-100 text-gray-500">
-        <Loader2 size={48} className="mb-4 text-gray-400 animate-spin" />
-        <p className="text-lg">{t("playroom.loadingMap") || "Učitavanje mape..."}</p>
-      </div>
-    );
-  }
-
-  // Show error state if geocoding failed
-  if (geocodeError || !mapCoordinates) {
+  if (!mapCoordinates || !mapCoordinates.lat || !mapCoordinates.lng) {
     return (
       <div className="w-full h-full flex flex-col items-center justify-center bg-gray-100 text-gray-500">
         <MapPin size={48} className="mb-4 text-gray-400" />
-        <p className="text-lg">{t("playroom.noCoordinates")}</p>
+        <p className="text-lg">{t("playroom.mapNotAvailable") || "Mapa nije dostupna"}</p>
         <p className="text-sm mt-2 text-gray-400">{playroom.address || playroom.location}</p>
       </div>
     );
   }
 
-  // Show map with coordinates
   return (
     <Map
+      mapId="playroom-detail-map"
       style={{ width: "100%", height: "100%" }}
       defaultCenter={mapCoordinates}
       defaultZoom={15}
@@ -222,7 +145,7 @@ function PlayroomMap({ playroom }) {
   const apiKey = import.meta.env.VITE_PUBLIC_GOOGLE_MAPS_API_KEY;
   
   if (!apiKey) {
-  return (
+    return (
       <div className="w-full h-full flex flex-col items-center justify-center bg-gray-100 text-gray-500">
         <MapPin size={48} className="mb-4 text-gray-400" />
         <p className="text-lg">{t("playroom.noCoordinates")}</p>
@@ -486,6 +409,22 @@ export default function PlayroomDetailPage({ params }) {
           reviews = data.reviews;
         }
         
+        // Format coordinates - handle both string and number types
+        let coordinates = null;
+        if (data.coordinates_lat != null && data.coordinates_lng != null) {
+          const lat = typeof data.coordinates_lat === 'string' 
+            ? parseFloat(data.coordinates_lat) 
+            : Number(data.coordinates_lat);
+          const lng = typeof data.coordinates_lng === 'string' 
+            ? parseFloat(data.coordinates_lng) 
+            : Number(data.coordinates_lng);
+          
+          // Only set coordinates if both are valid numbers
+          if (!isNaN(lat) && !isNaN(lng)) {
+            coordinates = { lat, lng };
+          }
+        }
+        
         // Transform API data to match expected format
         const transformedPlayroom = {
           id: data.id,
@@ -493,9 +432,7 @@ export default function PlayroomDetailPage({ params }) {
           location: data.location || "Unknown Location",
           neighborhood: data.neighborhood || "",
           address: data.address || "",
-          coordinates: data.coordinates_lat && data.coordinates_lng 
-            ? { lat: parseFloat(data.coordinates_lat), lng: parseFloat(data.coordinates_lng) }
-            : null,
+          coordinates: coordinates,
           rating: parseFloat(data.rating) || 0,
           reviews: data.reviews_count || 0,
           price: parseFloat(data.price) || 0,

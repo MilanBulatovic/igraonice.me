@@ -41,8 +41,8 @@ const customLogger = {
 };
 
 export default defineConfig({
-  // Keep them available via import.meta.env.NEXT_PUBLIC_*
-  envPrefix: 'NEXT_PUBLIC_',
+  // Keep them available via import.meta.env.VITE_PUBLIC_* or NEXT_PUBLIC_*
+  envPrefix: ['VITE_PUBLIC_', 'NEXT_PUBLIC_'],
   customLogger: process.env.NODE_ENV === 'production' ? customLogger : undefined,
   optimizeDeps: {
     // Explicitly include fast-glob, since it gets dynamically imported and we
@@ -140,7 +140,7 @@ export default defineConfig({
       overlay: false,
     },
     warmup: {
-      clientFiles: ['./src/app/**/*', './src/app/root.tsx', './src/app/routes.ts'],
+      clientFiles: ['./src/app/**/*', './src/app/root.tsx', './src/app/routes.js'],
     },
   },
 });

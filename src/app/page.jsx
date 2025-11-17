@@ -250,8 +250,11 @@ export default function PlayroomsPage() {
       isFirstVideo: isFirstVideo,
       videoThumbnail: videoThumbnail,
       images: images.map(img => img.url).filter(Boolean),
-      coordinates: playroom.coordinates_lat && playroom.coordinates_lng 
-        ? { lat: parseFloat(playroom.coordinates_lat), lng: parseFloat(playroom.coordinates_lng) }
+      coordinates: playroom.coordinates_lat != null && playroom.coordinates_lng != null 
+        ? { 
+            lat: typeof playroom.coordinates_lat === 'string' ? parseFloat(playroom.coordinates_lat) : Number(playroom.coordinates_lat),
+            lng: typeof playroom.coordinates_lng === 'string' ? parseFloat(playroom.coordinates_lng) : Number(playroom.coordinates_lng)
+          }
         : null,
       ageRange: playroom.age_range || "N/A",
       capacity: playroom.capacity || 0,
@@ -415,8 +418,9 @@ export default function PlayroomsPage() {
         }
       }
       
-      // All playrooms from API already have coordinates, no need to filter
-      setAllPlayroomsForMap(allPlayrooms);
+      setAllPlayroomsForMap(allPlayrooms.filter(
+        (playroom) => playroom.coordinates?.lat != null && playroom.coordinates?.lng != null
+      ));
     } catch (error) {
       console.error('Error fetching playrooms for map:', error);
       setAllPlayroomsForMap([]);
@@ -958,6 +962,7 @@ export default function PlayroomsPage() {
           >
             <APIProvider apiKey={import.meta.env.VITE_PUBLIC_GOOGLE_MAPS_API_KEY}>
               <Map
+                mapId="main-map"
                 style={{ width: "100%", height: "100%" }}
                 defaultCenter={{ lat: 42.4304, lng: 18.7717 }}
                 defaultZoom={7}
@@ -966,14 +971,16 @@ export default function PlayroomsPage() {
                 gestureHandling={"greedy"}
               >
                 {allPlayroomsForMap.length > 0 ? (
-                  allPlayroomsForMap.map((playroom) => (
-                    <Marker
-                      key={`marker-${playroom.id}`}
-                      position={playroom.coordinates}
-                      title={playroom.name}
-                      onClick={() => navigateToDetails(playroom.id)}
-                    />
-                  ))
+                  allPlayroomsForMap
+                    .filter((playroom) => playroom.coordinates && playroom.coordinates.lat && playroom.coordinates.lng)
+                    .map((playroom) => (
+                      <Marker
+                        key={`marker-${playroom.id}`}
+                        position={playroom.coordinates}
+                        title={playroom.name}
+                        onClick={() => navigateToDetails(playroom.id)}
+                      />
+                    ))
                 ) : !isLoadingMapPlayrooms ? (
                   <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                     <div className="bg-white/90 px-4 py-2 rounded-lg shadow-md">
