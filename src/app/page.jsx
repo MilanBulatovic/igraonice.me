@@ -245,7 +245,7 @@ export default function PlayroomsPage() {
       address: playroom.address || "",
       rating: parseFloat(playroom.rating) || 0,
       reviews: playroom.reviews_count || 0,
-      price: parseFloat(playroom.price) || 0,
+      price: playroom.price != null ? parseFloat(playroom.price) : null,
       image: firstImage,
       isFirstVideo: isFirstVideo,
       videoThumbnail: videoThumbnail,

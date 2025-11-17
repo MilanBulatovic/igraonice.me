@@ -435,7 +435,7 @@ export default function PlayroomDetailPage({ params }) {
           coordinates: coordinates,
           rating: parseFloat(data.rating) || 0,
           reviews: data.reviews_count || 0,
-          price: parseFloat(data.price) || 0,
+          price: data.price != null ? parseFloat(data.price) : null,
           phone: data.phone || "",
           hostEmail: data.host_email || "",
           hostName: data.host_name || data.hostName || "Host",
