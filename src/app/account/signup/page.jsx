@@ -89,7 +89,7 @@ export default function SignUpPage() {
               <label className="block text-sm font-medium text-gray-700">
                 Name (Optional)
               </label>
-              <div className="overflow-hidden rounded-[0.4rem] border border-gray-200 bg-white px-4 py-2 focus-within:border-[#357AFF] focus-within:ring-1 focus-within:ring-[#357AFF]">
+              <div className="overflow-hidden rounded-[0.4rem] border border-gray-200 bg-white px-4 pt-2 pb-2 focus-within:border-[#357AFF] focus-within:ring-1 focus-within:ring-[#357AFF]">
                 <input
                   name="name"
                   type="text"
@@ -104,7 +104,7 @@ export default function SignUpPage() {
               <label className="block text-sm font-medium text-gray-700">
                 Email
               </label>
-              <div className="overflow-hidden rounded-[0.4rem] border border-gray-200 bg-white px-4 py-2 focus-within:border-[#357AFF] focus-within:ring-1 focus-within:ring-[#357AFF]">
+              <div className="overflow-hidden rounded-[0.4rem] border border-gray-200 bg-white px-4 pt-2 pb-2 focus-within:border-[#357AFF] focus-within:ring-1 focus-within:ring-[#357AFF]">
                 <input
                   required
                   name="email"
@@ -120,7 +120,7 @@ export default function SignUpPage() {
               <label className="block text-sm font-medium text-gray-700">
                 Password
               </label>
-              <div className="overflow-hidden rounded-[0.4rem] border border-gray-200 bg-white px-4 py-2 focus-within:border-[#357AFF] focus-within:ring-1 focus-within:ring-[#357AFF]">
+              <div className="overflow-hidden rounded-[0.4rem] border border-gray-200 bg-white px-4 pt-2 pb-2 focus-within:border-[#357AFF] focus-within:ring-1 focus-within:ring-[#357AFF]">
                 <input
                   required
                   name="password"
@@ -144,7 +144,7 @@ export default function SignUpPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-[0.4rem] bg-black px-4 py-3 text-base font-medium text-white transition-colors hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-2 disabled:opacity-50"
+            className="w-full rounded-[0.4rem] bg-black px-4 pt-2 pb-2 text-base font-medium text-white transition-colors hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-2 disabled:opacity-50"
           >
             {loading ? t("auth.signingUp") : t("auth.signUp")}
           </button>
@@ -154,7 +154,7 @@ export default function SignUpPage() {
               href={`/account/signin${
                 typeof window !== "undefined" ? window.location.search : ""
               }`}
-              className="text-[#357AFF] hover:text-[#2E69DE]"
+              className="text-black hover:text-gray-700"
             >
               {t("auth.signInLink")}
             </a>

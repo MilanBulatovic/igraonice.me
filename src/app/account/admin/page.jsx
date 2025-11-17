@@ -198,6 +198,9 @@ export default function AdminPage() {
                     </h3>
                     <p className="text-xs sm:text-sm text-gray-600">
                       {playroom.address || playroom.location}
+                      {playroom.address && playroom.location && (
+                        <span className="text-gray-500"> • {playroom.location.replace(/, Montenegro$/, "").trim()}</span>
+                      )}
                     </p>
                     <p className="text-xs text-gray-500">
                       {t("playroom.host")}: {playroom.host_name || playroom.host_email || 'Unknown'}
@@ -312,6 +315,9 @@ export default function AdminPage() {
                 </h3>
                 <p className="text-sm sm:text-base text-gray-600">
                   {selectedPlayroom.address || selectedPlayroom.location}
+                  {selectedPlayroom.address && selectedPlayroom.location && (
+                    <span className="text-gray-500"> • {selectedPlayroom.location.replace(/, Montenegro$/, "").trim()}</span>
+                  )}
                 </p>
                 {selectedPlayroom.description && (
                   <p className="text-sm text-gray-700 mt-2">

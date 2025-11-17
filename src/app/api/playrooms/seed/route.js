@@ -349,12 +349,12 @@ export async function POST(request) {
       // Insert playroom
       const playroomResult = await sql`
         INSERT INTO playrooms (
-          user_id, name, location, address, description, age_range, capacity, price, phone, host_name,
+          user_id, name, location, address, description, age_range, capacity, price, phone,
           coordinates_lat, coordinates_lng, status, rating, reviews_count
         )
         VALUES (
           ${userId}, ${playroom.name}, ${playroom.location}, ${playroom.address}, ${playroom.description},
-          ${playroom.ageRange}, ${playroom.capacity}, ${playroom.price}, ${playroom.phone}, ${playroom.hostName},
+          ${playroom.ageRange}, ${playroom.capacity}, ${playroom.price}, ${playroom.phone},
           ${playroom.coordinates.lat}, ${playroom.coordinates.lng}, 'approved',
           ${playroom.rating}, ${playroom.reviewsCount}
         )

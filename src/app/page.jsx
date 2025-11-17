@@ -24,6 +24,7 @@ import { getOptimizedImageUrl } from "@/utils/imageOptimization";
 import { useTranslation } from "@/i18n/useTranslation";
 import generateSlug from "@/utils/slug.js";
 import AdsBanner from "./components/AdsBanner";
+import { getCitiesWithAll, getNeighborhoodsWithAll } from "@/config/locations";
 
 // Helper to check if production
 const isProduction = () => {
@@ -486,100 +487,7 @@ export default function PlayroomsPage() {
     }
   }, [location.search]);
 
-  const cities = [
-    "all",
-    "Podgorica",
-    "Budva",
-    "Kotor",
-    "Tivat",
-    "Nikšić",
-    "Herceg Novi",
-    "Cetinje",
-    "Bar",
-  ];
-
-  // Map of neighborhoods by city
-  const neighborhoodsByCity = {
-    "Podgorica": [
-      "all",
-      "Centar",
-      "Stara Varoš",
-      "Blok 5",
-      "Blok 6",
-      "Zabjelo",
-      "Tološi",
-      "Masline",
-      "Golubovci",
-      "Konik",
-      "Donja Gorica",
-    ],
-    "Budva": [
-      "all",
-      "Stari Grad",
-      "Bečići",
-      "Petrovac",
-      "Sveti Stefan",
-      "Rafailovici",
-      "Pržno",
-      "Jaz",
-      "Mogren",
-    ],
-    "Kotor": [
-      "all",
-      "Stari Grad",
-      "Dobrota",
-      "Muo",
-      "Prčanj",
-      "Perast",
-      "Risan",
-      "Orahovac",
-    ],
-    "Tivat": [
-      "all",
-      "Centar",
-      "Krtoli",
-      "Lepetane",
-      "Krasići",
-      "Radovići",
-      "Donja Lastva",
-      "Gornja Lastva",
-    ],
-    "Nikšić": [
-      "all",
-      "Centar",
-      "Trebaljevo",
-      "Ozimice",
-      "Vukovići",
-      "Humci",
-      "Gradac",
-    ],
-    "Herceg Novi": [
-      "all",
-      "Stari Grad",
-      "Igalo",
-      "Bijela",
-      "Zelenika",
-      "Meljine",
-      "Topla",
-      "Savina",
-    ],
-    "Cetinje": [
-      "all",
-      "Centar",
-      "Rijeka Crnojevića",
-      "Njeguši",
-      "Lovćen",
-    ],
-    "Bar": [
-      "all",
-      "Stari Bar",
-      "Centar",
-      "Sutomore",
-      "Čanj",
-      "Dobri Voda",
-      "Topolica",
-    ],
-  };
+  const cities = getCitiesWithAll();
 
   // No client-side filtering needed - all filtering is done server-side via API
   const filteredPlayrooms = playrooms;
@@ -670,14 +578,13 @@ export default function PlayroomsPage() {
                   className="w-full rounded-[0.4rem] border border-gray-300 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <option value="all">{t("common.labels.anyNeighborhood")}</option>
-                  {selectedCity && selectedCity !== "all" && (() => {
-                    const cityKey = selectedCity.replace(/, Montenegro$/, "");
-                    return neighborhoodsByCity[cityKey]?.filter(n => n !== "all").map((neighborhood) => (
+                  {selectedCity && selectedCity !== "all" && getNeighborhoodsWithAll(selectedCity)
+                    .filter(n => n !== "all")
+                    .map((neighborhood) => (
                       <option key={neighborhood} value={neighborhood}>
                         {neighborhood}
                       </option>
-                    ));
-                  })()}
+                    ))}
                 </select>
               </div>
             </div>
@@ -759,7 +666,7 @@ export default function PlayroomsPage() {
               <div className="md:hidden flex items-center border border-gray-300 rounded-xl overflow-hidden">
                 <button
                   onClick={() => setViewMode("grid")}
-                  className={`p-2 text-sm font-medium transition-colors ${
+                  className={`view-mode-button p-2 text-sm font-medium transition-colors ${
                     viewMode === "grid" ? "bg-gray-100" : "hover:bg-gray-50"
                   }`}
                 >
@@ -767,7 +674,7 @@ export default function PlayroomsPage() {
                 </button>
                 <button
                   onClick={() => setViewMode("map")}
-                  className={`p-2 text-sm font-medium transition-colors border-l border-gray-300 ${
+                  className={`view-mode-button p-2 text-sm font-medium transition-colors border-l border-gray-300 ${
                     viewMode === "map" ? "bg-gray-100" : "hover:bg-gray-50"
                   }`}
                 >
@@ -779,7 +686,7 @@ export default function PlayroomsPage() {
               <div className="hidden md:flex items-center border border-gray-300 rounded-xl overflow-hidden">
                 <button
                   onClick={() => setViewMode("grid")}
-                  className={`p-2 text-sm font-medium transition-colors ${
+                  className={`view-mode-button p-2 text-sm font-medium transition-colors ${
                     viewMode === "grid" ? "bg-gray-100" : "hover:bg-gray-50"
                   }`}
                 >
@@ -787,7 +694,7 @@ export default function PlayroomsPage() {
                 </button>
                 <button
                   onClick={() => setViewMode("map")}
-                  className={`p-2 text-sm font-medium transition-colors border-l border-gray-300 ${
+                  className={`view-mode-button p-2 text-sm font-medium transition-colors border-l border-gray-300 ${
                     viewMode === "map" ? "bg-gray-100" : "hover:bg-gray-50"
                   }`}
                 >

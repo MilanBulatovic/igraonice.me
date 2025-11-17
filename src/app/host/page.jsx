@@ -26,6 +26,7 @@ import { HostFormSkeleton } from "../components/SkeletonLoader";
 import { useTranslation } from "@/i18n/useTranslation";
 import { SEO_CONFIG } from "@/config/seo";
 import { apiFetch } from "@/utils/api.js";
+import { getCities, neighborhoodsByCity } from "@/config/locations";
 
 // Server-side meta function - executed on server before rendering
 // This ensures meta tags are in the initial HTML for optimal SEO
@@ -236,7 +237,6 @@ export default function HostPage() {
     phone: "",
     hostName: "",
     amenities: [],
-    additionalInfo: "",
     instagramUrl: "",
     facebookUrl: "",
   });
@@ -262,91 +262,7 @@ export default function HostPage() {
     { id: "daycare", icon: Baby },
   ];
 
-  const cities = [
-    "Podgorica",
-    "Budva",
-    "Kotor",
-    "Tivat",
-    "Nikšić",
-    "Herceg Novi",
-    "Cetinje",
-    "Bar",
-  ];
-
-  // Map of neighborhoods by city
-  const neighborhoodsByCity = {
-    "Podgorica": [
-      "Centar",
-      "Stara Varoš",
-      "Blok 5",
-      "Blok 6",
-      "Zabjelo",
-      "Tološi",
-      "Masline",
-      "Golubovci",
-      "Konik",
-      "Donja Gorica",
-    ],
-    "Budva": [
-      "Stari Grad",
-      "Bečići",
-      "Petrovac",
-      "Sveti Stefan",
-      "Rafailovici",
-      "Pržno",
-      "Jaz",
-      "Mogren",
-    ],
-    "Kotor": [
-      "Stari Grad",
-      "Dobrota",
-      "Muo",
-      "Prčanj",
-      "Perast",
-      "Risan",
-      "Orahovac",
-    ],
-    "Tivat": [
-      "Centar",
-      "Krtoli",
-      "Lepetane",
-      "Krasići",
-      "Radovići",
-      "Donja Lastva",
-      "Gornja Lastva",
-    ],
-    "Nikšić": [
-      "Centar",
-      "Trebaljevo",
-      "Ozimice",
-      "Vukovići",
-      "Humci",
-      "Gradac",
-    ],
-    "Herceg Novi": [
-      "Stari Grad",
-      "Igalo",
-      "Bijela",
-      "Zelenika",
-      "Meljine",
-      "Topla",
-      "Savina",
-    ],
-    "Cetinje": [
-      "Centar",
-      "Rijeka Crnojevića",
-      "Njeguši",
-      "Lovćen",
-    ],
-    "Bar": [
-      "Stari Bar",
-      "Centar",
-      "Sutomore",
-      "Čanj",
-      "Dobri Voda",
-      "Topolica",
-    ],
-  };
+  // Cities and neighborhoods are imported from @/config/locations
 
   // Get neighborhoods for selected city
   const availableNeighborhoods = formData.location && neighborhoodsByCity[formData.location]
@@ -638,7 +554,6 @@ export default function HostPage() {
           },
           images: uploadedImageUrls,
           amenities: amenityNames, // Send amenity names instead of IDs
-          additionalInfo: formData.additionalInfo || null,
           instagramUrl: formData.instagramUrl || null,
           facebookUrl: formData.facebookUrl || null,
         }),
@@ -753,7 +668,7 @@ export default function HostPage() {
                     disabled={isSubmitting}
                   >
                     <option value="">{t("common.labels.city")}</option>
-                    {cities.map((city) => (
+                    {getCities().map((city) => (
                       <option key={city} value={city}>
                         {city}
                       </option>
@@ -1003,29 +918,6 @@ export default function HostPage() {
                   disabled={isSubmitting}
                 />
               </div>
-            </div>
-          </div>
-
-          {/* Additional Information */}
-          <div className="border-b border-gray-200 pb-8">
-            <h2 className="text-2xl font-semibold text-gray-900 mb-6">
-              {t("host.additionalInfo")}
-            </h2>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                {t("host.additionalInfoOptional")}
-              </label>
-              <textarea
-                value={formData.additionalInfo}
-                onChange={(e) =>
-                  setFormData({ ...formData, additionalInfo: e.target.value })
-                }
-                placeholder={t("host.placeholders.additionalInfo")}
-                rows={6}
-                className="w-full rounded-[0.4rem] border border-gray-300 px-4 py-3 focus:border-[#FF5A5F] focus:ring-1 focus:ring-[#FF5A5F] outline-none resize-none disabled:bg-gray-100 disabled:cursor-not-allowed"
-                disabled={isSubmitting}
-              />
             </div>
           </div>
 

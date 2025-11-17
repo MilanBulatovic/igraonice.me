@@ -20,6 +20,20 @@ import {
   Play,
   Mail,
   Phone,
+  Users,
+  Utensils,
+  Circle,
+  Gamepad2,
+  Sun,
+  Accessibility,
+  Gift,
+  GraduationCap,
+  CircleDot,
+  Thermometer,
+  HeartHandshake,
+  CalendarCheck,
+  Sparkles,
+  Loader2,
 } from "lucide-react";
 import { APIProvider, Map, Marker } from "@vis.gl/react-google-maps";
 import { useNavigate } from "react-router";
@@ -468,6 +482,7 @@ export default function PlayroomDetailPage({ params }) {
           hostName: data.host_name || data.hostName || "Host",
           instagramUrl: data.instagram_url || "",
           facebookUrl: data.facebook_url || "",
+          workingHours: data.working_hours || "",
           hostJoinedDate: "Joined recently", // Not in database
           hostRating: parseFloat(data.rating) || 0,
           hostReviews: data.reviews_count || 0,
@@ -476,7 +491,7 @@ export default function PlayroomDetailPage({ params }) {
           ageRange: data.age_range || "N/A",
           capacity: data.capacity || 0,
           amenities: amenities.map(amenity => {
-            // Map amenity string to icon
+            // Map amenity name to icon (must match names from form)
             const iconMap = {
               'WiFi': Wifi,
               'Parking': Car,
@@ -484,8 +499,22 @@ export default function PlayroomDetailPage({ params }) {
               'Security cameras': Camera,
               'Rođendani': Cake,
               'Animatori': UserCheck,
-              'Radionice': Wrench,
+              'Radionice': Sparkles,
               'Dnevni boravak': Baby,
+              'Prostor za roditelje (kafić / lounge)': Users,
+              'Hrana i piće (meni / ketering / dozvoljeno unošenje)': Utensils,
+              'Soft play zona (1–3 godine)': Baby,
+              'Trampolin zona / ninja poligon': Circle,
+              'Video igre / PlayStation / VR': Gamepad2,
+              'Prostor na otvorenom / dvorište': Sun,
+              'Pristup za kolica (rampe)': Accessibility,
+              'Baby corner': Baby,
+              'Organizacija proslava "ključ u ruke"': Gift,
+              'Posebne ponude za škole / vrtiće': GraduationCap,
+              'Bazen sa lopticama / tobogani': CircleDot,
+              'Klima / grijanje': Thermometer,
+              'Prikladno za djecu sa posebnim potrebama': HeartHandshake,
+              'Online rezervacija termina': CalendarCheck,
             };
             return {
               name: amenity,
@@ -493,7 +522,7 @@ export default function PlayroomDetailPage({ params }) {
             };
           }),
           description: data.description || "",
-          policies: data.additional_info || "Check-in: Flexible • Cancellation: Free cancellation for 48 hours",
+          policies: "Check-in: Flexible • Cancellation: Free cancellation for 48 hours",
           distance: data.location || "",
           videoUrl: "", // Not in database
           reviewsData: reviews,
@@ -1318,7 +1347,7 @@ export default function PlayroomDetailPage({ params }) {
                         />
                       ) : null}
                       <button
-                        className="absolute inset-0 bg-black bg-opacity-50 text-white font-medium text-sm hover:bg-opacity-60 transition-all flex items-center justify-center z-10"
+                        className="no-border-radius absolute inset-0 bg-black bg-opacity-50 text-white font-medium text-sm hover:bg-opacity-60 transition-all flex items-center justify-center z-10"
                         onClick={() => {
                           setPopupImageIndex(playroom.images[4] ? 4 : 0);
                           setShowAllPhotos(true);
@@ -1553,12 +1582,29 @@ export default function PlayroomDetailPage({ params }) {
                   <span>{t("playroom.contact")}</span>
                 </button>
           </div>
+          
+          {/* Working Hours - Mobile Only */}
+          {playroom.workingHours && (
+            <div className="lg:hidden mb-4">
+              <div className="text-sm text-gray-700 whitespace-pre-line">
+                {playroom.workingHours}
+              </div>
+            </div>
+          )}
+
           <div className="flex items-center space-x-1 text-sm mb-2">
                 <Star size={14} className="text-black fill-current" />
                 <span className="font-medium">{playroom.rating}</span>
                 <span className="text-gray-500">({playroom.reviews} {t("common.labels.reviews")})</span>
                 <span className="text-gray-500">•</span>
                 <span className="text-gray-500 underline">{playroom.location?.replace(/, Montenegro$/, "").trim() || playroom.location}</span>
+            </div>
+
+            {/* Host Info - Always visible */}
+            <div className="pb-8 border-b border-gray-200 mt-2">
+              <p className="text-gray-600">
+                {playroom.capacity} {t("common.labels.guestsPlural")} • {playroom.ageRange}
+              </p>
             </div>
           
           {/* Admin Status Badge and Controls */}
@@ -1637,21 +1683,6 @@ export default function PlayroomDetailPage({ params }) {
             </div>
           )}
         </div>
-
-            {/* Host Info */}
-            <div className="pb-8 border-b border-gray-200">
-              <div className="flex items-center justify-between mb-4">
-                <div>
-                  <h2 className="text-xl font-semibold text-gray-900">
-                  {t("playroom.host")}: {playroom.name}
-                  </h2>
-                  <p className="text-gray-600">
-                    {playroom.capacity} {t("common.labels.guestsPlural")} • {playroom.ageRange}
-                  </p>
-                </div>
-              </div>
-            </div>
-
             {/* Description */}
             <div className="pb-8 border-b border-gray-200">
               <p className="text-gray-700 leading-relaxed">
@@ -1659,16 +1690,41 @@ export default function PlayroomDetailPage({ params }) {
               </p>
             </div>
 
+            {/* Price - Mobile Only */}
+            <div className="lg:hidden pb-8 border-b border-gray-200">
+              <h2 className="text-2xl font-semibold text-gray-900 mb-6">
+                Cijena: {playroom.price && playroom.price > 0 ? `€${playroom.price}` : t("common.labels.priceOnRequest")}
+                {playroom.price && playroom.price > 0 && (
+                  <span className="text-lg text-gray-600 font-normal"> {t("common.labels.perHour")}</span>
+                )}
+              </h2>
+            </div>
+
+            {/* Amenities */}
+            <div className="pb-8 border-b border-gray-200">
+              <h2 className="text-2xl font-semibold text-gray-900 mb-6">
+                {t("playroom.amenities")}
+              </h2>
+              <div className="flex flex-wrap gap-3">
+                {playroom.amenities.map((amenity, index) => {
+                  const IconComponent = amenity.icon;
+                  return (
+                    <div key={index} className="flex items-center space-x-2">
+                      <IconComponent size={18} className="text-gray-600" />
+                      <span className="text-gray-700 text-sm">
+                        {amenity.name}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
             {/* Reviews */}
             <div>
-              <div className="flex items-center justify-between mb-6">
-                <div className="flex items-center space-x-2">
-                <Star size={20} className="text-black fill-current" />
-                <span className="text-xl font-semibold">
-                  {playroom.rating} • {playroom.reviews} {t("common.labels.reviews")}
-                </span>
-                </div>
-              </div>
+              <h2 className="text-2xl font-semibold text-gray-900 mb-6">
+                {t("common.labels.reviews")}
+              </h2>
 
               {/* Reviews Slider */}
               <div 
@@ -1764,7 +1820,7 @@ export default function PlayroomDetailPage({ params }) {
           </div>
 
           {/* Price and Contact Widget */}
-          <div className="lg:col-span-1">
+          <div className="hidden lg:block lg:col-span-1">
             <div className="border border-gray-300 rounded-xl p-6 shadow-xl lg:sticky lg:top-24">
               {/* Price */}
               <div className="mb-6">
@@ -1776,25 +1832,17 @@ export default function PlayroomDetailPage({ params }) {
                 )}
               </div>
 
-              {/* What this place offers */}
-              <div className="border-t border-gray-200 pt-6 mb-6">
-                  <h4 className="text-lg font-semibold text-gray-900 mb-4">
-                  {t("playroom.amenities")}
-                </h4>
-                <div className="flex flex-wrap gap-3">
-                  {playroom.amenities.map((amenity, index) => {
-                    const IconComponent = amenity.icon;
-                    return (
-                      <div key={index} className="flex items-center space-x-2">
-                        <IconComponent size={18} className="text-gray-600" />
-                        <span className="text-gray-700 text-sm">
-                          {amenity.name}
-                        </span>
-                      </div>
-                    );
-                  })}
+              {/* Working Hours */}
+              {playroom.workingHours && (
+                <div className="border-t border-gray-200 pt-6 mb-6">
+                  <h2 className="text-2xl font-semibold text-gray-900 mb-6">
+                    Radno vrijeme
+                  </h2>
+                  <div className="text-sm text-gray-700 whitespace-pre-line">
+                    {playroom.workingHours}
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* Contact Buttons - Desktop Only */}
               <div className="hidden lg:block space-y-2">
@@ -1901,7 +1949,7 @@ export default function PlayroomDetailPage({ params }) {
                 href={`https://www.google.com/maps?q=${playroom.coordinates.lat},${playroom.coordinates.lng}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center space-x-2 px-4 py-2 bg-[#FF5A5F] text-white rounded-lg hover:bg-[#E74C3C] transition-colors whitespace-nowrap w-fit md:ml-auto"
+                className="inline-flex items-center space-x-2 px-4 py-2 bg-[#FF5A5F] text-white rounded-[2rem] hover:bg-[#E74C3C] transition-colors whitespace-nowrap w-fit md:ml-auto"
               >
                 <MapPin size={18} />
                 <span className="text-sm font-medium">{t("playroom.openInMaps")}</span>

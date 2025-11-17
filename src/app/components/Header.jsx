@@ -9,6 +9,7 @@ import { logout } from "@/utils/auth";
 import { clearUserData } from "@/utils/userStorage";
 import { useTranslation } from "@/i18n/useTranslation";
 import LanguageSwitcher from "./LanguageSwitcher";
+import { getCitiesWithAll, getNeighborhoodsWithAll } from "@/config/locations";
 
 export default function Header({ showSearch = false, searchTerm = "", onSearchChange = () => {}, selectedCity = "all", onCityChange = () => {}, selectedNeighborhood = "all", onNeighborhoodChange = () => {} }) {
   const navigate = useNavigate();
@@ -20,109 +21,10 @@ export default function Header({ showSearch = false, searchTerm = "", onSearchCh
   // Check if user is on /dodaj-igraonicu page
   const isOnHostPage = location.pathname === "/dodaj-igraonicu";
 
-  const cities = [
-    "all",
-    "Podgorica",
-    "Budva",
-    "Kotor",
-    "Tivat",
-    "Nikšić",
-    "Herceg Novi",
-    "Cetinje",
-    "Bar",
-  ];
-
-  // Map of neighborhoods by city
-  const neighborhoodsByCity = {
-    "Podgorica": [
-      "all",
-      "Centar",
-      "Stara Varoš",
-      "Blok 5",
-      "Blok 6",
-      "Zabjelo",
-      "Tološi",
-      "Masline",
-      "Golubovci",
-      "Konik",
-      "Donja Gorica",
-    ],
-    "Budva": [
-      "all",
-      "Stari Grad",
-      "Bečići",
-      "Petrovac",
-      "Sveti Stefan",
-      "Rafailovici",
-      "Pržno",
-      "Jaz",
-      "Mogren",
-    ],
-    "Kotor": [
-      "all",
-      "Stari Grad",
-      "Dobrota",
-      "Muo",
-      "Prčanj",
-      "Perast",
-      "Risan",
-      "Orahovac",
-    ],
-    "Tivat": [
-      "all",
-      "Centar",
-      "Krtoli",
-      "Lepetane",
-      "Krasići",
-      "Radovići",
-      "Donja Lastva",
-      "Gornja Lastva",
-    ],
-    "Nikšić": [
-      "all",
-      "Centar",
-      "Trebaljevo",
-      "Ozimice",
-      "Vukovići",
-      "Humci",
-      "Gradac",
-    ],
-    "Herceg Novi": [
-      "all",
-      "Stari Grad",
-      "Igalo",
-      "Bijela",
-      "Zelenika",
-      "Meljine",
-      "Topla",
-      "Savina",
-    ],
-    "Cetinje": [
-      "all",
-      "Centar",
-      "Rijeka Crnojevića",
-      "Njeguši",
-      "Lovćen",
-    ],
-    "Bar": [
-      "all",
-      "Stari Bar",
-      "Centar",
-      "Sutomore",
-      "Čanj",
-      "Dobri Voda",
-      "Topolica",
-    ],
-  };
-
+  const cities = getCitiesWithAll();
+  
   // Get neighborhoods for selected city
-  // Remove ", Montenegro" from selectedCity to match neighborhoodsByCity keys
-  const cityKey = selectedCity && selectedCity !== "all" 
-    ? selectedCity.replace(/, Montenegro$/, "")
-    : null;
-  const availableNeighborhoods = cityKey
-    ? neighborhoodsByCity[cityKey] || ["all"]
-    : ["all"];
+  const availableNeighborhoods = getNeighborhoodsWithAll(selectedCity);
 
   const handleSignOut = async () => {
     try {
@@ -341,7 +243,7 @@ export default function Header({ showSearch = false, searchTerm = "", onSearchCh
                     </button>
                     <button
                       onClick={() => navigate("/account/signin")}
-                      className="flex items-center text-sm font-medium text-black bg-transparent border border-black hover:bg-black hover:text-white px-5 py-1.5 rounded-[0.4rem] transition-all"
+                      className="flex items-center text-sm font-medium text-black bg-transparent border border-gray-600 hover:bg-black hover:text-white hover:border-black px-5 py-1.5 rounded-[0.4rem] transition-all"
                     >
                       {t("navigation.signIn")}
                     </button>

@@ -6,6 +6,15 @@
   input, textarea, select, button {
     @apply outline-none focus:outline-none;
   }
+  
+  button:not(.view-mode-button):not(.no-border-radius) {
+    border-radius: 2rem;
+  }
+  
+  input, textarea, select {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
 }
 
 @layer utilities {

@@ -81,7 +81,7 @@ export default function SignInPage() {
               <label className="block text-sm font-medium text-gray-700">
                 {t("auth.email")}
               </label>
-              <div className="overflow-hidden rounded-[0.4rem] border border-gray-200 bg-white px-4 py-2 focus-within:border-[#357AFF] focus-within:ring-1 focus-within:ring-[#357AFF]">
+              <div className="overflow-hidden rounded-[0.4rem] border border-gray-200 bg-white px-4 pt-2 pb-2 focus-within:border-[#357AFF] focus-within:ring-1 focus-within:ring-[#357AFF]">
                 <input
                   required
                   type="email"
@@ -97,7 +97,7 @@ export default function SignInPage() {
               <label className="block text-sm font-medium text-gray-700">
                 {t("auth.password")}
               </label>
-              <div className="overflow-hidden rounded-[0.4rem] border border-gray-200 bg-white px-4 py-2 focus-within:border-[#357AFF] focus-within:ring-1 focus-within:ring-[#357AFF]">
+              <div className="overflow-hidden rounded-[0.4rem] border border-gray-200 bg-white px-4 pt-2 pb-2 focus-within:border-[#357AFF] focus-within:ring-1 focus-within:ring-[#357AFF]">
                 <input
                   required
                   type="password"
@@ -118,7 +118,7 @@ export default function SignInPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-[0.4rem] bg-black px-4 py-3 text-base font-medium text-white transition-colors hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-2 disabled:opacity-50"
+              className="w-full rounded-[0.4rem] bg-black px-4 pt-2 pb-2 text-base font-medium text-white transition-colors hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-2 disabled:opacity-50"
             >
               {loading ? t("auth.signingIn") : t("auth.signIn")}
             </button>
@@ -127,7 +127,7 @@ export default function SignInPage() {
               {t("auth.dontHaveAccount")}{" "}
               <a
                 href="/account/signup"
-                className="text-[#357AFF] hover:text-[#2E69DE]"
+                className="text-black hover:text-gray-700"
               >
                 {t("auth.signUpLink")}
               </a>

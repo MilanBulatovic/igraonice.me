@@ -16,6 +16,19 @@ import {
   Wrench,
   Baby,
   Loader2,
+  Users,
+  Utensils,
+  Gamepad2,
+  Sun,
+  Accessibility,
+  Gift,
+  GraduationCap,
+  Thermometer,
+  HeartHandshake,
+  CalendarCheck,
+  Sparkles,
+  Circle,
+  CircleDot,
 } from "lucide-react";
 import useUser from "@/utils/useUser";
 import useRouteGuard from "@/utils/useRouteGuard";
@@ -26,6 +39,7 @@ import { HostFormSkeleton } from "../components/SkeletonLoader";
 import { useTranslation } from "@/i18n/useTranslation";
 import { SEO_CONFIG } from "@/config/seo";
 import { apiFetch } from "@/utils/api.js";
+import { getCities, neighborhoodsByCity } from "@/config/locations";
 
 // Server-side meta function - executed on server before rendering
 // This ensures meta tags are in the initial HTML for optimal SEO
@@ -124,7 +138,7 @@ function AddressAutocompleteInner({ value, onChange, placeholder, disabled }) {
       type="text"
       defaultValue={value || ''}
       placeholder={placeholder}
-      className="w-full rounded-[0.4rem] border border-gray-300 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
+      className="w-full rounded-[0.4rem] border border-gray-300 px-4 pt-2 pb-2 text-base focus:outline-none focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
       required
       disabled={disabled}
     />
@@ -227,7 +241,7 @@ function AddressAutocomplete({ value, onChange, placeholder, disabled }) {
         onChange={(e) => onChange?.(e.target.value)}
         placeholder={placeholder}
         disabled={disabled}
-        className="w-full px-4 py-2 border border-gray-300 rounded-md"
+        className="w-full px-4 pt-2 pb-2 border border-gray-300 rounded-md"
       />
     );
   }
@@ -319,9 +333,8 @@ export default function HostPage() {
     capacity: "",
     price: "",
     phone: "",
-    hostName: "",
     amenities: [],
-    additionalInfo: "",
+    workingHours: "",
     instagramUrl: "",
     facebookUrl: "",
   });
@@ -343,95 +356,24 @@ export default function HostPage() {
     { id: "camera", icon: Camera },
     { id: "birthdays", icon: Cake },
     { id: "animators", icon: UserCheck },
-    { id: "workshops", icon: Wrench },
+    { id: "workshops", icon: Sparkles },
     { id: "daycare", icon: Baby },
+    { id: "parent-lounge", icon: Users },
+    { id: "food-drink", icon: Utensils },
+    { id: "soft-play", icon: Baby },
+    { id: "trampoline", icon: Circle },
+    { id: "video-games", icon: Gamepad2 },
+    { id: "outdoor", icon: Sun },
+    { id: "wheelchair-access", icon: Accessibility },
+    { id: "baby-corner", icon: Baby },
+    { id: "full-service-parties", icon: Gift },
+    { id: "school-offers", icon: GraduationCap },
+    { id: "ball-pool", icon: CircleDot },
+    { id: "climate-control", icon: Thermometer },
+    { id: "special-needs", icon: HeartHandshake },
+    { id: "online-booking", icon: CalendarCheck },
   ];
 
-  const cities = [
-    "Podgorica",
-    "Budva",
-    "Kotor",
-    "Tivat",
-    "Nikšić",
-    "Herceg Novi",
-    "Cetinje",
-    "Bar",
-  ];
-
-  // Map of neighborhoods by city
-  const neighborhoodsByCity = {
-    "Podgorica": [
-      "Centar",
-      "Stara Varoš",
-      "Blok 5",
-      "Blok 6",
-      "Zabjelo",
-      "Tološi",
-      "Masline",
-      "Golubovci",
-      "Konik",
-      "Donja Gorica",
-    ],
-    "Budva": [
-      "Stari Grad",
-      "Bečići",
-      "Petrovac",
-      "Sveti Stefan",
-      "Rafailovici",
-      "Pržno",
-      "Jaz",
-      "Mogren",
-    ],
-    "Kotor": [
-      "Stari Grad",
-      "Dobrota",
-      "Muo",
-      "Prčanj",
-      "Perast",
-      "Risan",
-      "Orahovac",
-    ],
-    "Tivat": [
-      "Centar",
-      "Krtoli",
-      "Lepetane",
-      "Krasići",
-      "Radovići",
-      "Donja Lastva",
-      "Gornja Lastva",
-    ],
-    "Nikšić": [
-      "Centar",
-      "Trebaljevo",
-      "Ozimice",
-      "Vukovići",
-      "Humci",
-      "Gradac",
-    ],
-    "Herceg Novi": [
-      "Stari Grad",
-      "Igalo",
-      "Bijela",
-      "Zelenika",
-      "Meljine",
-      "Topla",
-      "Savina",
-    ],
-    "Cetinje": [
-      "Centar",
-      "Rijeka Crnojevića",
-      "Njeguši",
-      "Lovćen",
-    ],
-    "Bar": [
-      "Stari Bar",
-      "Centar",
-      "Sutomore",
-      "Čanj",
-      "Dobri Voda",
-      "Topolica",
-    ],
-  };
 
   // Get neighborhoods for selected city
   const availableNeighborhoods = formData.location && neighborhoodsByCity[formData.location]
@@ -514,7 +456,7 @@ export default function HostPage() {
       !formData.description ||
       !formData.ageRange ||
       !formData.capacity ||
-      !formData.hostName
+      false
     ) {
       setError(t("common.messages.error"));
       setIsSubmitting(false);
@@ -691,6 +633,20 @@ export default function HostPage() {
       'animators': 'Animatori',
       'workshops': 'Radionice',
       'daycare': 'Dnevni boravak',
+      'parent-lounge': 'Prostor za roditelje (kafić / lounge)',
+      'food-drink': 'Hrana i piće (meni / ketering / dozvoljeno unošenje)',
+      'soft-play': 'Soft play zona (1–3 godine)',
+      'trampoline': 'Trampolin zona / ninja poligon',
+      'video-games': 'Video igre / PlayStation / VR',
+      'outdoor': 'Prostor na otvorenom / dvorište',
+      'wheelchair-access': 'Pristup za kolica (rampe)',
+      'baby-corner': 'Baby corner',
+      'full-service-parties': 'Organizacija proslava "ključ u ruke"',
+      'school-offers': 'Posebne ponude za škole / vrtiće',
+      'ball-pool': 'Bazen sa lopticama / tobogani',
+      'climate-control': 'Klima / grijanje',
+      'special-needs': 'Prikladno za djecu sa posebnim potrebama',
+      'online-booking': 'Online rezervacija termina',
     };
     
     const amenityNames = selectedAmenities
@@ -715,14 +671,13 @@ export default function HostPage() {
           capacity: parseInt(formData.capacity),
           price: formData.price ? parseFloat(formData.price) : null,
           phone: formData.phone,
-          hostName: formData.hostName,
           coordinates: {
             lat: selectedCoordinates.lat,
             lng: selectedCoordinates.lng,
           },
           images: uploadedImageUrls,
           amenities: amenityNames, // Send amenity names instead of IDs
-          additionalInfo: formData.additionalInfo || null,
+          workingHours: formData.workingHours || null,
           instagramUrl: formData.instagramUrl || null,
           facebookUrl: formData.facebookUrl || null,
         }),
@@ -813,7 +768,7 @@ export default function HostPage() {
                   value={formData.name}
                   onChange={handleInputChange}
                   placeholder={t("host.placeholders.name")}
-                  className="w-full rounded-[0.4rem] border border-gray-300 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
+                  className="w-full rounded-[0.4rem] border border-gray-300 px-4 pt-2 pb-2 text-base focus:outline-none focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
                   required
                   disabled={isSubmitting}
                 />
@@ -828,12 +783,12 @@ export default function HostPage() {
                     name="location"
                     value={formData.location}
                     onChange={handleInputChange}
-                    className="w-full rounded-[0.4rem] border border-gray-300 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
+                    className="w-full rounded-[0.4rem] border border-gray-300 px-4 pt-2 pb-2 text-base focus:outline-none focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
                     required
                     disabled={isSubmitting}
                   >
                     <option value="">{t("common.labels.city")}</option>
-                    {cities.map((city) => (
+                    {getCities().map((city) => (
                       <option key={city} value={city}>
                         {city}
                       </option>
@@ -849,7 +804,7 @@ export default function HostPage() {
                     name="neighborhood"
                     value={formData.neighborhood}
                     onChange={handleInputChange}
-                    className="w-full rounded-[0.4rem] border border-gray-300 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
+                    className="w-full rounded-[0.4rem] border border-gray-300 px-4 pt-2 pb-2 text-base focus:outline-none focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
                     disabled={isSubmitting || !formData.location || availableNeighborhoods.length === 0}
                   >
                     <option value="">{t("common.labels.neighborhood")}</option>
@@ -895,7 +850,7 @@ export default function HostPage() {
                   onChange={handleInputChange}
                   placeholder={t("host.placeholders.description")}
                   rows={6}
-                  className="w-full rounded-[0.4rem] border border-gray-300 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent resize-none disabled:bg-gray-100 disabled:cursor-not-allowed"
+                  className="w-full rounded-[0.4rem] border border-gray-300 px-4 pt-2 pb-2 text-base focus:outline-none focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent resize-none disabled:bg-gray-100 disabled:cursor-not-allowed"
                   required
                   disabled={isSubmitting}
                 />
@@ -920,7 +875,7 @@ export default function HostPage() {
                   value={formData.ageRange}
                   onChange={handleInputChange}
                   placeholder={t("host.placeholders.ageRange")}
-                  className="w-full rounded-[0.4rem] border border-gray-300 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
+                  className="w-full rounded-[0.4rem] border border-gray-300 px-4 pt-2 pb-2 text-base focus:outline-none focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
                   required
                   disabled={isSubmitting}
                 />
@@ -937,7 +892,7 @@ export default function HostPage() {
                   onChange={handleInputChange}
                   placeholder={t("host.placeholders.capacity")}
                   min="1"
-                  className="w-full rounded-[0.4rem] border border-gray-300 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
+                  className="w-full rounded-[0.4rem] border border-gray-300 px-4 pt-2 pb-2 text-base focus:outline-none focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
                   required
                   disabled={isSubmitting}
                 />
@@ -955,7 +910,7 @@ export default function HostPage() {
                   placeholder="0"
                   min="0"
                   step="0.01"
-                  className="w-full rounded-[0.4rem] border border-gray-300 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
+                  className="w-full rounded-[0.4rem] border border-gray-300 px-4 pt-2 pb-2 text-base focus:outline-none focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
                   disabled={isSubmitting}
                 />
               </div>
@@ -970,22 +925,6 @@ export default function HostPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  {t("host.hostName")} *
-                </label>
-                <input
-                  type="text"
-                  name="hostName"
-                  value={formData.hostName}
-                  onChange={handleInputChange}
-                  placeholder={t("host.placeholders.hostName")}
-                  className="w-full rounded-[0.4rem] border border-gray-300 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
-                  required
-                  disabled={isSubmitting}
-                />
-              </div>
-
-              <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                   {t("host.phone")} *
                 </label>
@@ -995,11 +934,27 @@ export default function HostPage() {
                   value={formData.phone}
                   onChange={handleInputChange}
                   placeholder={t("host.placeholders.phone")}
-                  className="w-full rounded-[0.4rem] border border-gray-300 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
+                  className="w-full rounded-[0.4rem] border border-gray-300 px-4 pt-2 pb-2 text-base focus:outline-none focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
                   required
                   disabled={isSubmitting}
                 />
               </div>
+            </div>
+
+            {/* Working Hours */}
+            <div className="mt-6">
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Radno vrijeme (opciono)
+              </label>
+              <textarea
+                name="workingHours"
+                value={formData.workingHours}
+                onChange={handleInputChange}
+                placeholder="Primjer: Ponedeljak - Petak: 09:00 - 20:00, Subota: 09:00 - 22:00, Nedelja: 10:00 - 18:00"
+                rows={4}
+                className="w-full rounded-[0.4rem] border border-gray-300 px-4 pt-2 pb-2 focus:border-[#FF5A5F] focus:ring-1 focus:ring-[#FF5A5F] outline-none resize-none disabled:bg-gray-100 disabled:cursor-not-allowed"
+                disabled={isSubmitting}
+              />
             </div>
           </div>
 
@@ -1009,7 +964,8 @@ export default function HostPage() {
               {t("host.amenitiesLabel")}
             </h2>
 
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {/* Amenities - Flex layout with icons on left */}
+            <div className="flex flex-wrap gap-3">
               {availableAmenities.map((amenity) => {
                 const IconComponent = amenity.icon;
                 const isSelected = selectedAmenities.includes(amenity.id);
@@ -1019,20 +975,20 @@ export default function HostPage() {
                     type="button"
                     onClick={() => toggleAmenity(amenity)}
                     disabled={isSubmitting}
-                    className={`flex flex-col items-center justify-center p-4 rounded-xl border-2 transition-all ${
+                    className={`amenity-button flex items-center gap-2 px-4 py-2 border-2 transition-all ${
                       isSelected
                         ? "border-[#FF5A5F] bg-[#FF5A5F]/5"
                         : "border-gray-300 hover:border-gray-400"
                     } ${isSubmitting ? "opacity-50 cursor-not-allowed" : ""}`}
                   >
                     <IconComponent
-                      size={24}
+                      size={18}
                       className={
                         isSelected ? "text-[#FF5A5F]" : "text-gray-600"
                       }
                     />
                     <span
-                      className={`mt-2 text-sm font-medium ${
+                      className={`text-sm font-medium text-left ${
                         isSelected ? "text-[#FF5A5F]" : "text-gray-700"
                       }`}
                     >
@@ -1062,7 +1018,7 @@ export default function HostPage() {
                     setFormData({ ...formData, instagramUrl: e.target.value })
                   }
                   placeholder="https://instagram.com/yourpage"
-                  className="w-full rounded-[0.4rem] border border-gray-300 px-4 py-3 focus:border-[#FF5A5F] focus:ring-1 focus:ring-[#FF5A5F] outline-none disabled:bg-gray-100 disabled:cursor-not-allowed"
+                  className="w-full rounded-[0.4rem] border border-gray-300 px-4 pt-2 pb-2 focus:border-[#FF5A5F] focus:ring-1 focus:ring-[#FF5A5F] outline-none disabled:bg-gray-100 disabled:cursor-not-allowed"
                   disabled={isSubmitting}
                 />
               </div>
@@ -1078,33 +1034,10 @@ export default function HostPage() {
                     setFormData({ ...formData, facebookUrl: e.target.value })
                   }
                   placeholder="https://facebook.com/yourpage"
-                  className="w-full rounded-[0.4rem] border border-gray-300 px-4 py-3 focus:border-[#FF5A5F] focus:ring-1 focus:ring-[#FF5A5F] outline-none disabled:bg-gray-100 disabled:cursor-not-allowed"
+                  className="w-full rounded-[0.4rem] border border-gray-300 px-4 pt-2 pb-2 focus:border-[#FF5A5F] focus:ring-1 focus:ring-[#FF5A5F] outline-none disabled:bg-gray-100 disabled:cursor-not-allowed"
                   disabled={isSubmitting}
                 />
               </div>
-            </div>
-          </div>
-
-          {/* Additional Information */}
-          <div className="border-b border-gray-200 pb-8">
-            <h2 className="text-2xl font-semibold text-gray-900 mb-6">
-              {t("host.additionalInfo")}
-            </h2>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                {t("host.additionalInfoOptional")}
-              </label>
-              <textarea
-                value={formData.additionalInfo}
-                onChange={(e) =>
-                  setFormData({ ...formData, additionalInfo: e.target.value })
-                }
-                placeholder={t("host.placeholders.additionalInfo")}
-                rows={6}
-                className="w-full rounded-[0.4rem] border border-gray-300 px-4 py-3 focus:border-[#FF5A5F] focus:ring-1 focus:ring-[#FF5A5F] outline-none resize-none disabled:bg-gray-100 disabled:cursor-not-allowed"
-                disabled={isSubmitting}
-              />
             </div>
           </div>
 
@@ -1224,14 +1157,14 @@ export default function HostPage() {
               type="button"
               onClick={() => navigate("/")}
               disabled={isSubmitting}
-              className="px-6 py-3 text-base font-medium text-gray-700 hover:bg-gray-50 rounded-[0.4rem] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-6 pt-2 pb-2 text-base font-medium text-gray-700 hover:bg-gray-50 rounded-[0.4rem] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {t("host.cancel")}
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-8 py-3 text-base font-medium text-white bg-[#FF5A5F] rounded-[0.4rem] hover:bg-[#E74C3C] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-8 pt-2 pb-2 text-base font-medium text-white bg-[#FF5A5F] rounded-[0.4rem] hover:bg-[#E74C3C] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSubmitting ? t("host.submitting") : t("host.submit")}
             </button>
