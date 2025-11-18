@@ -67,7 +67,7 @@ export default function SignInPage() {
   return (
     <div className="min-h-screen bg-white flex flex-col">
       <Header />
-      <div className="flex-1 flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-50 py-12 px-4">
+      <div className="flex-1 flex items-center justify-center bg-gray-50 py-12 px-4">
         <form
           onSubmit={handleSubmit}
           className="w-full max-w-md rounded-xl bg-white p-10 shadow-xl"
@@ -87,7 +87,7 @@ export default function SignInPage() {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder={t("auth.email")}
+                  placeholder={t("auth.enterEmail")}
                   className="w-full bg-transparent text-lg outline-none"
                 />
               </div>
@@ -103,7 +103,7 @@ export default function SignInPage() {
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder={t("auth.password")}
+                  placeholder={t("auth.enterPassword")}
                   className="w-full rounded-[0.4rem] bg-transparent text-lg outline-none"
                 />
               </div>

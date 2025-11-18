@@ -74,20 +74,20 @@ export default function SignUpPage() {
   return (
     <div className="min-h-screen bg-white flex flex-col">
       <Header />
-      <div className="flex-1 flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-50 py-12 px-4">
+      <div className="flex-1 flex items-center justify-center bg-gray-50 py-12 px-4">
         <form
         noValidate
         onSubmit={handleSubmit}
         className="w-full max-w-md rounded-xl bg-white p-10 shadow-xl"
       >
         <h1 className="mb-8 text-center text-3xl font-bold text-gray-800">
-          Create Account
+          {t("auth.createAccount")}
         </h1>
 
           <div className="space-y-6">
             <div className="space-y-2">
               <label className="block text-sm font-medium text-gray-700">
-                Name (Optional)
+                {t("auth.nameOptional")}
               </label>
               <div className="overflow-hidden rounded-[0.4rem] border border-gray-200 bg-white px-4 pt-2 pb-2 focus-within:border-[#357AFF] focus-within:ring-1 focus-within:ring-[#357AFF]">
                 <input
@@ -95,14 +95,14 @@ export default function SignUpPage() {
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Enter your name"
+                  placeholder={t("auth.enterName")}
                   className="w-full bg-transparent text-lg outline-none"
                 />
               </div>
             </div>
             <div className="space-y-2">
               <label className="block text-sm font-medium text-gray-700">
-                Email
+                {t("auth.email")}
               </label>
               <div className="overflow-hidden rounded-[0.4rem] border border-gray-200 bg-white px-4 pt-2 pb-2 focus-within:border-[#357AFF] focus-within:ring-1 focus-within:ring-[#357AFF]">
                 <input
@@ -111,14 +111,14 @@ export default function SignUpPage() {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Enter your email"
+                  placeholder={t("auth.enterEmail")}
                   className="w-full bg-transparent text-lg outline-none"
                 />
               </div>
             </div>
             <div className="space-y-2">
               <label className="block text-sm font-medium text-gray-700">
-                Password
+                {t("auth.password")}
               </label>
               <div className="overflow-hidden rounded-[0.4rem] border border-gray-200 bg-white px-4 pt-2 pb-2 focus-within:border-[#357AFF] focus-within:ring-1 focus-within:ring-[#357AFF]">
                 <input
@@ -128,11 +128,11 @@ export default function SignUpPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="w-full rounded-[0.4rem] bg-transparent text-lg outline-none"
-                  placeholder="Enter your password"
+                  placeholder={t("auth.enterPassword")}
                   minLength={6}
                 />
               </div>
-              <p className="text-xs text-gray-500">Password must be at least 6 characters</p>
+              <p className="text-xs text-gray-500">{t("auth.passwordMinLength")}</p>
             </div>
 
           {error && (
