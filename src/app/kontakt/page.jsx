@@ -33,9 +33,84 @@ export const meta = () => {
   ];
 };
 
+// Load reCAPTCHA script
+const loadRecaptcha = () => {
+  return new Promise((resolve) => {
+    if (typeof window === 'undefined') {
+      resolve();
+      return;
+    }
+
+    const siteKey = import.meta.env.VITE_PUBLIC_RECAPTCHA_SITE_KEY;
+    if (!siteKey) {
+      resolve();
+      return;
+    }
+
+    if (window.grecaptcha) {
+      resolve();
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.src = `https://www.google.com/recaptcha/api.js?render=${siteKey}`;
+    script.async = true;
+    script.defer = true;
+    
+    script.onload = () => {
+      if (window.grecaptcha) {
+        window.grecaptcha.ready(() => {
+          resolve();
+        });
+      } else {
+        resolve();
+      }
+    };
+    
+    script.onerror = () => {
+      resolve();
+    };
+    
+    document.head.appendChild(script);
+  });
+};
+
+// Get reCAPTCHA token
+const getRecaptchaToken = async () => {
+  if (typeof window === 'undefined' || !window.grecaptcha) {
+    return null;
+  }
+  
+  try {
+    const siteKey = import.meta.env.VITE_PUBLIC_RECAPTCHA_SITE_KEY;
+    if (!siteKey) {
+      return null;
+    }
+    
+    // Wait for grecaptcha to be ready
+    await new Promise((resolve) => {
+      if (window.grecaptcha.ready) {
+        window.grecaptcha.ready(() => resolve());
+      } else {
+        resolve();
+      }
+    });
+    
+    const token = await window.grecaptcha.execute(siteKey, { action: 'submit_contact_form' });
+    return token;
+  } catch (error) {
+    return null;
+  }
+};
+
 export default function ContactPage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
+
+  // Load reCAPTCHA on mount
+  useEffect(() => {
+    loadRecaptcha().catch(console.error);
+  }, []);
 
   // Client-side fallback for development mode (when SSR might not work)
   // In production, meta function handles this server-side
@@ -129,6 +204,8 @@ export default function ContactPage() {
     setErrorMessage("");
 
     try {
+      // Get reCAPTCHA token
+      const recaptchaToken = await getRecaptchaToken();
       const response = await apiFetch("/api/contact", {
         method: "POST",
         headers: {
@@ -140,6 +217,7 @@ export default function ContactPage() {
           subject: formData.subject,
           message: formData.message,
           submissionType: "general",
+          recaptchaToken: recaptchaToken,
         }),
       });
 

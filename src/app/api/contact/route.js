@@ -4,21 +4,19 @@ import nodemailer from "nodemailer";
 // Create Proton SMTP transporter
 const createTransporter = () => {
   if (!process.env.PROTON_SMTP_USER || !process.env.PROTON_SMTP_TOKEN) {
-    console.warn("Proton SMTP credentials not configured. Email sending will be disabled.");
     return null;
   }
 
   return nodemailer.createTransport({
     host: process.env.PROTON_SMTP_HOST || "mail.protonmail.com",
     port: parseInt(process.env.PROTON_SMTP_PORT || "587"),
-    secure: false, // false for 587 (STARTTLS), true for 465 (SSL)
-    requireTLS: true, // Require TLS for port 587
+    secure: false,
+    requireTLS: true,
     auth: {
       user: process.env.PROTON_SMTP_USER,
-      pass: process.env.PROTON_SMTP_TOKEN, // SMTP token from Proton
+      pass: process.env.PROTON_SMTP_TOKEN,
     },
     tls: {
-      // Do not fail on invalid certificates
       rejectUnauthorized: false
     }
   });
@@ -26,23 +24,12 @@ const createTransporter = () => {
 
 // Send email via Proton SMTP
 const sendEmail = async ({ name, email, subject, message }) => {
-  console.log("Attempting to send email...");
-  console.log("SMTP Config:", {
-    host: process.env.PROTON_SMTP_HOST,
-    port: process.env.PROTON_SMTP_PORT,
-    secure: process.env.PROTON_SMTP_SECURE,
-    user: process.env.PROTON_SMTP_USER,
-    hasToken: !!process.env.PROTON_SMTP_TOKEN
-  });
-
   const transporter = createTransporter();
   if (!transporter) {
-    console.warn("Email transporter not available. Skipping email send.");
     return;
   }
 
   const recipientEmail = process.env.CONTACT_EMAIL || process.env.PROTON_SMTP_USER;
-  console.log("Sending email to:", recipientEmail);
   
   const mailOptions = {
     from: `"${name}" <${process.env.PROTON_SMTP_USER}>`,
@@ -77,28 +64,58 @@ ${message || "Nema poruke"}
     `,
   };
 
+  return await transporter.sendMail(mailOptions);
+};
+
+// Verify reCAPTCHA token
+const verifyRecaptcha = async (token) => {
+  const secretKey = process.env.RECAPTCHA_SECRET_KEY;
+  
+  if (!secretKey || secretKey === 'your-secret-key-here') {
+    return { success: true }; // Allow in development if not configured
+  }
+
+  if (!token) {
+    return { success: false, error: 'Token not provided' };
+  }
+
   try {
-    console.log("Sending email with options:", { to: mailOptions.to, subject: mailOptions.subject });
-    const info = await transporter.sendMail(mailOptions);
-    console.log("Email sent successfully:", info.messageId);
-    console.log("Email response:", info.response);
-    return info;
-  } catch (error) {
-    console.error("Error sending email:", error);
-    console.error("Error details:", {
-      message: error.message,
-      code: error.code,
-      command: error.command,
-      response: error.response
+    const verifyUrl = 'https://www.google.com/recaptcha/api/siteverify';
+    const requestBody = `secret=${encodeURIComponent(secretKey)}&response=${encodeURIComponent(token)}`;
+
+    const response = await fetch(verifyUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: requestBody,
     });
-    throw error;
+
+    if (!response.ok) {
+      return { success: false, error: 'API request failed' };
+    }
+
+    const data = await response.json();
+
+    if (!data.success) {
+      return { success: false, error: 'Verification failed' };
+    }
+
+    const minScore = 0.3;
+    if (data.score !== undefined && data.score < minScore) {
+      return { success: false, error: 'Score too low' };
+    }
+
+    return { success: true, score: data.score };
+  } catch (error) {
+    return { success: false, error: 'Network error' };
   }
 };
 
 export async function POST(request) {
   try {
     const body = await request.json();
-    const { name, email, subject, message, submissionType } = body;
+    const { name, email, subject, message, submissionType, recaptchaToken } = body;
 
     if (!name || !email || !subject) {
       return Response.json(
@@ -116,6 +133,18 @@ export async function POST(request) {
       );
     }
 
+    // Verify reCAPTCHA token
+    const secretKey = process.env.RECAPTCHA_SECRET_KEY;
+    if (secretKey && secretKey !== 'your-secret-key-here') {
+      const verificationResult = await verifyRecaptcha(recaptchaToken);
+      if (!verificationResult.success && process.env.NODE_ENV === 'production') {
+        return Response.json(
+          { error: "reCAPTCHA verification failed. Please try again." },
+          { status: 400 }
+        );
+      }
+    }
+
     // Save to database
     const result = await sql`
       INSERT INTO contact_submissions (
@@ -129,16 +158,8 @@ export async function POST(request) {
 
     // Send email via Proton SMTP (non-blocking - don't fail if email fails)
     try {
-      console.log("Attempting to send email for submission:", { name, email, subject });
       await sendEmail({ name, email, subject, message });
-      console.log("Email sent successfully for submission");
     } catch (emailError) {
-      console.error("Failed to send email, but submission was saved:", emailError);
-      console.error("Email error details:", {
-        message: emailError.message,
-        code: emailError.code,
-        stack: emailError.stack
-      });
       // Continue even if email fails - submission is saved in database
     }
 
