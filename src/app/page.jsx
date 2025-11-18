@@ -24,7 +24,7 @@ import { getOptimizedImageUrl } from "@/utils/imageOptimization";
 import { useTranslation } from "@/i18n/useTranslation";
 import generateSlug from "@/utils/slug.js";
 import AdsBanner from "./components/AdsBanner";
-import { getCitiesWithAll, getNeighborhoodsWithAll } from "@/config/locations";
+import { getCitiesWithAll, getNeighborhoodsWithAll, neighborhoodsByCity } from "@/config/locations";
 
 // Helper to check if production
 const isProduction = () => {
