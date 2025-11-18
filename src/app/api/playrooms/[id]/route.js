@@ -33,24 +33,11 @@ export async function GET(request, { params }) {
             DISTINCT pa.amenity_type
           ) FILTER (WHERE pa.amenity_type IS NOT NULL),
           '[]'::json
-        ) as amenities,
-        COALESCE(
-          json_agg(
-            DISTINCT jsonb_build_object(
-              'id', r.id,
-              'user_id', r.user_id,
-              'rating', r.rating,
-              'comment', r.comment,
-              'created_at', r.created_at
-            )
-          ) FILTER (WHERE r.id IS NOT NULL),
-          '[]'::json
-        ) as reviews
+        ) as amenities
       FROM playrooms p
       LEFT JOIN auth_users u ON p.user_id = u.id
       LEFT JOIN playroom_images pi ON p.id = pi.playroom_id
       LEFT JOIN playroom_amenities pa ON p.id = pa.playroom_id
-      LEFT JOIN reviews r ON p.id = r.playroom_id
       WHERE p.id = ${id} AND p.status = 'approved'
       GROUP BY p.id, u.name, u.email
     `;

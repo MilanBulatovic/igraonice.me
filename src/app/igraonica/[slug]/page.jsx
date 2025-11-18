@@ -34,6 +34,7 @@ import {
   CalendarCheck,
   Sparkles,
   Loader2,
+  ExternalLink,
 } from "lucide-react";
 import { APIProvider, Map, Marker } from "@vis.gl/react-google-maps";
 import { useNavigate } from "react-router";
@@ -82,27 +83,6 @@ export const meta = ({ params }) => {
   ];
 };
 
-const SAMPLE_REVIEWS = [
-  {
-    name: "Jennifer",
-    date: "October 2024",
-    rating: 5,
-    text: "Amazing place for kids! My 5-year-old had a blast and didn't want to leave. Very clean and well-organized.",
-  },
-  {
-    name: "Marcus",
-    date: "September 2024",
-    rating: 5,
-    text: "Perfect for birthday parties. The staff was incredibly helpful and the kids loved every minute.",
-  },
-  {
-    name: "Emily",
-    date: "September 2024",
-    rating: 4,
-    text: "Great facilities and friendly staff. Only minor complaint is it can get quite busy on weekends.",
-  },
-];
-
 // Helper function to detect if URL is a video
 const isVideoUrl = (url) => {
   if (!url) return false;
@@ -143,7 +123,7 @@ function PlayroomMapInner({ playroom, t }) {
 
   return (
     <Map
-      mapId="playroom-detail-map"
+      mapId="main-map"
       style={{ width: "100%", height: "100%" }}
       defaultCenter={mapCoordinates}
       defaultZoom={15}
@@ -156,6 +136,23 @@ function PlayroomMapInner({ playroom, t }) {
       <Marker 
         position={mapCoordinates}
         title={playroom.name}
+        onClick={() => {
+          let googleMapsUrl;
+          if (playroom.googlePlaceId) {
+            googleMapsUrl = `https://www.google.com/maps/place/?q=place_id:${encodeURIComponent(playroom.googlePlaceId)}`;
+          } else {
+            // Use address if available, otherwise use name + location, fallback to coordinates
+            const searchQuery = playroom.address 
+              ? playroom.address
+              : playroom.name && playroom.location
+              ? `${playroom.name}, ${playroom.location}`
+              : playroom.coordinates && playroom.coordinates.lat && playroom.coordinates.lng
+              ? `${playroom.coordinates.lat},${playroom.coordinates.lng}`
+              : playroom.name || playroom.location || '';
+            googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(searchQuery)}`;
+          }
+          window.open(googleMapsUrl, '_blank', 'noopener,noreferrer');
+        }}
       />
     </Map>
   );
@@ -290,7 +287,8 @@ export default function PlayroomDetailPage({ params }) {
   const [reviewSlideIndex, setReviewSlideIndex] = useState(0);
   const [swipeOffset, setSwipeOffset] = useState(0);
   const [isSwiping, setIsSwiping] = useState(false);
-  const [reviewsPerSlide, setReviewsPerSlide] = useState(2);
+  const [reviewsPerSlide, setReviewsPerSlide] = useState(1); // How many reviews to move per slide
+  const [reviewsPerView, setReviewsPerView] = useState(2); // How many reviews visible at once
   const [imageSwipeOffset, setImageSwipeOffset] = useState(0);
   const [isImageSwiping, setIsImageSwiping] = useState(false);
   const hasFetchedRef = React.useRef(false);
@@ -314,6 +312,34 @@ export default function PlayroomDetailPage({ params }) {
   const imageMouseStartTimeRef = React.useRef(null);
   const imageSliderWidthRef = React.useRef(null);
   const { user } = useUser();
+
+  // Function to fetch Google Reviews
+  const fetchGoogleReviews = async (playroomId) => {
+    try {
+      const response = await apiFetch(`/api/playrooms/${playroomId}/google-reviews`);
+      if (response.ok) {
+        const data = await response.json();
+        if (data.reviews && data.reviews.length > 0) {
+          setPlayroom(prev => ({
+            ...prev,
+            googleReviews: data.reviews,
+            googleReviewsRating: data.rating ? parseFloat(data.rating) : null,
+            googleReviewsTotal: data.totalReviews || data.reviews.length
+          }));
+        } else if (data.rating || data.totalReviews) {
+          // Even if no reviews, update rating and total if available
+          setPlayroom(prev => ({
+            ...prev,
+            googleReviewsRating: data.rating ? parseFloat(data.rating) : null,
+            googleReviewsTotal: data.totalReviews || 0
+          }));
+        }
+      }
+    } catch (error) {
+      console.error('Error fetching Google reviews:', error);
+      // Silently fail - Google reviews are optional
+    }
+  };
 
   // Get slug from params and clean it (remove trailing dashes)
   const slug = React.useMemo(() => {
@@ -444,16 +470,18 @@ export default function PlayroomDetailPage({ params }) {
           amenities = data.amenities;
         }
         
-        // Parse reviews - could be JSON string or array
-        let reviews = [];
-        if (typeof data.reviews === 'string') {
-          try {
-            reviews = JSON.parse(data.reviews);
-          } catch (e) {
-            reviews = [];
+        // Parse Google reviews if available
+        let googleReviews = [];
+        if (data.google_reviews) {
+          if (typeof data.google_reviews === 'string') {
+            try {
+              googleReviews = JSON.parse(data.google_reviews);
+            } catch (e) {
+              googleReviews = [];
+            }
+          } else if (Array.isArray(data.google_reviews)) {
+            googleReviews = data.google_reviews;
           }
-        } else if (Array.isArray(data.reviews)) {
-          reviews = data.reviews;
         }
         
         // Format coordinates - handle both string and number types
@@ -531,11 +559,19 @@ export default function PlayroomDetailPage({ params }) {
           policies: "Check-in: Flexible • Cancellation: Free cancellation for 48 hours",
           distance: data.location || "",
           videoUrl: "", // Not in database
-          reviewsData: reviews,
+          googleReviews: googleReviews,
+          googleReviewsRating: data.google_reviews_rating ? parseFloat(data.google_reviews_rating) : null,
+          googleReviewsTotal: data.google_reviews_total ? parseInt(data.google_reviews_total) : null,
+          googlePlaceId: data.google_place_id || null,
         };
         
         setPlayroom(transformedPlayroom);
         hasFetchedRef.current = true;
+
+        // Fetch Google Reviews if not already cached and we have coordinates
+        if (googleReviews.length === 0 && coordinates) {
+          fetchGoogleReviews(data.id);
+        }
         
         // Update meta tags dynamically
         if (typeof document !== 'undefined') {
@@ -653,14 +689,16 @@ export default function PlayroomDetailPage({ params }) {
   useEffect(() => {
     const updateReviewsPerSlide = () => {
       // Mobile: 1 review per slide, Desktop (md and up): 2 reviews per slide
-      const newReviewsPerSlide = window.innerWidth < 768 ? 1 : 2;
+      const newReviewsPerSlide = 1; // Move 1 review per slide
+      const newReviewsPerView = 2; // Show 2 reviews visible at once
       setReviewsPerSlide(newReviewsPerSlide);
+      setReviewsPerView(newReviewsPerView);
       
       // Recalculate total slides and ensure index is valid
       if (playroom) {
-        const reviews = playroom.reviewsData && playroom.reviewsData.length > 0 
-          ? playroom.reviewsData 
-          : SAMPLE_REVIEWS;
+        const reviews = playroom.googleReviews && playroom.googleReviews.length > 0 
+          ? playroom.googleReviews 
+          : [];
         const totalSlides = Math.ceil(reviews.length / newReviewsPerSlide);
         // Reset slide index when reviews per slide changes, but ensure it's not out of bounds
         setReviewSlideIndex((prev) => Math.min(prev, Math.max(0, totalSlides - 1)));
@@ -680,10 +718,11 @@ export default function PlayroomDetailPage({ params }) {
   // Ensure reviewSlideIndex is always within bounds when reviewsPerSlide or playroom changes
   useEffect(() => {
     if (playroom) {
-      const reviews = playroom.reviewsData && playroom.reviewsData.length > 0 
-        ? playroom.reviewsData 
-        : SAMPLE_REVIEWS;
-      const totalSlides = Math.ceil(reviews.length / reviewsPerSlide);
+      const reviews = playroom.googleReviews && playroom.googleReviews.length > 0 
+        ? playroom.googleReviews 
+        : [];
+      const reviewSlides = Math.ceil(reviews.length / reviewsPerSlide);
+      const totalSlides = reviewSlides + 1; // +1 for the "View all reviews" slide
       if (reviewSlideIndex >= totalSlides) {
         setReviewSlideIndex(Math.max(0, totalSlides - 1));
       }
@@ -700,15 +739,17 @@ export default function PlayroomDetailPage({ params }) {
     const diff = currentX - startX;
     const offsetPercent = (diff / sliderWidthRef.current) * 100;
     
-    const reviews = playroom?.reviewsData && playroom.reviewsData.length > 0 
-      ? playroom.reviewsData 
-      : SAMPLE_REVIEWS;
-    const totalSlides = Math.ceil(reviews.length / reviewsPerSlide);
+    const reviews = playroom?.googleReviews && playroom.googleReviews.length > 0 
+      ? playroom.googleReviews 
+      : [];
+    const reviewSlides = Math.ceil(reviews.length / reviewsPerSlide);
+    const totalSlides = reviewSlides + 1; // +1 for the "View all reviews" slide
     
     const currentSlideIndex = Math.min(reviewSlideIndex, Math.max(0, totalSlides - 1));
     
-    let minOffset = currentSlideIndex >= totalSlides - 1 ? 0 : -100;
-    let maxOffset = currentSlideIndex <= 0 ? 0 : 100;
+    // Since we show 2 slides at once (50% each), offset is half
+    let minOffset = currentSlideIndex >= totalSlides - 1 ? 0 : -50;
+    let maxOffset = currentSlideIndex <= 0 ? 0 : 50;
     
     let clampedOffset = Math.max(minOffset, Math.min(maxOffset, offsetPercent));
     
@@ -739,10 +780,11 @@ export default function PlayroomDetailPage({ params }) {
     const isLeftDrag = distance < 0;
     const isRightDrag = distance > 0;
 
-    const reviews = playroom?.reviewsData && playroom.reviewsData.length > 0 
-      ? playroom.reviewsData 
-      : SAMPLE_REVIEWS;
-    const totalSlides = Math.ceil(reviews.length / reviewsPerSlide);
+    const reviews = playroom?.googleReviews && playroom.googleReviews.length > 0 
+      ? playroom.googleReviews 
+      : [];
+    const reviewSlides = Math.ceil(reviews.length / reviewsPerSlide);
+    const totalSlides = reviewSlides + 1; // +1 for the "View all reviews" slide
     
     const fastDrag = velocity > 0.3;
     const longDrag = distancePercent > 15;
@@ -1599,11 +1641,88 @@ export default function PlayroomDetailPage({ params }) {
           )}
 
           <div className="flex items-center space-x-1 text-sm mb-2">
-                <Star size={14} className="text-black fill-current" />
-                <span className="font-medium">{playroom.rating}</span>
-                <span className="text-gray-500">({playroom.reviews} {t("common.labels.reviews")})</span>
-                <span className="text-gray-500">•</span>
-                <span className="text-gray-500 underline">{playroom.location?.replace(/, Montenegro$/, "").trim() || playroom.location}</span>
+                {(() => {
+                  // Use Google Reviews rating and total if available, otherwise use placeholder
+                  const googleRating = playroom.googleReviewsRating != null ? Number(playroom.googleReviewsRating) : null;
+                  const googleTotalReviews = playroom.googleReviewsTotal != null ? Number(playroom.googleReviewsTotal) : null;
+                  const rating = googleRating || parseFloat(playroom.rating) || 0;
+                  const totalReviews = googleTotalReviews || playroom.reviews || 0;
+                  
+                  // Render stars based on rating
+                  const renderStars = (ratingValue) => {
+                    const stars = [];
+                    const fullStars = Math.floor(ratingValue);
+                    const remainder = ratingValue % 1;
+                    
+                    for (let i = 0; i < 5; i++) {
+                      if (i < fullStars) {
+                        // Full star
+                        stars.push(
+                          <Star key={i} size={14} className="text-yellow-400 fill-yellow-400" />
+                        );
+                      } else if (i === fullStars && remainder > 0) {
+                        // Half star
+                        stars.push(
+                          <div key={i} className="relative inline-block">
+                            <Star size={14} className="text-gray-300 fill-gray-300" />
+                            <div 
+                              className="absolute top-0 left-0 overflow-hidden"
+                              style={{ width: `${remainder * 100}%` }}
+                            >
+                              <Star size={14} className="text-yellow-400 fill-yellow-400" />
+                            </div>
+                          </div>
+                        );
+                      } else {
+                        // Empty star
+                        stars.push(
+                          <Star key={i} size={14} className="text-gray-300 fill-gray-300" />
+                        );
+                      }
+                    }
+                    return stars;
+                  };
+                  
+                  return (
+                    <>
+                      <div className="flex items-center space-x-0.5">
+                        {rating > 0 ? renderStars(rating) : <Star size={14} className="text-gray-300 fill-gray-300" />}
+                      </div>
+                      <span className="font-medium ml-1">{rating > 0 ? rating.toFixed(1) : playroom.rating}</span>
+                      {totalReviews > 0 && (() => {
+                        // Build Google Maps URL - use place_id if available for better place info
+                        let googleMapsUrl;
+                        if (playroom.googlePlaceId) {
+                          googleMapsUrl = `https://www.google.com/maps/place/?q=place_id:${encodeURIComponent(playroom.googlePlaceId)}`;
+                        } else {
+                          // Use address if available, otherwise use name + location, fallback to coordinates
+                          const searchQuery = playroom.address 
+                            ? playroom.address
+                            : playroom.name && playroom.location
+                            ? `${playroom.name}, ${playroom.location}`
+                            : playroom.coordinates && playroom.coordinates.lat && playroom.coordinates.lng
+                            ? `${playroom.coordinates.lat},${playroom.coordinates.lng}`
+                            : playroom.name || playroom.location || '';
+                          googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(searchQuery)}`;
+                        }
+                        
+                        return (
+                          <a 
+                            href={googleMapsUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-gray-500 hover:text-[#FF5A5F] hover:underline transition-colors inline-flex items-center gap-1"
+                          >
+                            ({totalReviews} {t("common.labels.reviews")})
+                            <ExternalLink size={12} className="inline" />
+                          </a>
+                        );
+                      })()}
+                      <span className="text-gray-500">•</span>
+                      <span className="text-gray-500 underline">{playroom.location?.replace(/, Montenegro$/, "").trim() || playroom.location}</span>
+                    </>
+                  );
+                })()}
             </div>
 
             {/* Host Info - Always visible */}
@@ -1732,96 +1851,169 @@ export default function PlayroomDetailPage({ params }) {
                 {t("common.labels.reviews")}
               </h2>
 
-              {/* Reviews Slider */}
-              <div 
-                className="relative select-none cursor-grab active:cursor-grabbing"
-                ref={reviewSliderRef}
-                onTouchStart={onTouchStart}
-                onTouchMove={onTouchMove}
-                onTouchEnd={onTouchEnd}
-                onMouseDown={onMouseDown}
-                onMouseLeave={onMouseLeave}
-              >
-                <div className="overflow-hidden">
-                  <div 
-                    className={`flex ${!isSwiping ? 'transition-transform duration-300 ease-in-out' : ''}`}
-                    style={{ 
-                      transform: `translateX(calc(-${reviewSlideIndex * 100}% + ${swipeOffset}%))`,
-                      touchAction: 'pan-x',
-                      willChange: isSwiping ? 'transform' : 'auto'
-                    }}
-                  >
-                    {(() => {
-                      const reviews = playroom.reviewsData && playroom.reviewsData.length > 0 ? playroom.reviewsData : SAMPLE_REVIEWS;
+              {(() => {
+                const googleReviews = playroom.googleReviews && playroom.googleReviews.length > 0 ? playroom.googleReviews : [];
+                const hasReviews = googleReviews.length > 0;
+                
+                if (!hasReviews) {
+                  return (
+                    <div className="text-center py-8">
+                      <p className="text-gray-500 text-lg">
+                        Trenutno nema recenzija.
+                      </p>
+                    </div>
+                  );
+                }
+
+                return (
+                  <>
+                    {/* Reviews Slider */}
+                    <div 
+                      className="relative select-none cursor-grab active:cursor-grabbing"
+                      ref={reviewSliderRef}
+                      onTouchStart={onTouchStart}
+                      onTouchMove={onTouchMove}
+                      onTouchEnd={onTouchEnd}
+                      onMouseDown={onMouseDown}
+                      onMouseLeave={onMouseLeave}
+                    >
+                      <div className="overflow-hidden">
+                        <div 
+                          className={`flex ${!isSwiping ? 'transition-transform duration-300 ease-in-out' : ''}`}
+                          style={{ 
+                            transform: `translateX(calc(-${reviewSlideIndex * 50}% + ${swipeOffset * 0.5}%))`,
+                            touchAction: 'pan-x',
+                            willChange: isSwiping ? 'transform' : 'auto'
+                          }}
+                        >
+                          {(() => {
+                            const reviews = googleReviews;
+                      
+                      // Create slides with 1 review each (move 1 at a time)
                       const slides = [];
                       for (let i = 0; i < reviews.length; i += reviewsPerSlide) {
                         slides.push(reviews.slice(i, i + reviewsPerSlide));
                       }
-                      return slides.map((slideReviews, slideIndex) => (
-                        <div key={slideIndex} className="min-w-full grid grid-cols-1 md:grid-cols-2 gap-6">
-                          {slideReviews.map((review, index) => {
-                  const reviewName = review.name || review.user_id || "Anonymous";
-                  const reviewDate = review.date || (review.created_at ? new Date(review.created_at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : "Recently");
-                  const reviewRating = review.rating || 5;
-                  const reviewText = review.text || review.comment || "";
-                  
-                  return (
-                  <div key={index} className="space-y-2">
-                    <div className="flex items-center space-x-3">
-                      <div className="w-10 h-10 bg-gray-400 rounded-full"></div>
-                      <div>
-                          <p className="font-medium">{reviewName}</p>
-                          <p className="text-sm text-gray-500">{reviewDate}</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center space-x-1">
-                        {[...Array(reviewRating)].map((_, i) => (
-                        <Star
-                          key={i}
-                          size={12}
-                          className="text-black fill-current"
-                        />
-                      ))}
-                    </div>
-                    <p className="text-gray-700 text-sm leading-relaxed">
-                        {reviewText}
-                    </p>
-                  </div>
-                  );
-                })}
-              </div>
-                      ));
+                      
+                      // Add final slide with "View all reviews" link
+                      const totalSlides = slides.length;
+                      
+                      return (
+                        <>
+                          {slides.map((slideReviews, slideIndex) => (
+                            <div key={slideIndex} className="min-w-[50%] grid grid-cols-1 gap-6">
+                              {slideReviews.map((review, index) => {
+                                const reviewName = review.name || review.user_id || "Anonymous";
+                                const reviewDate = review.date || (review.created_at ? new Date(review.created_at).toLocaleDateString('sr-RS', { month: 'long', year: 'numeric' }) : "Nedavno");
+                                const reviewRating = review.rating || 5;
+                                const reviewText = review.text || review.comment || "";
+                                const isGoogleReview = review.source === 'google';
+                                
+                                return (
+                                  <div key={index} className="space-y-2">
+                                    <div className="flex items-center space-x-3">
+                                      {isGoogleReview && review.profile_photo_url ? (
+                                        <img 
+                                          src={review.profile_photo_url} 
+                                          alt={reviewName}
+                                          className="w-10 h-10 rounded-full object-cover"
+                                        />
+                                      ) : (
+                                        <div className="w-10 h-10 bg-gray-400 rounded-full"></div>
+                                      )}
+                                      <div>
+                                        <p className="font-medium">{reviewName}</p>
+                                        <p className="text-sm text-gray-500">{reviewDate}</p>
+                                      </div>
+                                      {isGoogleReview && (
+                                        <span className="ml-auto text-xs text-gray-400">Google</span>
+                                      )}
+                                    </div>
+                                     <div className="flex items-center space-x-1">
+                                       {[...Array(reviewRating)].map((_, i) => (
+                                         <Star
+                                           key={i}
+                                           size={12}
+                                           className="text-yellow-400 fill-yellow-400"
+                                         />
+                                       ))}
+                                     </div>
+                                    <p className="text-gray-700 text-sm leading-relaxed">
+                                      {reviewText}
+                                    </p>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          ))}
+                          
+                          {/* Final slide with "View all reviews" link */}
+                          <div className="min-w-[50%] flex items-center justify-center">
+                            {(() => {
+                              let googleMapsUrl;
+                              if (playroom.googlePlaceId) {
+                                googleMapsUrl = `https://www.google.com/maps/place/?q=place_id:${encodeURIComponent(playroom.googlePlaceId)}`;
+                              } else {
+                                // Use address if available, otherwise use name + location, fallback to coordinates
+                                const searchQuery = playroom.address 
+                                  ? playroom.address
+                                  : playroom.name && playroom.location
+                                  ? `${playroom.name}, ${playroom.location}`
+                                  : playroom.coordinates && playroom.coordinates.lat && playroom.coordinates.lng
+                                  ? `${playroom.coordinates.lat},${playroom.coordinates.lng}`
+                                  : playroom.name || playroom.location || '';
+                                googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(searchQuery)}`;
+                              }
+                              
+                              return (
+                                <a
+                                  href={googleMapsUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-2 px-6 py-4 bg-[#FF5A5F] text-white rounded-lg font-medium hover:bg-[#E74C3C] transition-colors shadow-md hover:shadow-lg"
+                                >
+                                  <span>Pogledajte sve recenzije</span>
+                                  <ExternalLink size={18} />
+                                </a>
+                              );
+                            })()}
+                          </div>
+                        </>
+                      );
                     })()}
-            </div>
-          </div>
-
-                {/* Pagination */}
-                {(() => {
-                  const reviews = playroom.reviewsData && playroom.reviewsData.length > 0 ? playroom.reviewsData : SAMPLE_REVIEWS;
-                  const totalSlides = Math.ceil(reviews.length / reviewsPerSlide);
-                  if (totalSlides <= 1) return null;
-                  
-                  return (
-                    <div className="flex items-center justify-center mt-6">
-                      {/* Pagination Dots */}
-                      <div className="flex items-center gap-2">
-                        {Array.from({ length: totalSlides }).map((_, index) => (
-                          <button
-                            key={index}
-                            onClick={() => setReviewSlideIndex(index)}
-                            className={`transition-all rounded-full ${
-                              index === reviewSlideIndex
-                                ? 'w-2.5 h-2.5 bg-[#FF5A5F]'
-                                : 'w-2 h-2 bg-gray-300 hover:bg-gray-400'
-                            }`}
-                            aria-label={`Go to slide ${index + 1}`}
-                          />
-                        ))}
+                        </div>
                       </div>
                     </div>
-                  );
-                })()}
-                </div>
+
+                    {/* Pagination */}
+                    {(() => {
+                      const reviewSlides = Math.ceil(googleReviews.length / reviewsPerSlide);
+                      const totalSlides = reviewSlides + 1; // +1 for the "View all reviews" slide
+                      if (totalSlides <= 1) return null;
+                      
+                      return (
+                        <div className="flex items-center justify-center mt-6">
+                          {/* Pagination Dots */}
+                          <div className="flex items-center gap-2">
+                            {Array.from({ length: totalSlides }).map((_, index) => (
+                              <button
+                                key={index}
+                                onClick={() => setReviewSlideIndex(index)}
+                                className={`transition-all rounded-full ${
+                                  index === reviewSlideIndex
+                                    ? 'w-2.5 h-2.5 bg-[#FF5A5F]'
+                                    : 'w-2 h-2 bg-gray-300 hover:bg-gray-400'
+                                }`}
+                                aria-label={`Go to slide ${index + 1}`}
+                              />
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })()}
+                  </>
+                );
+              })()}
             </div>
           </div>
 
@@ -1950,9 +2142,23 @@ export default function PlayroomDetailPage({ params }) {
               </p>
               <p className="text-sm text-gray-600">{playroom.address}</p>
             </div>
-            {playroom.coordinates && playroom.coordinates.lat && playroom.coordinates.lng && (
+            {(playroom.coordinates || playroom.address) && (
               <a
-                href={`https://www.google.com/maps?q=${playroom.coordinates.lat},${playroom.coordinates.lng}`}
+                href={(() => {
+                  if (playroom.googlePlaceId) {
+                    return `https://www.google.com/maps/place/?q=place_id:${encodeURIComponent(playroom.googlePlaceId)}`;
+                  } else {
+                    // Use address if available, otherwise use name + location, fallback to coordinates
+                    const searchQuery = playroom.address 
+                      ? playroom.address
+                      : playroom.name && playroom.location
+                      ? `${playroom.name}, ${playroom.location}`
+                      : playroom.coordinates && playroom.coordinates.lat && playroom.coordinates.lng
+                      ? `${playroom.coordinates.lat},${playroom.coordinates.lng}`
+                      : playroom.name || playroom.location || '';
+                    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(searchQuery)}`;
+                  }
+                })()}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center space-x-2 px-4 py-2 bg-[#FF5A5F] text-white rounded-[2rem] hover:bg-[#E74C3C] transition-colors whitespace-nowrap w-fit md:ml-auto"
