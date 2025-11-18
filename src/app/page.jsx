@@ -600,7 +600,7 @@ export default function PlayroomsPage() {
             <div className="flex items-center space-x-4 lg:space-x-8 flex-1 min-w-0">
               <div className="flex items-center space-x-2 text-sm text-gray-600">
                 <span className="font-medium">
-                  {filteredPlayrooms.length} {t("playroom.title")}s
+                  {filteredPlayrooms.length} {t("playroom.title")}
                 </span>
               </div>
 
