@@ -23,10 +23,13 @@ export const meta = () => {
     { property: "og:description", content: "Kontaktirajte nas na igraonice.me. Imate pitanja, prijedloge ili želite da postavite svoju igraonicu?" },
     { property: "og:url", content: `${baseUrl}/kontakt` },
     { property: "og:type", content: "website" },
+    { property: "og:image", content: `${baseUrl}/og-image.jpg` },
+    { property: "og:site_name", content: "igraonice.me" },
     
     // Twitter Card
     { name: "twitter:title", content: "Kontakt - igraonice.me" },
     { name: "twitter:description", content: "Kontaktirajte nas na igraonice.me. Imate pitanja, prijedloge ili želite da postavite svoju igraonicu?" },
+    { name: "twitter:card", content: "summary_large_image" },
   ];
 };
 
@@ -74,6 +77,9 @@ export default function ContactPage() {
       updateOGTag('og:title', title);
       updateOGTag('og:description', description);
       updateOGTag('og:url', `${baseUrl}/kontakt`);
+      updateOGTag('og:type', 'website');
+      updateOGTag('og:image', `${baseUrl}/og-image.jpg`);
+      updateOGTag('og:site_name', 'igraonice.me');
       
       // Update Twitter Card tags
       const updateTwitterTag = (name, content) => {
@@ -90,6 +96,7 @@ export default function ContactPage() {
       
       updateTwitterTag('twitter:title', title);
       updateTwitterTag('twitter:description', description);
+      updateTwitterTag('twitter:card', 'summary_large_image');
     }
   }, []);
   const [formData, setFormData] = useState({
@@ -132,7 +139,7 @@ export default function ContactPage() {
           email: formData.email,
           subject: formData.subject,
           message: formData.message,
-          submissionType: "general_inquiry",
+          submissionType: "general",
         }),
       });
 

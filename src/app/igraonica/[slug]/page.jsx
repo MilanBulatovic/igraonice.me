@@ -63,11 +63,17 @@ export const meta = ({ params }) => {
     { rel: "canonical", href: canonicalUrl },
     
     // Open Graph
+    { property: "og:title", content: "Igraonica - igraonice.me" },
+    { property: "og:description", content: "Pronađite detalje o igraonici na igraonice.me - vašoj destinaciji za pronalaženje dječijih igraonica u Crnoj Gori." },
+    { property: "og:url", content: canonicalUrl },
     { property: "og:type", content: "website" },
+    { property: "og:image", content: `${baseUrl}/og-image.jpg` },
     { property: "og:site_name", content: "igraonice.me" },
     { property: "og:locale", content: "sr_RS" },
     
     // Twitter Card
+    { name: "twitter:title", content: "Igraonica - igraonice.me" },
+    { name: "twitter:description", content: "Pronađite detalje o igraonici na igraonice.me - vašoj destinaciji za pronalaženje dječijih igraonica u Crnoj Gori." },
     { name: "twitter:card", content: "summary_large_image" },
     
     // Location

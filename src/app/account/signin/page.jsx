@@ -24,10 +24,13 @@ export const meta = () => {
     { property: "og:description", content: "Prijavite se na svoj nalog na igraonice.me - pristupite svojim omiljenim igraonicama." },
     { property: "og:url", content: `${baseUrl}/account/signin` },
     { property: "og:type", content: "website" },
+    { property: "og:image", content: `${baseUrl}/og-image.jpg` },
+    { property: "og:site_name", content: "igraonice.me" },
     
     // Twitter Card
     { name: "twitter:title", content: "Prijavi se - igraonice.me" },
     { name: "twitter:description", content: "Prijavite se na svoj nalog na igraonice.me - pristupite svojim omiljenim igraonicama." },
+    { name: "twitter:card", content: "summary_large_image" },
   ];
 };
 

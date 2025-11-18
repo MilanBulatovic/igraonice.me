@@ -21,10 +21,13 @@ export const meta = () => {
     { property: "og:description", content: "Saznajte više o igraonice.me - vašoj destinaciji za pronalaženje dječijih igraonica u Crnoj Gori." },
     { property: "og:url", content: `${baseUrl}/o-nama` },
     { property: "og:type", content: "website" },
+    { property: "og:image", content: `${baseUrl}/og-image.jpg` },
+    { property: "og:site_name", content: "igraonice.me" },
     
     // Twitter Card
     { name: "twitter:title", content: "O nama - igraonice.me" },
     { name: "twitter:description", content: "Saznajte više o igraonice.me - vašoj destinaciji za pronalaženje dječijih igraonica u Crnoj Gori." },
+    { name: "twitter:card", content: "summary_large_image" },
   ];
 };
 

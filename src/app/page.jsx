@@ -37,21 +37,6 @@ const isProduction = () => {
 export const meta = () => {
   const baseUrl = "https://igraonice.me";
   
-  // Check if production - use different meta for production vs development
-  if (isProduction()) {
-    return [
-      { title: "U izradi - igraonice.me" },
-      { name: "description", content: "Sajt je trenutno u izradi. Uskoro ćemo biti online!" },
-      { rel: "canonical", href: `${baseUrl}/` },
-      { property: "og:title", content: "U izradi - igraonice.me" },
-      { property: "og:description", content: "Sajt je trenutno u izradi. Uskoro ćemo biti online!" },
-      { property: "og:url", content: baseUrl },
-      { property: "og:type", content: "website" },
-      { name: "twitter:title", content: "U izradi - igraonice.me" },
-      { name: "twitter:description", content: "Sajt je trenutno u izradi. Uskoro ćemo biti online!" },
-    ];
-  }
-  
   return [
     { title: "igraonice.me - Pronađite dječije igraonice u Crnoj Gori" },
     { name: "description", content: "Pronađite sve dječije igraonice u Crnoj Gori na jednom mjestu. Pretražujte po gradovima, pogledajte lokacije na mapi i planirajte rođendane i zabavne aktivnosti za najmlađe." },
@@ -63,11 +48,13 @@ export const meta = () => {
     { property: "og:url", content: baseUrl },
     { property: "og:image", content: `${baseUrl}/og-image.jpg` },
     { property: "og:type", content: "website" },
+    { property: "og:site_name", content: "igraonice.me" },
     
     // Twitter Card
     { name: "twitter:title", content: "igraonice.me - Pronađite dječije igraonice u Crnoj Gori" },
     { name: "twitter:description", content: "Pronađite sve dječije igraonice u Crnoj Gori na jednom mjestu." },
     { name: "twitter:image", content: `${baseUrl}/og-image.jpg` },
+    { name: "twitter:card", content: "summary_large_image" },
     
     // Structured Data (JSON-LD will be added in component)
   ];
@@ -342,7 +329,12 @@ export default function PlayroomsPage() {
       }
       
       if (append) {
-        setPlayrooms(prev => [...prev, ...transformedPlayrooms]);
+        // Filter out duplicates by ID when appending
+        setPlayrooms(prev => {
+          const existingIds = new Set(prev.map(p => p.id));
+          const newPlayrooms = transformedPlayrooms.filter(p => !existingIds.has(p.id));
+          return [...prev, ...newPlayrooms];
+        });
         setCurrentOffset(offset + ITEMS_PER_PAGE);
       } else {
         setPlayrooms(transformedPlayrooms);

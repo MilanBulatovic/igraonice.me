@@ -43,10 +43,13 @@ export const meta = () => {
     { property: "og:description", content: "Dodajte svoju igraonicu na igraonice.me i dođite do više roditelja i djece." },
     { property: "og:url", content: `${baseUrl}/dodaj-igraonicu` },
     { property: "og:type", content: "website" },
+    { property: "og:image", content: `${baseUrl}/og-image.jpg` },
+    { property: "og:site_name", content: "igraonice.me" },
     
     // Twitter Card
     { name: "twitter:title", content: "Dodaj igraonicu - igraonice.me" },
     { name: "twitter:description", content: "Dodajte svoju igraonicu na igraonice.me i dođite do više roditelja i djece." },
+    { name: "twitter:card", content: "summary_large_image" },
   ];
 };
 

@@ -20,10 +20,13 @@ export const meta = () => {
     { property: "og:description", content: "Pratite najnovije vijesti i obavještenja o dječijim igraonicama u Crnoj Gori." },
     { property: "og:url", content: `${baseUrl}/vijesti` },
     { property: "og:type", content: "website" },
+    { property: "og:image", content: `${baseUrl}/og-image.jpg` },
+    { property: "og:site_name", content: "igraonice.me" },
     
     // Twitter Card
     { name: "twitter:title", content: "Vijesti - igraonice.me" },
     { name: "twitter:description", content: "Pratite najnovije vijesti i obavještenja o dječijim igraonicama u Crnoj Gori." },
+    { name: "twitter:card", content: "summary_large_image" },
   ];
 };
 
