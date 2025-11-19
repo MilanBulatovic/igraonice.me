@@ -147,11 +147,57 @@ export default function PlayroomsPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const { t } = useTranslation();
-  const [searchTerm, setSearchTerm] = useState("");
-  const [selectedCity, setSelectedCity] = useState("all");
-  const [selectedNeighborhood, setSelectedNeighborhood] = useState("all");
+  
+  // Initialize state from URL params
+  const searchParams = new URLSearchParams(location.search);
+  const [searchTerm, setSearchTerm] = useState(searchParams.get("search") || "");
+  const [selectedCity, setSelectedCity] = useState(searchParams.get("location") || "all");
+  const [selectedNeighborhood, setSelectedNeighborhood] = useState(searchParams.get("neighborhood") || "all");
   const [viewMode, setViewMode] = useState("grid");
   const [showMobileFilters, setShowMobileFilters] = useState(false);
+
+  // Function to update URL with current filters
+  const updateURL = useCallback((city, neighborhood, search) => {
+    const params = new URLSearchParams();
+    if (city && city !== "all") {
+      params.set("location", city);
+    }
+    if (neighborhood && neighborhood !== "all") {
+      params.set("neighborhood", neighborhood);
+    }
+    if (search && search.trim()) {
+      params.set("search", search.trim());
+    }
+    const newSearch = params.toString();
+    const newUrl = newSearch ? `${location.pathname}?${newSearch}` : location.pathname;
+    navigate(newUrl, { replace: true });
+  }, [location.pathname, navigate]);
+
+  // Wrapper functions to update state and URL
+  const handleCityChange = useCallback((city) => {
+    setSelectedCity(city);
+    setSelectedNeighborhood("all"); // Reset neighborhood when city changes
+    updateURL(city, "all", searchTerm);
+  }, [searchTerm, updateURL]);
+
+  const handleNeighborhoodChange = useCallback((neighborhood) => {
+    setSelectedNeighborhood(neighborhood);
+    updateURL(selectedCity, neighborhood, searchTerm);
+  }, [selectedCity, searchTerm, updateURL]);
+
+  const handleSearchChange = useCallback((search) => {
+    setSearchTerm(search);
+  }, []);
+
+  // Update URL when searchTerm changes (debounced)
+  // Note: city and neighborhood URL updates are handled directly in handleCityChange and handleNeighborhoodChange
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      updateURL(selectedCity, selectedNeighborhood, searchTerm);
+    }, searchTerm ? 500 : 0);
+    return () => clearTimeout(timeoutId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchTerm]); // Only update URL when searchTerm changes, city/neighborhood are handled by their handlers
   const { isFavorite, toggleFavorite } = useFavorites();
   const [isLoading, setIsLoading] = useState(false);
   const [playrooms, setPlayrooms] = useState([]);
@@ -237,6 +283,8 @@ export default function PlayroomsPage() {
       address: playroom.address || "",
       rating: parseFloat(playroom.rating) || 0,
       reviews: playroom.reviews_count || 0,
+      google_reviews_rating: playroom.google_reviews_rating ? parseFloat(playroom.google_reviews_rating) : null,
+      google_reviews_total: playroom.google_reviews_total ? parseInt(playroom.google_reviews_total) : null,
       price: playroom.price != null ? parseFloat(playroom.price) : null,
       image: firstImage,
       isFirstVideo: isFirstVideo,
@@ -253,6 +301,7 @@ export default function PlayroomsPage() {
       amenities: amenities,
       description: playroom.description || "",
       distance: formattedLocation, // Use formatted location instead of raw location
+      slug: playroom.slug || generateSlug(playroom.name || "Unnamed Playroom"), // Add slug for navigation
     };
   }, []);
 
@@ -497,11 +546,11 @@ export default function PlayroomsPage() {
       <Header 
         showSearch={true}
         searchTerm={searchTerm}
-        onSearchChange={setSearchTerm}
+        onSearchChange={handleSearchChange}
         selectedCity={selectedCity}
-        onCityChange={setSelectedCity}
+        onCityChange={handleCityChange}
         selectedNeighborhood={selectedNeighborhood}
-        onNeighborhoodChange={setSelectedNeighborhood}
+        onNeighborhoodChange={handleNeighborhoodChange}
       />
 
       {/* Mobile Filters Modal */}
@@ -532,7 +581,7 @@ export default function PlayroomsPage() {
                   type="text"
                   placeholder={t("common.labels.search")}
                   value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
+                  onChange={(e) => handleSearchChange(e.target.value)}
                   className="w-full rounded-[0.4rem] border border-gray-300 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent"
                 />
               </div>
@@ -545,8 +594,7 @@ export default function PlayroomsPage() {
                 <select
                   value={selectedCity}
                   onChange={(e) => {
-                    setSelectedCity(e.target.value);
-                    setSelectedNeighborhood("all");
+                    handleCityChange(e.target.value);
                   }}
                   className="w-full rounded-[0.4rem] border border-gray-300 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent"
                 >
@@ -565,7 +613,7 @@ export default function PlayroomsPage() {
                 </label>
                 <select
                   value={selectedNeighborhood}
-                  onChange={(e) => setSelectedNeighborhood(e.target.value)}
+                  onChange={(e) => handleNeighborhoodChange(e.target.value)}
                   disabled={!selectedCity || selectedCity === "all"}
                   className="w-full rounded-[0.4rem] border border-gray-300 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed"
                 >
@@ -603,7 +651,7 @@ export default function PlayroomsPage() {
                     type="text"
                     placeholder={t("common.labels.search")}
                     value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
+                    onChange={(e) => handleSearchChange(e.target.value)}
                     className="text-sm font-medium focus:outline-none bg-transparent w-24 lg:min-w-[100px]"
                   />
                 </div>
@@ -611,8 +659,7 @@ export default function PlayroomsPage() {
                   <select
                     value={selectedCity}
                     onChange={(e) => {
-                      setSelectedCity(e.target.value);
-                      setSelectedNeighborhood("all");
+                      handleCityChange(e.target.value);
                     }}
                     className="text-sm font-medium focus:outline-none bg-transparent"
                   >
@@ -626,7 +673,7 @@ export default function PlayroomsPage() {
                 <div className="px-4 lg:px-6 py-3">
                   <select
                     value={selectedNeighborhood}
-                    onChange={(e) => setSelectedNeighborhood(e.target.value)}
+                    onChange={(e) => handleNeighborhoodChange(e.target.value)}
                     disabled={!selectedCity || selectedCity === "all"}
                     className="text-sm font-medium focus:outline-none bg-transparent disabled:opacity-50 disabled:cursor-not-allowed"
                   >
@@ -821,7 +868,7 @@ export default function PlayroomsPage() {
                       key={`marker-${playroom.id}`}
                       position={playroom.coordinates}
                       title={playroom.name}
-                      onClick={() => navigateToDetails(playroom.id)}
+                      onClick={() => navigateToDetails(playroom)}
                     />
                   ))
                 ) : !isLoadingMapPlayrooms ? (

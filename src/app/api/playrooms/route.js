@@ -40,7 +40,7 @@ export async function GET(request) {
             FROM playrooms p
             WHERE p.status = ANY(${statuses}) 
               AND (p.location = ${location} OR p.location = ${location + ', Montenegro'} OR p.location LIKE ${location + ',%'})
-              AND p.neighborhood = ${neighborhood}
+              AND TRIM(p.neighborhood) ILIKE TRIM(${neighborhood})
               AND (
                 p.name ILIKE ${searchTerm} OR 
                 p.address ILIKE ${searchTerm} OR 
@@ -74,7 +74,7 @@ export async function GET(request) {
           LEFT JOIN auth_users u ON p.user_id = u.id
           LEFT JOIN playroom_images pi ON p.id = pi.playroom_id
           LEFT JOIN playroom_amenities pa ON p.id = pa.playroom_id
-          GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.working_hours, p.instagram_url, p.facebook_url, p.google_reviews, p.google_reviews_rating, p.google_reviews_total, u.name, u.email
+          GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.working_hours, p.instagram_url, p.facebook_url, p.google_reviews, p.google_reviews_rating, p.google_reviews_total, p.google_place_id, u.name, u.email
           ORDER BY p.created_at DESC
         `;
       } else {
@@ -84,7 +84,7 @@ export async function GET(request) {
             FROM playrooms p
             WHERE p.status = ANY(${statuses}) 
               AND (p.location = ${location} OR p.location = ${location + ', Montenegro'} OR p.location LIKE ${location + ',%'})
-              AND p.neighborhood = ${neighborhood}
+              AND TRIM(p.neighborhood) ILIKE TRIM(${neighborhood})
               AND (
                 p.name ILIKE ${searchTerm} OR 
                 p.address ILIKE ${searchTerm} OR 
@@ -117,7 +117,7 @@ export async function GET(request) {
           LEFT JOIN auth_users u ON p.user_id = u.id
           LEFT JOIN playroom_images pi ON p.id = pi.playroom_id
           LEFT JOIN playroom_amenities pa ON p.id = pa.playroom_id
-          GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.working_hours, p.instagram_url, p.facebook_url, p.google_reviews, p.google_reviews_rating, p.google_reviews_total, u.name, u.email
+          GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.working_hours, p.instagram_url, p.facebook_url, p.google_reviews, p.google_reviews_rating, p.google_reviews_total, p.google_place_id, u.name, u.email
           ORDER BY p.created_at DESC
         `;
       }
@@ -132,7 +132,7 @@ export async function GET(request) {
             FROM playrooms p
             WHERE p.status = ANY(${statuses}) 
               AND (p.location = ${location} OR p.location = ${location + ', Montenegro'} OR p.location LIKE ${location + ',%'})
-              AND p.neighborhood = ${neighborhood}
+              AND TRIM(p.neighborhood) ILIKE TRIM(${neighborhood})
               AND p.coordinates_lat IS NOT NULL AND p.coordinates_lng IS NOT NULL
             ORDER BY p.created_at DESC
             LIMIT ${limit} OFFSET ${offset}
@@ -161,7 +161,7 @@ export async function GET(request) {
           LEFT JOIN auth_users u ON p.user_id = u.id
           LEFT JOIN playroom_images pi ON p.id = pi.playroom_id
           LEFT JOIN playroom_amenities pa ON p.id = pa.playroom_id
-          GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.working_hours, p.instagram_url, p.facebook_url, p.google_reviews, p.google_reviews_rating, p.google_reviews_total, u.name, u.email
+          GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.working_hours, p.instagram_url, p.facebook_url, p.google_reviews, p.google_reviews_rating, p.google_reviews_total, p.google_place_id, u.name, u.email
           ORDER BY p.created_at DESC
         `;
       } else {
@@ -171,7 +171,7 @@ export async function GET(request) {
             FROM playrooms p
             WHERE p.status = ANY(${statuses}) 
               AND (p.location = ${location} OR p.location = ${location + ', Montenegro'} OR p.location LIKE ${location + ',%'})
-              AND p.neighborhood = ${neighborhood}
+              AND TRIM(p.neighborhood) ILIKE TRIM(${neighborhood})
             ORDER BY p.created_at DESC
             LIMIT ${limit} OFFSET ${offset}
           )
@@ -199,7 +199,7 @@ export async function GET(request) {
           LEFT JOIN auth_users u ON p.user_id = u.id
           LEFT JOIN playroom_images pi ON p.id = pi.playroom_id
           LEFT JOIN playroom_amenities pa ON p.id = pa.playroom_id
-          GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.working_hours, p.instagram_url, p.facebook_url, p.google_reviews, p.google_reviews_rating, p.google_reviews_total, u.name, u.email
+          GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.working_hours, p.instagram_url, p.facebook_url, p.google_reviews, p.google_reviews_rating, p.google_reviews_total, p.google_place_id, u.name, u.email
           ORDER BY p.created_at DESC
         `;
       }
@@ -248,7 +248,7 @@ export async function GET(request) {
           LEFT JOIN auth_users u ON p.user_id = u.id
           LEFT JOIN playroom_images pi ON p.id = pi.playroom_id
           LEFT JOIN playroom_amenities pa ON p.id = pa.playroom_id
-          GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.working_hours, p.instagram_url, p.facebook_url, p.google_reviews, p.google_reviews_rating, p.google_reviews_total, u.name, u.email
+          GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.working_hours, p.instagram_url, p.facebook_url, p.google_reviews, p.google_reviews_rating, p.google_reviews_total, p.google_place_id, u.name, u.email
           ORDER BY p.created_at DESC
         `;
       } else {
@@ -290,7 +290,7 @@ export async function GET(request) {
           LEFT JOIN auth_users u ON p.user_id = u.id
           LEFT JOIN playroom_images pi ON p.id = pi.playroom_id
           LEFT JOIN playroom_amenities pa ON p.id = pa.playroom_id
-          GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.working_hours, p.instagram_url, p.facebook_url, p.google_reviews, p.google_reviews_rating, p.google_reviews_total, u.name, u.email
+          GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.working_hours, p.instagram_url, p.facebook_url, p.google_reviews, p.google_reviews_rating, p.google_reviews_total, p.google_place_id, u.name, u.email
           ORDER BY p.created_at DESC
         `;
       }
@@ -331,7 +331,7 @@ export async function GET(request) {
           LEFT JOIN auth_users u ON p.user_id = u.id
           LEFT JOIN playroom_images pi ON p.id = pi.playroom_id
           LEFT JOIN playroom_amenities pa ON p.id = pa.playroom_id
-          GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.working_hours, p.instagram_url, p.facebook_url, p.google_reviews, p.google_reviews_rating, p.google_reviews_total, u.name, u.email
+          GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.working_hours, p.instagram_url, p.facebook_url, p.google_reviews, p.google_reviews_rating, p.google_reviews_total, p.google_place_id, u.name, u.email
           ORDER BY p.created_at DESC
         `;
       } else {
@@ -368,7 +368,7 @@ export async function GET(request) {
           LEFT JOIN auth_users u ON p.user_id = u.id
           LEFT JOIN playroom_images pi ON p.id = pi.playroom_id
           LEFT JOIN playroom_amenities pa ON p.id = pa.playroom_id
-          GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.working_hours, p.instagram_url, p.facebook_url, p.google_reviews, p.google_reviews_rating, p.google_reviews_total, u.name, u.email
+          GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.working_hours, p.instagram_url, p.facebook_url, p.google_reviews, p.google_reviews_rating, p.google_reviews_total, p.google_place_id, u.name, u.email
           ORDER BY p.created_at DESC
         `;
       }
@@ -414,7 +414,7 @@ export async function GET(request) {
           LEFT JOIN auth_users u ON p.user_id = u.id
           LEFT JOIN playroom_images pi ON p.id = pi.playroom_id
           LEFT JOIN playroom_amenities pa ON p.id = pa.playroom_id
-          GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.working_hours, p.instagram_url, p.facebook_url, p.google_reviews, p.google_reviews_rating, p.google_reviews_total, u.name, u.email
+          GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.working_hours, p.instagram_url, p.facebook_url, p.google_reviews, p.google_reviews_rating, p.google_reviews_total, p.google_place_id, u.name, u.email
           ORDER BY p.created_at DESC
         `;
       } else {
@@ -455,7 +455,7 @@ export async function GET(request) {
           LEFT JOIN auth_users u ON p.user_id = u.id
           LEFT JOIN playroom_images pi ON p.id = pi.playroom_id
           LEFT JOIN playroom_amenities pa ON p.id = pa.playroom_id
-          GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.working_hours, p.instagram_url, p.facebook_url, p.google_reviews, p.google_reviews_rating, p.google_reviews_total, u.name, u.email
+          GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.working_hours, p.instagram_url, p.facebook_url, p.google_reviews, p.google_reviews_rating, p.google_reviews_total, p.google_place_id, u.name, u.email
           ORDER BY p.created_at DESC
         `;
       }
@@ -495,7 +495,7 @@ export async function GET(request) {
           LEFT JOIN auth_users u ON p.user_id = u.id
           LEFT JOIN playroom_images pi ON p.id = pi.playroom_id
           LEFT JOIN playroom_amenities pa ON p.id = pa.playroom_id
-          GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.working_hours, p.instagram_url, p.facebook_url, p.google_reviews, p.google_reviews_rating, p.google_reviews_total, u.name, u.email
+          GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.working_hours, p.instagram_url, p.facebook_url, p.google_reviews, p.google_reviews_rating, p.google_reviews_total, p.google_place_id, u.name, u.email
           ORDER BY p.created_at DESC
         `;
       } else {
@@ -531,7 +531,7 @@ export async function GET(request) {
           LEFT JOIN auth_users u ON p.user_id = u.id
           LEFT JOIN playroom_images pi ON p.id = pi.playroom_id
           LEFT JOIN playroom_amenities pa ON p.id = pa.playroom_id
-          GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.working_hours, p.instagram_url, p.facebook_url, p.google_reviews, p.google_reviews_rating, p.google_reviews_total, u.name, u.email
+          GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.working_hours, p.instagram_url, p.facebook_url, p.google_reviews, p.google_reviews_rating, p.google_reviews_total, p.google_place_id, u.name, u.email
           ORDER BY p.created_at DESC
         `;
       }

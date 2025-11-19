@@ -1719,7 +1719,12 @@ export default function PlayroomDetailPage({ params }) {
                         );
                       })()}
                       <span className="text-gray-500">•</span>
-                      <span className="text-gray-500 underline">{playroom.location?.replace(/, Montenegro$/, "").trim() || playroom.location}</span>
+                      <span className="text-gray-500 underline">
+                        {playroom.location?.replace(/, Montenegro$/, "").trim() || playroom.location}
+                        {playroom.neighborhood && (
+                          <span className="text-gray-500"> • {playroom.neighborhood}</span>
+                        )}
+                      </span>
                     </>
                   );
                 })()}
@@ -1970,7 +1975,7 @@ export default function PlayroomDetailPage({ params }) {
                                   href={googleMapsUrl}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-2 px-6 py-4 bg-[#FF5A5F] text-white rounded-lg font-medium hover:bg-[#E74C3C] transition-colors shadow-md hover:shadow-lg"
+                                  className="inline-flex items-center gap-2 px-4 py-2 bg-[#FF5A5F] text-white rounded-[100px] font-medium hover:bg-[#E74C3C] transition-colors shadow-md hover:shadow-lg"
                                 >
                                   <span>Pogledajte sve recenzije</span>
                                   <ExternalLink size={18} />

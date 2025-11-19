@@ -69,7 +69,46 @@ export default function PlayroomCard({
 
   // Extract playroom data
   const name = playroom.name;
-  const rating = playroom.rating ? parseFloat(playroom.rating).toFixed(2) : '0.00';
+  // Use Google Reviews rating if available, otherwise use playroom rating
+  const googleRating = playroom.google_reviews_rating ? parseFloat(playroom.google_reviews_rating) : null;
+  const googleTotalReviews = playroom.google_reviews_total ? parseInt(playroom.google_reviews_total) : null;
+  const rating = googleRating || (playroom.rating ? parseFloat(playroom.rating) : 0);
+  const totalReviews = googleTotalReviews || playroom.reviews_count || 0;
+  
+  // Render stars based on rating
+  const renderStars = (ratingValue) => {
+    const stars = [];
+    const fullStars = Math.floor(ratingValue);
+    const remainder = ratingValue % 1;
+    
+    for (let i = 0; i < 5; i++) {
+      if (i < fullStars) {
+        // Full star
+        stars.push(
+          <Star key={i} size={12} className="text-yellow-400 fill-yellow-400" />
+        );
+      } else if (i === fullStars && remainder > 0) {
+        // Half star
+        stars.push(
+          <div key={i} className="relative inline-block">
+            <Star size={12} className="text-gray-300 fill-gray-300" />
+            <div 
+              className="absolute top-0 left-0 overflow-hidden"
+              style={{ width: `${remainder * 100}%` }}
+            >
+              <Star size={12} className="text-yellow-400 fill-yellow-400" />
+            </div>
+          </div>
+        );
+      } else {
+        // Empty star
+        stars.push(
+          <Star key={i} size={12} className="text-gray-300 fill-gray-300" />
+        );
+      }
+    }
+    return stars;
+  };
   
   // Format location: show city and neighborhood
   const formatLocation = (location, neighborhood) => {
@@ -151,10 +190,18 @@ export default function PlayroomCard({
           <p className="text-sm font-semibold text-gray-900 truncate pr-2">
             {name}
           </p>
-          <div className="flex items-center space-x-1">
-            <Star size={12} className="text-black fill-current" />
-            <span className="text-sm font-medium">
-              {rating}
+          <div className="flex items-center space-x-1.5 flex-shrink-0">
+            <div className="flex items-center space-x-0.5">
+              {rating > 0 ? renderStars(rating) : (
+                // Show single disabled star when no rating
+                <Star size={12} className="text-gray-300 fill-gray-300" />
+              )}
+            </div>
+            <span className="text-sm font-medium text-gray-900">
+              {rating > 0 ? rating.toFixed(1) : '0.0'}
+            </span>
+            <span className="text-xs text-gray-500">
+              ({totalReviews})
             </span>
           </div>
         </div>
