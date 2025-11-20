@@ -288,7 +288,13 @@ export default function PlayroomDetailPage({ params }) {
   const [swipeOffset, setSwipeOffset] = useState(0);
   const [isSwiping, setIsSwiping] = useState(false);
   const [reviewsPerSlide, setReviewsPerSlide] = useState(1); // How many reviews to move per slide
-  const [reviewsPerView, setReviewsPerView] = useState(2); // How many reviews visible at once
+  const [reviewsPerView, setReviewsPerView] = useState(() => {
+    // Initialize based on window width if available
+    if (typeof window !== 'undefined') {
+      return window.innerWidth < 768 ? 1 : 2;
+    }
+    return 1; // Default to mobile view
+  }); // How many reviews visible at once
   const [imageSwipeOffset, setImageSwipeOffset] = useState(0);
   const [isImageSwiping, setIsImageSwiping] = useState(false);
   const hasFetchedRef = React.useRef(false);
@@ -688,9 +694,10 @@ export default function PlayroomDetailPage({ params }) {
   // Detect screen size for reviews per slide
   useEffect(() => {
     const updateReviewsPerSlide = () => {
-      // Mobile: 1 review per slide, Desktop (md and up): 2 reviews per slide
+      // Mobile: 1 review per slide and view, Desktop (md and up): 1 per slide, 2 per view
+      const isMobile = window.innerWidth < 768; // md breakpoint
       const newReviewsPerSlide = 1; // Move 1 review per slide
-      const newReviewsPerView = 2; // Show 2 reviews visible at once
+      const newReviewsPerView = isMobile ? 1 : 2; // Show 1 review on mobile, 2 on desktop
       setReviewsPerSlide(newReviewsPerSlide);
       setReviewsPerView(newReviewsPerView);
       
@@ -747,9 +754,10 @@ export default function PlayroomDetailPage({ params }) {
     
     const currentSlideIndex = Math.min(reviewSlideIndex, Math.max(0, totalSlides - 1));
     
-    // Since we show 2 slides at once (50% each), offset is half
-    let minOffset = currentSlideIndex >= totalSlides - 1 ? 0 : -50;
-    let maxOffset = currentSlideIndex <= 0 ? 0 : 50;
+    // Offset depends on how many reviews are visible at once
+    const slideOffsetPercent = reviewsPerView === 1 ? 100 : 50;
+    let minOffset = currentSlideIndex >= totalSlides - 1 ? 0 : -slideOffsetPercent;
+    let maxOffset = currentSlideIndex <= 0 ? 0 : slideOffsetPercent;
     
     let clampedOffset = Math.max(minOffset, Math.min(maxOffset, offsetPercent));
     
@@ -1886,7 +1894,7 @@ export default function PlayroomDetailPage({ params }) {
                         <div 
                           className={`flex ${!isSwiping ? 'transition-transform duration-300 ease-in-out' : ''}`}
                           style={{ 
-                            transform: `translateX(calc(-${reviewSlideIndex * 50}% + ${swipeOffset * 0.5}%))`,
+                            transform: `translateX(calc(-${reviewSlideIndex * (reviewsPerView === 1 ? 100 : 50)}% + ${swipeOffset * (reviewsPerView === 1 ? 1 : 0.5)}%))`,
                             touchAction: 'pan-x',
                             willChange: isSwiping ? 'transform' : 'auto'
                           }}
@@ -1906,7 +1914,7 @@ export default function PlayroomDetailPage({ params }) {
                       return (
                         <>
                           {slides.map((slideReviews, slideIndex) => (
-                            <div key={slideIndex} className="min-w-[50%] grid grid-cols-1 gap-6">
+                            <div key={slideIndex} className="w-full md:w-[50%] flex-shrink-0 grid grid-cols-1 gap-6">
                               {slideReviews.map((review, index) => {
                                 const reviewName = review.name || review.user_id || "Anonymous";
                                 const reviewDate = review.date || (review.created_at ? new Date(review.created_at).toLocaleDateString('sr-RS', { month: 'long', year: 'numeric' }) : "Nedavno");
@@ -1953,7 +1961,7 @@ export default function PlayroomDetailPage({ params }) {
                           ))}
                           
                           {/* Final slide with "View all reviews" link */}
-                          <div className="min-w-[50%] flex items-center justify-center">
+                          <div className="w-full md:w-[50%] flex-shrink-0 flex items-center justify-center">
                             {(() => {
                               let googleMapsUrl;
                               if (playroom.googlePlaceId) {
