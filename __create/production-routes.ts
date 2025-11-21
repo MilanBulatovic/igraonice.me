@@ -57,6 +57,13 @@ async function registerProductionRoutes() {
     if (playroomsIdStatus.PUT) api.put('/playrooms/:id/status', createRouteHandler(playroomsIdStatus, 'PUT'));
     if (playroomsIdStatus.PATCH) api.patch('/playrooms/:id/status', createRouteHandler(playroomsIdStatus, 'PATCH'));
     
+    const playroomsIdLiveCrowd = await import('../src/app/api/playrooms/[id]/live-crowd/route.js');
+    if (playroomsIdLiveCrowd.GET) api.get('/playrooms/:id/live-crowd', createRouteHandler(playroomsIdLiveCrowd, 'GET'));
+    if (playroomsIdLiveCrowd.PUT) api.put('/playrooms/:id/live-crowd', createRouteHandler(playroomsIdLiveCrowd, 'PUT'));
+    
+    const playroomsIdGoogleReviews = await import('../src/app/api/playrooms/[id]/google-reviews/route.js');
+    if (playroomsIdGoogleReviews.GET) api.get('/playrooms/:id/google-reviews', createRouteHandler(playroomsIdGoogleReviews, 'GET'));
+    
     // User routes
     const userProfile = await import('../src/app/api/user/profile/route.js');
     if (userProfile.GET) api.get('/user/profile', createRouteHandler(userProfile, 'GET'));
