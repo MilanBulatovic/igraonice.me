@@ -90,13 +90,16 @@ export async function PUT(request, { params }) {
       );
     }
 
+    // Generate timestamp in ISO format
+    const updatedAt = new Date().toISOString();
+
     // Update playroom live_crowd using jsonb_build_object for cleaner SQL
     const result = await sql`
       UPDATE playrooms
       SET 
         live_crowd = jsonb_build_object(
-          'status', ${status},
-          'updated_at', CURRENT_TIMESTAMP::text
+          'status', ${status}::text,
+          'updated_at', ${updatedAt}::text
         ),
         updated_at = CURRENT_TIMESTAMP
       WHERE id = ${id}
