@@ -39,7 +39,7 @@ export async function GET(request) {
       LEFT JOIN playroom_images pi ON p.id = pi.playroom_id
       LEFT JOIN playroom_amenities pa ON p.id = pa.playroom_id
       WHERE p.status = 'pending'
-      GROUP BY p.id, p.name, p.location, p.address, p.description, p.age_range, p.capacity, p.price, p.phone, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.working_hours, u.name, u.email
+      GROUP BY p.id, p.name, p.location, p.address, p.description, p.age_range, p.capacity, p.price, p.phone, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.google_reviews_rating, p.google_reviews_total, p.google_place_id, p.google_opening_hours, p.live_crowd, u.name, u.email
       ORDER BY p.created_at DESC
     `;
 

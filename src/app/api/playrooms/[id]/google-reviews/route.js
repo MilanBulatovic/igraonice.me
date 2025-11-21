@@ -28,7 +28,8 @@ export async function GET(request, { params }) {
         google_reviews,
         google_reviews_rating,
         google_reviews_total,
-        google_place_id
+        google_place_id,
+        google_opening_hours
       FROM playrooms 
       WHERE id = ${id}
     `;
@@ -42,40 +43,42 @@ export async function GET(request, { params }) {
 
     const playroom = playroomResult[0];
 
-    // Check if we have cached Google reviews (less than 7 days old)
+    // Check if we have cached Google reviews (7 days cache)
+    const CACHE_DURATION_MS = 7 * 24 * 60 * 60 * 1000; // 7 days in milliseconds
+    
     if (playroom.google_reviews && Array.isArray(playroom.google_reviews) && playroom.google_reviews.length > 0) {
       const oldestCache = playroom.google_reviews
         .map(r => r.cached_at ? new Date(r.cached_at).getTime() : 0)
         .filter(t => t > 0)
         .sort((a, b) => a - b)[0];
       
+      const cacheAge = oldestCache ? (Date.now() - oldestCache) : Infinity;
+      const isCacheValid = oldestCache && cacheAge < CACHE_DURATION_MS;
+      
       // If cached less than 7 days ago, return cached
-      if (oldestCache && (Date.now() - oldestCache) < 7 * 24 * 60 * 60 * 1000) {
+      if (isCacheValid) {
         // Extract rating and total reviews from cached reviews metadata if available
         const cachedRating = playroom.google_reviews_rating || null;
         const cachedTotalReviews = playroom.google_reviews_total || playroom.google_reviews.length;
+        const hasOpeningHours = playroom.google_opening_hours !== null && playroom.google_opening_hours !== undefined;
         
-        // If we have cached reviews but no rating/total, refresh to get them
         if (!cachedRating && cachedTotalReviews === playroom.google_reviews.length) {
-          console.log(`[Google Reviews API] Cached reviews exist but missing rating/total, refreshing...`);
+          // Continue to fetch fresh data below
+        } else if (!hasOpeningHours) {
           // Continue to fetch fresh data below
         } else {
           return Response.json({
             reviews: playroom.google_reviews,
             rating: cachedRating,
             totalReviews: cachedTotalReviews,
+            openingHours: playroom.google_opening_hours || null,
             cached: true
           });
         }
       }
     }
 
-    // Try to fetch Google Reviews if we have coordinates
     if (playroom.coordinates_lat && playroom.coordinates_lng) {
-      console.log(`[Google Reviews API] Starting fetch for playroom ${id}: ${playroom.name}`);
-      console.log(`[Google Reviews API] Coordinates: ${playroom.coordinates_lat}, ${playroom.coordinates_lng}`);
-      console.log(`[Google Reviews API] Address: ${playroom.address}`);
-      
       const googleReviewsData = await fetchGoogleReviews(
         playroom.coordinates_lat,
         playroom.coordinates_lng,
@@ -83,25 +86,30 @@ export async function GET(request, { params }) {
         playroom.address
       );
 
-      console.log(`[Google Reviews API] Fetched ${googleReviewsData?.reviews?.length || 0} reviews`);
+      if (googleReviewsData?.openingHours) {
+        await sql`
+          UPDATE playrooms
+          SET 
+            google_opening_hours = ${JSON.stringify(googleReviewsData.openingHours)}::jsonb
+          WHERE id = ${id}
+        `;
+      }
 
       if (googleReviewsData && googleReviewsData.reviews && googleReviewsData.reviews.length > 0) {
-        // Add cache timestamp to each review
         const cachedReviews = googleReviewsData.reviews.map(review => ({
           ...review,
           cached_at: new Date().toISOString()
         }));
 
-        console.log(`[Google Reviews API] Caching ${cachedReviews.length} reviews in database`);
-
-        // Cache the reviews, rating, total reviews count, and place_id in database
+        // Cache the reviews, rating, total reviews count, place_id, and opening_hours in database
         await sql`
           UPDATE playrooms
           SET 
             google_reviews = ${JSON.stringify(cachedReviews)}::jsonb,
             google_reviews_rating = ${googleReviewsData.rating || null},
             google_reviews_total = ${googleReviewsData.totalReviews || cachedReviews.length},
-            google_place_id = ${googleReviewsData.placeId || null}
+            google_place_id = ${googleReviewsData.placeId || null},
+            google_opening_hours = ${googleReviewsData.openingHours ? JSON.stringify(googleReviewsData.openingHours) : null}::jsonb
           WHERE id = ${id}
         `;
 
@@ -109,14 +117,14 @@ export async function GET(request, { params }) {
           reviews: cachedReviews,
           rating: googleReviewsData.rating || null,
           totalReviews: googleReviewsData.totalReviews || cachedReviews.length,
+          openingHours: googleReviewsData.openingHours || null,
           cached: false
         });
       }
       
-      // If we tried to fetch but got no results, return empty with message
-      console.log(`[Google Reviews API] No reviews found for playroom ${id}`);
       return Response.json({
         reviews: [],
+        openingHours: googleReviewsData?.openingHours || null,
         cached: false,
         message: "No Google reviews found for this location"
       });
@@ -125,6 +133,7 @@ export async function GET(request, { params }) {
     // No coordinates available
     return Response.json({
       reviews: [],
+      openingHours: null,
       cached: false,
       message: "No coordinates available for this playroom"
     });
@@ -153,100 +162,60 @@ async function fetchGoogleReviews(lat, lng, name, address) {
   
   if (!apiKey) {
     console.warn("[Google Reviews] Google Maps API key not configured");
-    return { reviews: [], rating: null, totalReviews: 0, placeId: null };
+    return { reviews: [], rating: null, totalReviews: 0, placeId: null, openingHours: null };
   }
   
-  console.log(`[Google Reviews] Using API key: ${apiKey.substring(0, 10)}...`);
-
   try {
     // Step 1: Use Nearby Search to find places near coordinates
     // Search for establishments within 100m radius
-    const nearbyUrl = `https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=${lat},${lng}&radius=100&type=establishment&key=${apiKey}`;
+    const nearbyUrl = `https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=${lat},${lng}&radius=100&type=establishment&language=sr&key=${apiKey}`;
     
-    console.log(`[Google Reviews] Making Nearby Search request (100m)...`);
     const nearbyResponse = await fetch(nearbyUrl);
     const nearbyData = await nearbyResponse.json();
-    
-    console.log(`[Google Reviews] Nearby Search (100m) response status: ${nearbyData.status}`);
-    if (nearbyData.status !== 'OK') {
-      console.log(`[Google Reviews] Nearby Search (100m) error: ${nearbyData.error_message || 'Unknown error'}`);
-    }
 
     if (nearbyData.status !== 'OK' || !nearbyData.results || nearbyData.results.length === 0) {
-      console.log(`[Google Reviews] Nearby Search (100m) failed: ${nearbyData.status}`);
-      if (nearbyData.error_message) {
-        console.log(`[Google Reviews] Error message: ${nearbyData.error_message}`);
-      }
-      
-      // Try with larger radius (500m)
-      console.log(`[Google Reviews] Trying Nearby Search with 500m radius...`);
-      const nearbyUrl500 = `https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=${lat},${lng}&radius=500&type=establishment&key=${apiKey}`;
+      const nearbyUrl500 = `https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=${lat},${lng}&radius=500&type=establishment&language=sr&key=${apiKey}`;
       const nearbyResponse500 = await fetch(nearbyUrl500);
       const nearbyData500 = await nearbyResponse500.json();
       
-      console.log(`[Google Reviews] Nearby Search (500m) response status: ${nearbyData500.status}`);
-      if (nearbyData500.status !== 'OK') {
-        console.log(`[Google Reviews] Nearby Search (500m) error: ${nearbyData500.error_message || 'Unknown error'}`);
-      }
-      
       if (nearbyData500.status !== 'OK' || !nearbyData500.results || nearbyData500.results.length === 0) {
-        console.log(`[Google Reviews] Nearby Search (500m) failed: ${nearbyData500.status}`);
-        
-        // Try text search as fallback
         const searchQuery = `${name} ${address}`;
-        console.log(`[Google Reviews] Trying Text Search with query: "${searchQuery}"`);
-        const textSearchUrl = `https://maps.googleapis.com/maps/api/place/textsearch/json?query=${encodeURIComponent(searchQuery)}&location=${lat},${lng}&radius=1000&key=${apiKey}`;
+        const textSearchUrl = `https://maps.googleapis.com/maps/api/place/textsearch/json?query=${encodeURIComponent(searchQuery)}&location=${lat},${lng}&radius=1000&language=sr&key=${apiKey}`;
         
         const textResponse = await fetch(textSearchUrl);
         const textData = await textResponse.json();
 
-        console.log(`[Google Reviews] Text Search response status: ${textData.status}`);
-        if (textData.status !== 'OK') {
-          console.log(`[Google Reviews] Text Search error: ${textData.error_message || 'Unknown error'}`);
-        }
-
         if (textData.status === 'OK' && textData.results && textData.results.length > 0) {
-          console.log(`[Google Reviews] Text Search found ${textData.results.length} results`);
           const bestTextMatch = findBestMatch(textData.results, name, address);
           if (bestTextMatch) {
-            console.log(`[Google Reviews] Best Text Search match: ${bestTextMatch.name} (${bestTextMatch.place_id})`);
             const reviewsData = await fetchPlaceReviews(bestTextMatch.place_id, apiKey);
             return { ...reviewsData, placeId: bestTextMatch.place_id };
-          } else {
-            console.log(`[Google Reviews] No good match found in Text Search results`);
           }
         }
         
-        console.log(`[Google Reviews] All search methods failed. Returning empty array.`);
-        return { reviews: [], rating: null, totalReviews: 0, placeId: null };
+        return { reviews: [], rating: null, totalReviews: 0, placeId: null, openingHours: null };
       }
       
-      // Find best match by name similarity
-      console.log(`[Google Reviews] Nearby Search (500m) found ${nearbyData500.results.length} results`);
       const bestMatch = findBestMatch(nearbyData500.results, name, address);
       if (bestMatch) {
-        console.log(`[Google Reviews] Best match found: ${bestMatch.name} (${bestMatch.place_id})`);
         const reviewsData = await fetchPlaceReviews(bestMatch.place_id, apiKey);
         return { ...reviewsData, placeId: bestMatch.place_id };
       }
       
-      console.log(`[Google Reviews] No good match found in nearby results (500m)`);
-      return { reviews: [], rating: null, totalReviews: 0, placeId: null };
+      return { reviews: [], rating: null, totalReviews: 0, placeId: null, openingHours: null };
     }
 
-    // Find best match from nearby results
-    console.log(`[Google Reviews] Nearby Search (100m) found ${nearbyData.results.length} results`);
     const bestMatch = findBestMatch(nearbyData.results, name, address);
     
     if (bestMatch) {
-      console.log(`[Google Reviews] Best match found in Nearby (100m): ${bestMatch.name} (${bestMatch.place_id})`);
       const reviewsData = await fetchPlaceReviews(bestMatch.place_id, apiKey);
-      if (reviewsData && reviewsData.reviews && reviewsData.reviews.length > 0) {
-        return { ...reviewsData, placeId: bestMatch.place_id };
+      if (reviewsData) {
+        if (reviewsData.reviews && reviewsData.reviews.length > 0) {
+          return { ...reviewsData, placeId: bestMatch.place_id };
+        } else if (reviewsData.openingHours) {
+          return { ...reviewsData, placeId: bestMatch.place_id };
+        }
       }
-      console.log(`[Google Reviews] Best match found but has no reviews, trying text search...`);
-    } else {
-      console.log(`[Google Reviews] No good match found in nearby results (100m), trying text search...`);
     }
 
     // If no good match, try text search as fallback
@@ -260,15 +229,17 @@ async function fetchGoogleReviews(lat, lng, name, address) {
       const bestTextMatch = findBestMatch(textData.results, name, address);
       if (bestTextMatch) {
         const reviewsData = await fetchPlaceReviews(bestTextMatch.place_id, apiKey);
-        return { ...reviewsData, placeId: bestTextMatch.place_id };
+        if (reviewsData) {
+          return { ...reviewsData, placeId: bestTextMatch.place_id };
+        }
       }
     }
 
-    return { reviews: [], rating: null, totalReviews: 0, placeId: null };
+    return { reviews: [], rating: null, totalReviews: 0, placeId: null, openingHours: null };
 
   } catch (error) {
     console.error("Error fetching Google Reviews:", error);
-    return { reviews: [], rating: null, totalReviews: 0, placeId: null };
+    return { reviews: [], rating: null, totalReviews: 0, placeId: null, openingHours: null };
   }
 }
 
@@ -331,16 +302,13 @@ function findBestMatch(results, targetName, targetAddress) {
   // Sort by score and return best match
   scoredResults.sort((a, b) => b.score - a.score);
   
-  console.log(`[Google Reviews] Best match scores:`, scoredResults.slice(0, 3).map(r => ({ name: r.place.name, score: r.score })));
   
   // Return best match if score is reasonable (lowered threshold to 15 for better matching)
   if (scoredResults[0] && scoredResults[0].score >= 15) {
     return scoredResults[0].place;
   }
   
-  // If no good match but we have results, return the first one (might still be correct)
   if (results.length > 0) {
-    console.log(`[Google Reviews] No high-scoring match, returning first result: ${results[0].name}`);
     return results[0];
   }
   
@@ -358,20 +326,22 @@ async function fetchPlaceReviews(placeId, apiKey) {
     
     // Try New Places API first (supports more reviews)
     try {
-      const newApiUrl = `https://places.googleapis.com/v1/places/${placeId}`;
+      const newApiUrl = `https://places.googleapis.com/v1/places/${placeId}?languageCode=sr`;
       const newApiResponse = await fetch(newApiUrl, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
           'X-Goog-Api-Key': apiKey,
-          'X-Goog-FieldMask': 'reviews,rating,userRatingCount,displayName'
+          'X-Goog-FieldMask': 'reviews,rating,userRatingCount,displayName,currentOpeningHours,regularOpeningHours',
+          'Accept-Language': 'sr,en'
         }
       });
       
       if (newApiResponse.ok) {
         const newApiData = await newApiResponse.json();
+        const openingHours = newApiData.currentOpeningHours || newApiData.regularOpeningHours || null;
+        
         if (newApiData.reviews && newApiData.reviews.length > 0) {
-          console.log(`[Google Reviews] New API found ${newApiData.reviews.length} reviews`);
           // New API returns up to 5 reviews per request
           const reviews = newApiData.reviews.slice(0, 5).map(review => ({
             name: review.authorAttribution?.displayName || "Anonymous",
@@ -385,39 +355,43 @@ async function fetchPlaceReviews(placeId, apiKey) {
           return {
             reviews: reviews,
             rating: newApiData.rating || null,
-            totalReviews: newApiData.userRatingCount || reviews.length
+            totalReviews: newApiData.userRatingCount || reviews.length,
+            openingHours: openingHours
+          };
+        } else {
+          return {
+            reviews: [],
+            rating: newApiData.rating || null,
+            totalReviews: newApiData.userRatingCount || 0,
+            openingHours: openingHours
           };
         }
       }
     } catch (newApiError) {
-      console.log(`[Google Reviews] New API not available, using legacy API: ${newApiError.message}`);
+      // Fallback to legacy API
     }
     
-    // Fallback to legacy API (max 5 reviews)
-    const detailsUrl = `https://maps.googleapis.com/maps/api/place/details/json?place_id=${placeId}&fields=reviews,rating,user_ratings_total,name&key=${apiKey}`;
+    const detailsUrl = `https://maps.googleapis.com/maps/api/place/details/json?place_id=${placeId}&fields=reviews,rating,user_ratings_total,name,opening_hours&language=sr&key=${apiKey}`;
     
-    console.log(`[Google Reviews] Fetching Place Details for: ${placeId}`);
     const response = await fetch(detailsUrl);
     const data = await response.json();
-    
-    console.log(`[Google Reviews] Place Details response status: ${data.status}`);
 
     if (data.status !== 'OK') {
-      console.log(`[Google Reviews] Place Details failed: ${data.status}`);
-      return { reviews: [], rating: null, totalReviews: 0 };
+      return { reviews: [], rating: null, totalReviews: 0, openingHours: null };
     }
 
     if (!data.result) {
-      console.log(`[Google Reviews] Place Details: no result data`);
-      return { reviews: [], rating: null, totalReviews: 0 };
+      return { reviews: [], rating: null, totalReviews: 0, openingHours: null };
     }
 
     if (!data.result.reviews || data.result.reviews.length === 0) {
-      console.log(`[Google Reviews] Place ${placeId} has no reviews`);
-      return { reviews: [], rating: data.result.rating || null, totalReviews: data.result.user_ratings_total || 0 };
+      return { 
+        reviews: [], 
+        rating: data.result.rating || null, 
+        totalReviews: data.result.user_ratings_total || 0,
+        openingHours: data.result.opening_hours || null
+      };
     }
-
-    console.log(`[Google Reviews] Found ${data.result.reviews.length} reviews for place ${placeId} (legacy API limit: max 5)`);
 
     // Transform Google reviews to our format
     const reviews = data.result.reviews.map(review => ({
@@ -433,12 +407,13 @@ async function fetchPlaceReviews(placeId, apiKey) {
     return {
       reviews: reviews,
       rating: data.result.rating || null,
-      totalReviews: data.result.user_ratings_total || reviews.length
+      totalReviews: data.result.user_ratings_total || reviews.length,
+      openingHours: data.result.opening_hours || null
     };
 
   } catch (error) {
     console.error("Error fetching place reviews:", error);
-    return { reviews: [], rating: null, totalReviews: 0 };
+    return { reviews: [], rating: null, totalReviews: 0, openingHours: null };
   }
 }
 

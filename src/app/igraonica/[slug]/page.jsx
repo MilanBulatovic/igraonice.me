@@ -318,6 +318,7 @@ export default function PlayroomDetailPage({ params }) {
   const imageMouseStartTimeRef = React.useRef(null);
   const imageSliderWidthRef = React.useRef(null);
   const { user } = useUser();
+  const [formattedUpdateTime, setFormattedUpdateTime] = useState(null);
 
   // Function to fetch Google Reviews
   const fetchGoogleReviews = async (playroomId) => {
@@ -330,14 +331,16 @@ export default function PlayroomDetailPage({ params }) {
             ...prev,
             googleReviews: data.reviews,
             googleReviewsRating: data.rating ? parseFloat(data.rating) : null,
-            googleReviewsTotal: data.totalReviews || data.reviews.length
+            googleReviewsTotal: data.totalReviews || data.reviews.length,
+            googleOpeningHours: data.openingHours || prev.googleOpeningHours || null
           }));
-        } else if (data.rating || data.totalReviews) {
-          // Even if no reviews, update rating and total if available
+        } else if (data.rating || data.totalReviews || data.openingHours) {
+          // Even if no reviews, update rating, total, and opening hours if available
           setPlayroom(prev => ({
             ...prev,
             googleReviewsRating: data.rating ? parseFloat(data.rating) : null,
-            googleReviewsTotal: data.totalReviews || 0
+            googleReviewsTotal: data.totalReviews || 0,
+            googleOpeningHours: data.openingHours || prev.googleOpeningHours || null
           }));
         }
       }
@@ -402,11 +405,11 @@ export default function PlayroomDetailPage({ params }) {
           return;
         }
         
-        // Now fetch full details using the ID
-        const response = await apiFetch(`/api/playrooms/${matchingPlayroom.id}`);
+        // First fetch playroom data to check if we need Google Reviews API
+        const playroomResponse = await apiFetch(`/api/playrooms/${matchingPlayroom.id}`);
         
-        if (!response.ok) {
-          if (response.status === 404) {
+        if (!playroomResponse.ok) {
+          if (playroomResponse.status === 404) {
             setError("Playroom not found");
           } else {
             throw new Error('Failed to fetch playroom');
@@ -414,7 +417,20 @@ export default function PlayroomDetailPage({ params }) {
           return;
         }
         
-        const data = await response.json();
+        const data = await playroomResponse.json();
+        
+        // Fetch Google Reviews API - backend will decide if cache is valid or needs refresh
+        let googleReviewsData = null;
+        if (data.coordinates_lat && data.coordinates_lng) {
+          try {
+            const googleReviewsResponse = await apiFetch(`/api/playrooms/${matchingPlayroom.id}/google-reviews`);
+            if (googleReviewsResponse.ok) {
+              googleReviewsData = await googleReviewsResponse.json();
+            }
+          } catch (e) {
+            // Continue with database data if API fails
+          }
+        }
         
         // Parse images - extract URLs from response
         let images = [];
@@ -482,9 +498,9 @@ export default function PlayroomDetailPage({ params }) {
           if (typeof data.google_reviews === 'string') {
             try {
               googleReviews = JSON.parse(data.google_reviews);
-            } catch (e) {
+          } catch (e) {
               googleReviews = [];
-            }
+          }
           } else if (Array.isArray(data.google_reviews)) {
             googleReviews = data.google_reviews;
           }
@@ -522,7 +538,6 @@ export default function PlayroomDetailPage({ params }) {
           hostName: data.host_name || data.hostName || "Host",
           instagramUrl: data.instagram_url || "",
           facebookUrl: data.facebook_url || "",
-          workingHours: data.working_hours || "",
           hostJoinedDate: "Joined recently", // Not in database
           hostRating: parseFloat(data.rating) || 0,
           hostReviews: data.reviews_count || 0,
@@ -569,15 +584,28 @@ export default function PlayroomDetailPage({ params }) {
           googleReviewsRating: data.google_reviews_rating ? parseFloat(data.google_reviews_rating) : null,
           googleReviewsTotal: data.google_reviews_total ? parseInt(data.google_reviews_total) : null,
           googlePlaceId: data.google_place_id || null,
+          // Use Google Reviews API data if available, otherwise use database data
+          googleOpeningHours: googleReviewsData?.openingHours 
+            ? (typeof googleReviewsData.openingHours === 'string' ? JSON.parse(googleReviewsData.openingHours) : googleReviewsData.openingHours)
+            : (data.google_opening_hours ? (typeof data.google_opening_hours === 'string' ? JSON.parse(data.google_opening_hours) : data.google_opening_hours) : null),
+          userId: data.user_id || null,
+          liveCrowd: data.live_crowd || null,
         };
+        
+        // Update with Google Reviews data if available
+        if (googleReviewsData) {
+          transformedPlayroom.googleReviews = googleReviewsData.reviews || transformedPlayroom.googleReviews;
+          transformedPlayroom.googleReviewsRating = googleReviewsData.rating ? parseFloat(googleReviewsData.rating) : transformedPlayroom.googleReviewsRating;
+          transformedPlayroom.googleReviewsTotal = googleReviewsData.totalReviews || transformedPlayroom.googleReviewsTotal;
+          if (googleReviewsData.openingHours) {
+            transformedPlayroom.googleOpeningHours = typeof googleReviewsData.openingHours === 'string' 
+              ? JSON.parse(googleReviewsData.openingHours) 
+              : googleReviewsData.openingHours;
+          }
+        }
         
         setPlayroom(transformedPlayroom);
         hasFetchedRef.current = true;
-
-        // Fetch Google Reviews if not already cached and we have coordinates
-        if (googleReviews.length === 0 && coordinates) {
-          fetchGoogleReviews(data.id);
-        }
         
         // Update meta tags dynamically
         if (typeof document !== 'undefined') {
@@ -1136,6 +1164,51 @@ export default function PlayroomDetailPage({ params }) {
     }
   };
 
+  const [isUpdatingLiveCrowd, setIsUpdatingLiveCrowd] = useState(false);
+
+  const updateLiveCrowdStatus = async (status) => {
+    if (!playroom || isUpdatingLiveCrowd) return;
+
+    try {
+      setIsUpdatingLiveCrowd(true);
+      const response = await apiFetch(`/api/playrooms/${playroom.id}/live-crowd`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ status }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Failed to update live crowd status");
+      }
+
+      const data = await response.json();
+      const statusLabels = {
+        green: 'Mala gužva',
+        yellow: 'Umjerena gužva',
+        red: 'Velika gužva',
+        unknown: 'Nepoznato'
+      };
+      showSuccessToast(`Status posjete ažuriran: ${statusLabels[status] || status}`);
+      
+      // Update live_crowd in state
+      setPlayroom(prev => ({
+        ...prev,
+        liveCrowd: data.playroom?.live_crowd || null
+      }));
+    } catch (error) {
+      console.error("Error updating live crowd status:", error);
+      showErrorToast(error.message || "Failed to update live crowd status");
+    } finally {
+      setIsUpdatingLiveCrowd(false);
+    }
+  };
+
+  // Check if current user is the owner of the playroom
+  const isOwner = user && playroom && user.id === playroom.userId;
+
   // Handle ESC key to close the slider
   useEffect(() => {
     const handleEscape = (e) => {
@@ -1624,10 +1697,30 @@ export default function PlayroomDetailPage({ params }) {
           <div className="mb-6">
                 <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4 mb-2">
                   <div className="flex-1">
-            <h1 className="text-3xl font-semibold text-gray-900 mb-2">
+            <div className="flex items-center gap-3 mb-2">
+              <h1 className="text-3xl font-semibold text-gray-900">
               {playroom.name}
             </h1>
-        
+              {/* Live Crowd Status - Next to title */}
+              {playroom.liveCrowd && playroom.liveCrowd.status && playroom.liveCrowd.status !== 'unknown' && (
+                <div className="flex items-center gap-2">
+                  <span 
+                    className={`w-3 h-3 rounded-full ${
+                      playroom.liveCrowd.status === 'green' ? 'bg-green-500' :
+                      playroom.liveCrowd.status === 'yellow' ? 'bg-yellow-500' :
+                      playroom.liveCrowd.status === 'red' ? 'bg-red-500' :
+                      'bg-gray-500'
+                    }`}
+                  ></span>
+                  <span className="text-sm text-gray-600">
+                    {playroom.liveCrowd.status === 'green' ? 'Mala gužva' :
+                     playroom.liveCrowd.status === 'yellow' ? 'Umjerena gužva' :
+                     playroom.liveCrowd.status === 'red' ? 'Velika gužva' :
+                     ''}
+                  </span>
+                </div>
+              )}
+            </div>
           </div>
                 {/* Mobile Contact Button */}
                 <button
@@ -1638,15 +1731,6 @@ export default function PlayroomDetailPage({ params }) {
                   <span>{t("playroom.contact")}</span>
                 </button>
           </div>
-          
-          {/* Working Hours - Mobile Only */}
-          {playroom.workingHours && (
-            <div className="lg:hidden mb-4">
-              <div className="text-sm text-gray-700 whitespace-pre-line">
-                {playroom.workingHours}
-              </div>
-            </div>
-          )}
 
           <div className="flex items-center space-x-1 text-sm mb-2">
                 {(() => {
@@ -1738,6 +1822,32 @@ export default function PlayroomDetailPage({ params }) {
                 })()}
             </div>
 
+            {/* Open/Closed Status - Below all (Desktop and Mobile) */}
+            {(() => {
+              const openingHours = playroom.googleOpeningHours || null;
+              
+              if (!openingHours) {
+                return null;
+              }
+              
+              const isOpen = openingHours.open_now !== undefined 
+                ? openingHours.open_now 
+                : openingHours.openNow !== undefined
+                ? openingHours.openNow
+                : null;
+              
+              if (isOpen !== null) {
+                return (
+                  <div className="pb-4 border-b border-gray-200">
+                    <span className={`font-medium ${isOpen ? 'text-green-600' : 'text-red-600'}`}>
+                      {isOpen ? 'Otvoreno' : 'Zatvoreno'}
+                    </span>
+                  </div>
+                );
+              }
+              return null;
+            })()}
+
             {/* Host Info - Always visible */}
             <div className="pb-8 border-b border-gray-200 mt-2">
               <p className="text-gray-600">
@@ -1745,6 +1855,45 @@ export default function PlayroomDetailPage({ params }) {
               </p>
             </div>
           
+          {/* Live Crowd Controls - Only for owner */}
+          {isOwner && (
+            <div className="mt-3 space-y-2">
+              <h3 className="text-sm font-medium text-gray-700">Ažuriraj status posjete</h3>
+              <div className="flex flex-wrap gap-2">
+                {['green', 'yellow', 'red', 'unknown'].map((status) => {
+                  const statusConfig = {
+                    green: { label: 'Mala gužva', color: 'bg-green-600 hover:bg-green-700', emoji: '🟢' },
+                    yellow: { label: 'Umjerena', color: 'bg-yellow-600 hover:bg-yellow-700', emoji: '🟡' },
+                    red: { label: 'Velika gužva', color: 'bg-red-600 hover:bg-red-700', emoji: '🔴' },
+                    unknown: { label: 'Nepoznato', color: 'bg-gray-600 hover:bg-gray-700', emoji: '⚪' },
+                  };
+                  const config = statusConfig[status];
+                  const isActive = playroom.liveCrowd?.status === status;
+                  
+                  return (
+                    <button
+                      key={status}
+                      onClick={() => updateLiveCrowdStatus(status)}
+                      disabled={isUpdatingLiveCrowd}
+                      className={`flex items-center justify-center space-x-1 px-3 py-1.5 text-white rounded-[0.4rem] text-xs font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap ${
+                        isActive ? `${config.color} ring-2 ring-offset-2 ring-gray-400` : config.color
+                      }`}
+                    >
+                      {isUpdatingLiveCrowd && isActive ? (
+                        <Loader2 className="animate-spin" size={14} />
+                      ) : (
+                        <>
+                          <span>{config.emoji}</span>
+                          <span>{config.label}</span>
+                        </>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           {/* Admin Status Badge and Controls */}
           {user?.isAdmin && (
             <div className="mt-3 space-y-2">
@@ -1836,6 +1985,30 @@ export default function PlayroomDetailPage({ params }) {
                   <span className="text-lg text-gray-600 font-normal"> {t("common.labels.perHour")}</span>
                 )}
               </h2>
+              
+              {/* Google Opening Hours - Mobile */}
+              {playroom.googleOpeningHours?.weekdayDescriptions && playroom.googleOpeningHours.weekdayDescriptions.length > 0 && (
+                <div className="mt-4">
+                  <h3 className="text-lg font-semibold text-gray-900 mb-3">
+                    Radno vrijeme
+                  </h3>
+                  <div className="space-y-1 text-sm text-gray-700">
+                    {playroom.googleOpeningHours.weekdayDescriptions.map((day, index) => {
+                      // Translate day names from English to Serbian
+                      const translatedDay = day
+                        .replace(/Monday/g, 'Ponedeljak')
+                        .replace(/Tuesday/g, 'Utorak')
+                        .replace(/Wednesday/g, 'Sreda')
+                        .replace(/Thursday/g, 'Četvrtak')
+                        .replace(/Friday/g, 'Petak')
+                        .replace(/Saturday/g, 'Subota')
+                        .replace(/Sunday/g, 'Nedelja')
+                        .replace(/Closed/g, 'Zatvoreno');
+                      return <div key={index}>{translatedDay}</div>;
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Amenities */}
@@ -1880,26 +2053,26 @@ export default function PlayroomDetailPage({ params }) {
 
                 return (
                   <>
-                    {/* Reviews Slider */}
-                    <div 
-                      className="relative select-none cursor-grab active:cursor-grabbing"
-                      ref={reviewSliderRef}
-                      onTouchStart={onTouchStart}
-                      onTouchMove={onTouchMove}
-                      onTouchEnd={onTouchEnd}
-                      onMouseDown={onMouseDown}
-                      onMouseLeave={onMouseLeave}
-                    >
-                      <div className="overflow-hidden">
-                        <div 
-                          className={`flex ${!isSwiping ? 'transition-transform duration-300 ease-in-out' : ''}`}
-                          style={{ 
+              {/* Reviews Slider */}
+              <div 
+                className="relative select-none cursor-grab active:cursor-grabbing"
+                ref={reviewSliderRef}
+                onTouchStart={onTouchStart}
+                onTouchMove={onTouchMove}
+                onTouchEnd={onTouchEnd}
+                onMouseDown={onMouseDown}
+                onMouseLeave={onMouseLeave}
+              >
+                <div className="overflow-hidden">
+                  <div 
+                    className={`flex ${!isSwiping ? 'transition-transform duration-300 ease-in-out' : ''}`}
+                    style={{ 
                             transform: `translateX(calc(-${reviewSlideIndex * (reviewsPerView === 1 ? 100 : 50)}% + ${swipeOffset * (reviewsPerView === 1 ? 1 : 0.5)}%))`,
-                            touchAction: 'pan-x',
-                            willChange: isSwiping ? 'transform' : 'auto'
-                          }}
-                        >
-                          {(() => {
+                      touchAction: 'pan-x',
+                      willChange: isSwiping ? 'transform' : 'auto'
+                    }}
+                  >
+                    {(() => {
                             const reviews = googleReviews;
                       
                       // Create slides with 1 review each (move 1 at a time)
@@ -1915,16 +2088,16 @@ export default function PlayroomDetailPage({ params }) {
                         <>
                           {slides.map((slideReviews, slideIndex) => (
                             <div key={slideIndex} className="w-full md:w-[50%] flex-shrink-0 grid grid-cols-1 gap-6">
-                              {slideReviews.map((review, index) => {
-                                const reviewName = review.name || review.user_id || "Anonymous";
+                          {slideReviews.map((review, index) => {
+                  const reviewName = review.name || review.user_id || "Anonymous";
                                 const reviewDate = review.date || (review.created_at ? new Date(review.created_at).toLocaleDateString('sr-RS', { month: 'long', year: 'numeric' }) : "Nedavno");
-                                const reviewRating = review.rating || 5;
-                                const reviewText = review.text || review.comment || "";
+                  const reviewRating = review.rating || 5;
+                  const reviewText = review.text || review.comment || "";
                                 const isGoogleReview = review.source === 'google';
-                                
-                                return (
-                                  <div key={index} className="space-y-2">
-                                    <div className="flex items-center space-x-3">
+                  
+                  return (
+                  <div key={index} className="space-y-2">
+                    <div className="flex items-center space-x-3">
                                       {isGoogleReview && review.profile_photo_url ? (
                                         <img 
                                           src={review.profile_photo_url} 
@@ -1932,32 +2105,32 @@ export default function PlayroomDetailPage({ params }) {
                                           className="w-10 h-10 rounded-full object-cover"
                                         />
                                       ) : (
-                                        <div className="w-10 h-10 bg-gray-400 rounded-full"></div>
+                      <div className="w-10 h-10 bg-gray-400 rounded-full"></div>
                                       )}
-                                      <div>
-                                        <p className="font-medium">{reviewName}</p>
-                                        <p className="text-sm text-gray-500">{reviewDate}</p>
-                                      </div>
+                      <div>
+                          <p className="font-medium">{reviewName}</p>
+                          <p className="text-sm text-gray-500">{reviewDate}</p>
+                      </div>
                                       {isGoogleReview && (
                                         <span className="ml-auto text-xs text-gray-400">Google</span>
                                       )}
-                                    </div>
-                                     <div className="flex items-center space-x-1">
-                                       {[...Array(reviewRating)].map((_, i) => (
-                                         <Star
-                                           key={i}
-                                           size={12}
+                    </div>
+                    <div className="flex items-center space-x-1">
+                        {[...Array(reviewRating)].map((_, i) => (
+                        <Star
+                          key={i}
+                          size={12}
                                            className="text-yellow-400 fill-yellow-400"
-                                         />
-                                       ))}
-                                     </div>
-                                    <p className="text-gray-700 text-sm leading-relaxed">
-                                      {reviewText}
-                                    </p>
-                                  </div>
-                                );
-                              })}
-                            </div>
+                        />
+                      ))}
+                    </div>
+                    <p className="text-gray-700 text-sm leading-relaxed">
+                        {reviewText}
+                    </p>
+                  </div>
+                  );
+                })}
+              </div>
                           ))}
                           
                           {/* Final slide with "View all reviews" link */}
@@ -1989,44 +2162,44 @@ export default function PlayroomDetailPage({ params }) {
                                   <ExternalLink size={18} />
                                 </a>
                               );
-                            })()}
+                    })()}
                           </div>
                         </>
                       );
                     })()}
                         </div>
-                      </div>
-                    </div>
+            </div>
+          </div>
 
-                    {/* Pagination */}
-                    {(() => {
+                {/* Pagination */}
+                {(() => {
                       const reviewSlides = Math.ceil(googleReviews.length / reviewsPerSlide);
                       const totalSlides = reviewSlides + 1; // +1 for the "View all reviews" slide
-                      if (totalSlides <= 1) return null;
-                      
-                      return (
-                        <div className="flex items-center justify-center mt-6">
-                          {/* Pagination Dots */}
-                          <div className="flex items-center gap-2">
-                            {Array.from({ length: totalSlides }).map((_, index) => (
-                              <button
-                                key={index}
-                                onClick={() => setReviewSlideIndex(index)}
-                                className={`transition-all rounded-full ${
-                                  index === reviewSlideIndex
-                                    ? 'w-2.5 h-2.5 bg-[#FF5A5F]'
-                                    : 'w-2 h-2 bg-gray-300 hover:bg-gray-400'
-                                }`}
-                                aria-label={`Go to slide ${index + 1}`}
-                              />
-                            ))}
-                          </div>
-                        </div>
+                  if (totalSlides <= 1) return null;
+                  
+                  return (
+                    <div className="flex items-center justify-center mt-6">
+                      {/* Pagination Dots */}
+                      <div className="flex items-center gap-2">
+                        {Array.from({ length: totalSlides }).map((_, index) => (
+                          <button
+                            key={index}
+                            onClick={() => setReviewSlideIndex(index)}
+                            className={`transition-all rounded-full ${
+                              index === reviewSlideIndex
+                                ? 'w-2.5 h-2.5 bg-[#FF5A5F]'
+                                : 'w-2 h-2 bg-gray-300 hover:bg-gray-400'
+                            }`}
+                            aria-label={`Go to slide ${index + 1}`}
+                          />
+                        ))}
+                      </div>
+                    </div>
                       );
                     })()}
                   </>
-                );
-              })()}
+                  );
+                })()}
             </div>
           </div>
 
@@ -2043,17 +2216,30 @@ export default function PlayroomDetailPage({ params }) {
                 )}
               </div>
 
-              {/* Working Hours */}
-              {playroom.workingHours && (
+              {/* Google Opening Hours - Desktop */}
+              {playroom.googleOpeningHours?.weekdayDescriptions && playroom.googleOpeningHours.weekdayDescriptions.length > 0 && (
                 <div className="border-t border-gray-200 pt-6 mb-6">
-                  <h2 className="text-2xl font-semibold text-gray-900 mb-6">
+                  <h3 className="text-lg font-semibold text-gray-900 mb-3">
                     Radno vrijeme
-                  </h2>
-                  <div className="text-sm text-gray-700 whitespace-pre-line">
-                    {playroom.workingHours}
+                  </h3>
+                  <div className="space-y-1 text-sm text-gray-700">
+                    {playroom.googleOpeningHours.weekdayDescriptions.map((day, index) => {
+                      // Translate day names from English to Serbian
+                      const translatedDay = day
+                        .replace(/Monday/g, 'Ponedeljak')
+                        .replace(/Tuesday/g, 'Utorak')
+                        .replace(/Wednesday/g, 'Sreda')
+                        .replace(/Thursday/g, 'Četvrtak')
+                        .replace(/Friday/g, 'Petak')
+                        .replace(/Saturday/g, 'Subota')
+                        .replace(/Sunday/g, 'Nedelja')
+                        .replace(/Closed/g, 'Zatvoreno');
+                      return <div key={index}>{translatedDay}</div>;
+                    })}
                   </div>
                 </div>
               )}
+
 
               {/* Contact Buttons - Desktop Only */}
               <div className="hidden lg:block space-y-2">

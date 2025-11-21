@@ -337,7 +337,6 @@ export default function HostPage() {
     price: "",
     phone: "",
     amenities: [],
-    workingHours: "",
     instagramUrl: "",
     facebookUrl: "",
   });
@@ -680,7 +679,6 @@ export default function HostPage() {
           },
           images: uploadedImageUrls,
           amenities: amenityNames, // Send amenity names instead of IDs
-          workingHours: formData.workingHours || null,
           instagramUrl: formData.instagramUrl || null,
           facebookUrl: formData.facebookUrl || null,
         }),
@@ -944,21 +942,6 @@ export default function HostPage() {
               </div>
             </div>
 
-            {/* Working Hours */}
-            <div className="mt-6">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Radno vrijeme (opciono)
-              </label>
-              <textarea
-                name="workingHours"
-                value={formData.workingHours}
-                onChange={handleInputChange}
-                placeholder="Primjer: Ponedeljak - Petak: 09:00 - 20:00, Subota: 09:00 - 22:00, Nedelja: 10:00 - 18:00"
-                rows={4}
-                className="w-full rounded-[0.4rem] border border-gray-300 px-4 pt-2 pb-2 focus:border-[#FF5A5F] focus:ring-1 focus:ring-[#FF5A5F] outline-none resize-none disabled:bg-gray-100 disabled:cursor-not-allowed"
-                disabled={isSubmitting}
-              />
-            </div>
           </div>
 
           {/* Amenities */}

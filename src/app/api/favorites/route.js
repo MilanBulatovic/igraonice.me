@@ -32,6 +32,9 @@ export async function GET(request) {
         p.reviews_count,
         p.google_reviews_rating,
         p.google_reviews_total,
+        p.google_place_id,
+        p.google_opening_hours,
+        p.live_crowd,
         p.status,
         p.age_range,
         p.capacity,
@@ -59,7 +62,7 @@ export async function GET(request) {
       LEFT JOIN playroom_images pi ON p.id = pi.playroom_id
       LEFT JOIN playroom_amenities pa ON p.id = pa.playroom_id
       WHERE f.user_id = ${userId}
-      GROUP BY f.id, f.playroom_id, f.created_at, p.id, p.name, p.location, p.neighborhood, p.address, p.price, p.rating, p.reviews_count, p.google_reviews_rating, p.google_reviews_total, p.status, p.age_range, p.capacity, p.description, p.coordinates_lat, p.coordinates_lng
+      GROUP BY f.id, f.playroom_id, f.created_at, p.id, p.name, p.location, p.neighborhood, p.address, p.price, p.rating, p.reviews_count, p.google_reviews_rating, p.google_reviews_total, p.google_place_id, p.google_opening_hours, p.live_crowd, p.status, p.age_range, p.capacity, p.description, p.coordinates_lat, p.coordinates_lng
       ORDER BY f.created_at DESC
     `;
 

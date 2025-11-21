@@ -183,6 +183,25 @@ export default function PlayroomCard({
             />
           </button>
         )}
+        {/* Live Crowd Status Indicator - Simple colored circle */}
+        {playroom.live_crowd && playroom.live_crowd.status && playroom.live_crowd.status !== 'unknown' && (
+          <div className="absolute top-3 left-3">
+            <span 
+              className={`w-3 h-3 rounded-full shadow-md ${
+                playroom.live_crowd.status === 'green' ? 'bg-green-500' :
+                playroom.live_crowd.status === 'yellow' ? 'bg-yellow-500' :
+                playroom.live_crowd.status === 'red' ? 'bg-red-500' :
+                'bg-gray-500'
+              }`}
+              title={
+                playroom.live_crowd.status === 'green' ? 'Mala gužva' :
+                playroom.live_crowd.status === 'yellow' ? 'Umjerena gužva' :
+                playroom.live_crowd.status === 'red' ? 'Velika gužva' :
+                'Nepoznato'
+              }
+            ></span>
+          </div>
+        )}
       </div>
 
       <div className="space-y-1">

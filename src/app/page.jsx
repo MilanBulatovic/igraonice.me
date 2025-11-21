@@ -285,6 +285,8 @@ export default function PlayroomsPage() {
       reviews: playroom.reviews_count || 0,
       google_reviews_rating: playroom.google_reviews_rating ? parseFloat(playroom.google_reviews_rating) : null,
       google_reviews_total: playroom.google_reviews_total ? parseInt(playroom.google_reviews_total) : null,
+      google_opening_hours: playroom.google_opening_hours || null,
+      live_crowd: playroom.live_crowd || null,
       price: playroom.price != null ? parseFloat(playroom.price) : null,
       image: firstImage,
       isFirstVideo: isFirstVideo,
@@ -869,6 +871,17 @@ export default function PlayroomsPage() {
                       position={playroom.coordinates}
                       title={playroom.name}
                       onClick={() => navigateToDetails(playroom)}
+                      icon={{
+                        path: window.google?.maps?.SymbolPath?.CIRCLE || 0,
+                        scale: 8,
+                        fillColor: playroom.live_crowd?.status === 'green' ? '#10B981' :
+                                   playroom.live_crowd?.status === 'yellow' ? '#F59E0B' :
+                                   playroom.live_crowd?.status === 'red' ? '#EF4444' :
+                                   '#6B7280',
+                        fillOpacity: 0.9,
+                        strokeColor: '#FFFFFF',
+                        strokeWeight: 2,
+                      }}
                     />
                   ))
                 ) : !isLoadingMapPlayrooms ? (
