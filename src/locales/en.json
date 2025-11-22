@@ -51,7 +51,8 @@
       "hour": "hour",
       "hoursPlural": "hours",
       "guest": "guest",
-      "guestsPlural": "guests"
+      "guestsPlural": "guests",
+      "workingHours": "Working Hours"
     }
   },
   "navigation": {

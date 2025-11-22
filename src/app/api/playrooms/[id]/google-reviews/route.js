@@ -155,6 +155,7 @@ export async function GET(request, { params }) {
  * Strategy: Use Nearby Search with coordinates, then Place Details for reviews
  */
 async function fetchGoogleReviews(lat, lng, name, address) {
+  const language = 'sr-Latn'; // Serbian Latin script
   console.log(`[Google Reviews] Starting search for: "${name}" at ${lat}, ${lng}`);
   
   // Try server-side API key first (for Places API), fallback to public key
@@ -220,7 +221,7 @@ async function fetchGoogleReviews(lat, lng, name, address) {
 
     // If no good match, try text search as fallback
     const searchQuery = `${name} ${address}`;
-    const textSearchUrl = `https://maps.googleapis.com/maps/api/place/textsearch/json?query=${encodeURIComponent(searchQuery)}&location=${lat},${lng}&radius=1000&key=${apiKey}`;
+    const textSearchUrl = `https://maps.googleapis.com/maps/api/place/textsearch/json?query=${encodeURIComponent(searchQuery)}&location=${lat},${lng}&radius=1000&language=sr&key=${apiKey}`;
     
     const textResponse = await fetch(textSearchUrl);
     const textData = await textResponse.json();
@@ -326,6 +327,7 @@ async function fetchPlaceReviews(placeId, apiKey) {
     
     // Try New Places API first (supports more reviews)
     try {
+      // Google Places API uses 'sr' for Serbian Latin script
       const newApiUrl = `https://places.googleapis.com/v1/places/${placeId}?languageCode=sr`;
       const newApiResponse = await fetch(newApiUrl, {
         method: 'GET',
@@ -333,7 +335,7 @@ async function fetchPlaceReviews(placeId, apiKey) {
           'Content-Type': 'application/json',
           'X-Goog-Api-Key': apiKey,
           'X-Goog-FieldMask': 'reviews,rating,userRatingCount,displayName,currentOpeningHours,regularOpeningHours',
-          'Accept-Language': 'sr,en'
+          'Accept-Language': 'sr-Latn,en'
         }
       });
       

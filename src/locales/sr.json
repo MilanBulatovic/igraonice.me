@@ -51,7 +51,8 @@
       "hour": "sat",
       "hoursPlural": "sati",
       "guest": "gost",
-      "guestsPlural": "gosti"
+      "guestsPlural": "gosti",
+      "workingHours": "Radno vrijeme"
     }
   },
   "navigation": {

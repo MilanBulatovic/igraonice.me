@@ -10,11 +10,20 @@ export default function Footer() {
 
   return (
     <footer className="border-t border-gray-200 bg-gray-50">
-      <div className="max-w-7xl mx-auto px-6 py-12">
+      <div className="max-w-7xl mx-auto px-6 pt-12 pb-6 md:py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Prva kolona - Logo */}
           <div>
-            <h3 className="font-semibold text-[#FF5A5F] mb-4 text-2xl">igraonice.me</h3>
+            <a
+              href="/"
+              className="inline-block hover:opacity-80 transition-opacity mb-0"
+            >
+              <img 
+                src="/images/logo1.svg" 
+                alt="igraonice.me logo" 
+                className="h-[1.5rem] md:h-[2rem] w-auto"
+              />
+            </a>
           </div>
 
           {/* Druga kolona - Linkovi */}
@@ -113,8 +122,14 @@ export default function Footer() {
                 {t("sitemap.terms")}
               </a>
             </div>
-            <div className="text-xs text-gray-400 mt-4 md:mt-0">
-              by kinoqi
+            <div className="text-xs text-gray-400 mt-4 md:mt-0 flex items-center gap-1.5">
+              <span>by</span>
+              <img 
+                src="/images/Kinoqi.svg" 
+                alt="kinoqi logo" 
+                className="h-3 w-auto"
+              />
+               {/* <span className="sixtyfour-convergence">kinoqi</span> */}
             </div>
           </div>
         </div>

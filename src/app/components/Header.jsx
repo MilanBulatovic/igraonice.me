@@ -70,9 +70,13 @@ export default function Header({ showSearch = false, searchTerm = "", onSearchCh
           <div className="flex items-center">
             <a
               href="/"
-              className="text-2xl font-semibold text-[#FF5A5F] hover:opacity-80 transition-opacity"
+              className="hover:opacity-80 transition-opacity"
             >
-              igraonice.me
+              <img 
+                src="/images/logo1.svg" 
+                alt="igraonice.me logo" 
+                className="h-[1.5rem] md:h-[2rem] w-auto"
+              />
             </a>
           </div>
 

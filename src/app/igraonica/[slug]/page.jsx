@@ -1810,8 +1810,9 @@ export default function PlayroomDetailPage({ params }) {
                           </a>
                         );
                       })()}
-                      <span className="text-gray-500">•</span>
-                      <span className="text-gray-500 underline">
+                      {/* Location and Neighborhood - Inline on screens >= 375px, below on smaller screens */}
+                      <span className="hidden min-[375px]:inline text-gray-500">•</span>
+                      <span className="hidden min-[375px]:inline text-gray-500 underline">
                         {playroom.location?.replace(/, Montenegro$/, "").trim() || playroom.location}
                         {playroom.neighborhood && (
                           <span className="text-gray-500"> • {playroom.neighborhood}</span>
@@ -1820,6 +1821,14 @@ export default function PlayroomDetailPage({ params }) {
                     </>
                   );
                 })()}
+            </div>
+
+            {/* Location and Neighborhood - Below reviews on screens < 375px only */}
+            <div className="min-[375px]:hidden text-sm text-gray-500 mb-2">
+              {playroom.location?.replace(/, Montenegro$/, "").trim() || playroom.location}
+              {playroom.neighborhood && (
+                <span className="text-gray-500"> • {playroom.neighborhood}</span>
+              )}
             </div>
 
             {/* Open/Closed Status - Below all (Desktop and Mobile) */}
@@ -1851,7 +1860,7 @@ export default function PlayroomDetailPage({ params }) {
             {/* Host Info - Always visible */}
             <div className="pb-8 border-b border-gray-200 mt-2">
               <p className="text-gray-600">
-                {playroom.capacity} {t("common.labels.guestsPlural")} • {playroom.ageRange}
+                <span className="font-medium">{t("common.labels.capacity")}:</span> {playroom.capacity} {t("common.labels.guestsPlural")} • <span className="font-medium">{t("common.labels.ageRange")}:</span> {playroom.ageRange}
               </p>
             </div>
           
@@ -1862,10 +1871,10 @@ export default function PlayroomDetailPage({ params }) {
               <div className="flex flex-wrap gap-2">
                 {['green', 'yellow', 'red', 'unknown'].map((status) => {
                   const statusConfig = {
-                    green: { label: 'Mala gužva', color: 'bg-green-600 hover:bg-green-700', emoji: '🟢' },
+                    green: { label: 'Nema gužve', color: 'bg-green-600 hover:bg-green-700', emoji: '🟢' },
                     yellow: { label: 'Umjerena', color: 'bg-yellow-600 hover:bg-yellow-700', emoji: '🟡' },
                     red: { label: 'Velika gužva', color: 'bg-red-600 hover:bg-red-700', emoji: '🔴' },
-                    unknown: { label: 'Nepoznato', color: 'bg-gray-600 hover:bg-gray-700', emoji: '⚪' },
+                    unknown: { label: 'Bez statusa', color: 'bg-gray-600 hover:bg-gray-700', emoji: '⚪' },
                   };
                   const config = statusConfig[status];
                   const isActive = playroom.liveCrowd?.status === status;
@@ -1990,7 +1999,7 @@ export default function PlayroomDetailPage({ params }) {
               {playroom.googleOpeningHours?.weekdayDescriptions && playroom.googleOpeningHours.weekdayDescriptions.length > 0 && (
                 <div className="mt-4">
                   <h3 className="text-lg font-semibold text-gray-900 mb-3">
-                    Radno vrijeme
+                    {t("common.labels.workingHours")}
                   </h3>
                   <div className="space-y-1 text-sm text-gray-700">
                     {playroom.googleOpeningHours.weekdayDescriptions.map((day, index) => {
@@ -2220,7 +2229,7 @@ export default function PlayroomDetailPage({ params }) {
               {playroom.googleOpeningHours?.weekdayDescriptions && playroom.googleOpeningHours.weekdayDescriptions.length > 0 && (
                 <div className="border-t border-gray-200 pt-6 mb-6">
                   <h3 className="text-lg font-semibold text-gray-900 mb-3">
-                    Radno vrijeme
+                    {t("common.labels.workingHours")}
                   </h3>
                   <div className="space-y-1 text-sm text-gray-700">
                     {playroom.googleOpeningHours.weekdayDescriptions.map((day, index) => {
@@ -2370,8 +2379,7 @@ export default function PlayroomDetailPage({ params }) {
 
           {/* Map */}
           <div
-            className="bg-white rounded-xl overflow-hidden border border-gray-200 shadow-lg"
-            style={{ height: "500px" }}
+            className="bg-white rounded-xl overflow-hidden border border-gray-200 shadow-lg md:h-[500px] h-[250px]"
           >
             <PlayroomMap playroom={playroom} />
           </div>

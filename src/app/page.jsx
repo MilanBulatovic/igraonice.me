@@ -2,9 +2,6 @@
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import {
-  MapPin,
-  Star,
-  Heart,
   Filter,
   Grid,
   Map as MapIcon,
@@ -12,24 +9,37 @@ import {
   Play,
   Construction,
 } from "lucide-react";
-import { APIProvider, Map, Marker } from "@vis.gl/react-google-maps";
 import { useNavigate, useLocation } from "react-router";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import { showSuccessToast } from "@/utils/toast.jsx";
-import { PlayroomCardSkeleton } from "./components/SkeletonLoader";
-import PlayroomCard from "./components/PlayroomCard";
 import useFavorites from "@/utils/useFavorites";
 import { getOptimizedImageUrl } from "@/utils/imageOptimization";
 import { useTranslation } from "@/i18n/useTranslation";
 import generateSlug from "@/utils/slug.js";
 import AdsBanner from "./components/AdsBanner";
 import { getCitiesWithAll, getNeighborhoodsWithAll, neighborhoodsByCity } from "@/config/locations";
+import GridView from "./components/GridView";
+import MapView from "./components/MapView";
 
 // Helper to check if production
 const isProduction = () => {
   if (typeof import.meta === 'undefined') return false;
   return import.meta.env?.PROD === true || import.meta.env?.MODE === 'production';
+};
+
+// Helper to check if current hostname is main domain (not subdomain)
+const isMainDomain = () => {
+  if (typeof window === 'undefined') return true; // Server-side: default to main domain
+  const hostname = window.location.hostname;
+  // Remove www. prefix if present
+  const cleanHostname = hostname.replace(/^www\./, '');
+  // Check if it's exactly "igraonice.me" (main domain)
+  // If it contains dots before "igraonice.me", it's a subdomain
+  const parts = cleanHostname.split('.');
+  // Main domain: "igraonice.me" (2 parts)
+  // Subdomain: "something.igraonice.me" (3+ parts)
+  return parts.length === 2 && cleanHostname === 'igraonice.me';
 };
 
 // Server-side meta function - executed on server before rendering
@@ -113,10 +123,14 @@ const getVideoThumbnail = (videoUrl) => {
 const ITEMS_PER_PAGE = 12; // Number of playrooms per page
 
 export default function PlayroomsPage() {
-  // Check if production - show "U izradi" page
+  // Check if production and main domain - show "U izradi" page only on main domain
   const isProd = isProduction();
+  const isMain = isMainDomain();
   
-  if (isProd) {
+  // Show "U izradi" page only if:
+  // 1. We're in production AND
+  // 2. We're on the main domain (not subdomain)
+  if (isProd && isMain) {
     return (
       <div className="min-h-screen bg-white flex items-center justify-center">
         <div className="max-w-2xl mx-auto px-6 py-16 text-center">
@@ -155,6 +169,9 @@ export default function PlayroomsPage() {
   const [selectedNeighborhood, setSelectedNeighborhood] = useState(searchParams.get("neighborhood") || "all");
   const [viewMode, setViewMode] = useState("grid");
   const [showMobileFilters, setShowMobileFilters] = useState(false);
+
+  // Check if any filters are active
+  const hasActiveFilters = searchTerm.trim() !== "" || selectedCity !== "all" || selectedNeighborhood !== "all";
 
   // Function to update URL with current filters
   const updateURL = useCallback((city, neighborhood, search) => {
@@ -207,7 +224,7 @@ export default function PlayroomsPage() {
   const [currentOffset, setCurrentOffset] = useState(0);
   const observerTarget = useRef(null);
   const isFetchingRef = useRef(false);
-  const [showBanners, setShowBanners] = useState(false); // Toggle for displaying ad banners
+  const [showBanners, setShowBanners] = useState(false);
   const [allPlayroomsForMap, setAllPlayroomsForMap] = useState([]);
   const [isLoadingMapPlayrooms, setIsLoadingMapPlayrooms] = useState(false);
 
@@ -493,6 +510,11 @@ export default function PlayroomsPage() {
 
   // Intersection Observer for infinite scroll
   useEffect(() => {
+    // Only set up observer when in grid view
+    if (viewMode !== 'grid') {
+      return;
+    }
+
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting && hasMore && !isLoadingMore && !isFetchingRef.current) {
@@ -502,17 +524,22 @@ export default function PlayroomsPage() {
       { threshold: 0.1 }
     );
 
-    const currentTarget = observerTarget.current;
-    if (currentTarget) {
-      observer.observe(currentTarget);
-    }
+    // Use a small delay to ensure the element is in the DOM
+    const timeoutId = setTimeout(() => {
+      const currentTarget = observerTarget.current;
+      if (currentTarget) {
+        observer.observe(currentTarget);
+      }
+    }, 100);
 
     return () => {
+      clearTimeout(timeoutId);
+      const currentTarget = observerTarget.current;
       if (currentTarget) {
         observer.unobserve(currentTarget);
       }
     };
-  }, [hasMore, isLoadingMore, loadMore]);
+  }, [viewMode, hasMore, isLoadingMore, loadMore]);
 
   // Show success toast if redirected from playroom submission
   useEffect(() => {
@@ -697,7 +724,11 @@ export default function PlayroomsPage() {
               {/* Mobile Filter Button */}
               <button
                 onClick={() => setShowMobileFilters(true)}
-                className="md:hidden flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-[0.4rem] text-sm font-medium hover:border-gray-400 transition-colors"
+                className={`md:hidden flex items-center space-x-2 px-4 py-2 rounded-[0.4rem] text-sm font-medium transition-colors ${
+                  hasActiveFilters
+                    ? "bg-[#FF5A5F] text-white border border-[#FF5A5F] hover:bg-[#E74C3C]"
+                    : "border border-gray-300 hover:border-gray-400"
+                }`}
               >
                 <Filter size={16} />
                 <span>{t("common.buttons.filter")}</span>
@@ -797,114 +828,22 @@ export default function PlayroomsPage() {
           {/* Main Content Area */}
           <div className="flex-1">
             {viewMode === "grid" ? (
-              <>
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                    {isLoadingPlayrooms ? (
-                      // Show skeleton loaders while loading/filtering
-                      Array.from({ length: 8 }).map((_, index) => (
-                        <PlayroomCardSkeleton key={`skeleton-${index}`} />
-                      ))
-                    ) : filteredPlayrooms.length === 0 ? (
-                      <div className="col-span-full text-center py-12">
-                        <p className="text-gray-600 text-lg">{t("common.messages.noPlayroomsFound")}</p>
-                        <p className="text-gray-400 text-sm mt-2">{t("common.messages.makeSureApproved")}</p>
-                      </div>
-                    ) : (
-                      filteredPlayrooms.map((playroom) => (
-                        <PlayroomCard
-                          key={playroom.id}
-                          playroom={{
-                            ...playroom,
-                            image: playroom.image,
-                            firstImage: playroom.image,
-                            isFirstVideo: playroom.isFirstVideo,
-                          }}
-                          onClick={() => navigateToDetails(playroom)}
-                          onFavoriteToggle={() => toggleFavorite(playroom.id)}
-                          isFavorite={isFavorite(playroom.id)}
-                        />
-                      ))
-                    )}
-                  </div>
-                  
-                  {/* Infinite scroll trigger and loading indicator */}
-                  {!isLoadingPlayrooms && filteredPlayrooms.length > 0 && (
-                    <div ref={observerTarget} className="mt-8 flex justify-center">
-                      {isLoadingMore ? (
-                        <div className="flex items-center space-x-2 text-gray-600">
-                          <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-gray-600"></div>
-                          <span>{t("common.messages.loadingMore")}</span>
-                        </div>
-                      ) : hasMore ? (
-                        <div className="text-gray-500 text-sm">
-                          {t("common.messages.scrollToLoad")}
-          </div>
-                      ) : (
-                        <div className="text-gray-500 text-sm">
-                          {t("common.messages.noMorePlayrooms")}
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </>
-              ) : import.meta.env.VITE_PUBLIC_GOOGLE_MAPS_API_KEY ? (
-          <div
-            className="bg-white rounded-xl overflow-hidden border border-gray-200"
-            style={{ height: "70vh" }}
-          >
-            <APIProvider apiKey={import.meta.env.VITE_PUBLIC_GOOGLE_MAPS_API_KEY}>
-              <Map
-                mapId="main-map"
-                style={{ width: "100%", height: "100%" }}
-                defaultCenter={{ lat: 42.4304, lng: 18.7717 }}
-                defaultZoom={7}
-                minZoom={6}
-                maxZoom={18}
-                gestureHandling={"greedy"}
-              >
-                {allPlayroomsForMap.length > 0 ? (
-                  allPlayroomsForMap
-                    .filter((playroom) => playroom.coordinates && playroom.coordinates.lat && playroom.coordinates.lng)
-                    .map((playroom) => (
-                    <Marker
-                      key={`marker-${playroom.id}`}
-                      position={playroom.coordinates}
-                      title={playroom.name}
-                      onClick={() => navigateToDetails(playroom)}
-                      icon={{
-                        path: window.google?.maps?.SymbolPath?.CIRCLE || 0,
-                        scale: 8,
-                        fillColor: playroom.live_crowd?.status === 'green' ? '#10B981' :
-                                   playroom.live_crowd?.status === 'yellow' ? '#F59E0B' :
-                                   playroom.live_crowd?.status === 'red' ? '#EF4444' :
-                                   '#6B7280',
-                        fillOpacity: 0.9,
-                        strokeColor: '#FFFFFF',
-                        strokeWeight: 2,
-                      }}
-                    />
-                  ))
-                ) : !isLoadingMapPlayrooms ? (
-                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                    <div className="bg-white/90 px-4 py-2 rounded-lg shadow-md">
-                      <p className="text-gray-600 text-sm">{t("common.messages.noPlayroomsFound")}</p>
-                    </div>
-                  </div>
-                ) : null}
-              </Map>
-            </APIProvider>
-          </div>
-        ) : (
-          <div
-            className="bg-white rounded-xl overflow-hidden border border-gray-200 flex items-center justify-center"
-            style={{ height: "70vh" }}
-          >
-            <div className="text-center p-8">
-              <MapPin size={48} className="mx-auto mb-4 text-gray-400" />
-              <p className="text-gray-600">{t("common.messages.mapNotAvailable")}</p>
-              <p className="text-sm text-gray-400 mt-2">{t("common.messages.googleMapsApiKeyNotConfigured")}</p>
-            </div>
-          </div>
+              <GridView
+                playrooms={filteredPlayrooms}
+                isLoadingPlayrooms={isLoadingPlayrooms}
+                isLoadingMore={isLoadingMore}
+                hasMore={hasMore}
+                observerTarget={observerTarget}
+                onPlayroomClick={navigateToDetails}
+                onFavoriteToggle={toggleFavorite}
+                isFavorite={isFavorite}
+              />
+            ) : (
+              <MapView
+                playrooms={allPlayroomsForMap}
+                isLoadingMapPlayrooms={isLoadingMapPlayrooms}
+                onPlayroomClick={navigateToDetails}
+              />
             )}
           </div>
           
