@@ -16,7 +16,7 @@ export default function Footer() {
           <div>
             <a
               href="/"
-              className="inline-block hover:opacity-80 transition-opacity mb-0"
+              className="inline-block hover:opacity-80 transition-opacity mb-4"
             >
               <img 
                 src="/images/logo1.svg" 
@@ -24,6 +24,38 @@ export default function Footer() {
                 className="h-[1.5rem] md:h-[2rem] w-auto"
               />
             </a>
+            {/* App Store and Google Play Store Links */}
+            <div>
+              <h3 className="font-semibold text-gray-900 mb-2">{t("footer.downloadApp")}</h3>
+              <div className="flex flex-row gap-3">
+                <a
+                  href="https://apps.apple.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-block hover:opacity-80 transition-opacity"
+                  aria-label="Download on App Store"
+                >
+                  <img 
+                    src="/images/apple.svg" 
+                    alt="Download on App Store" 
+                    className="h-12"
+                  />
+                </a>
+                <a
+                  href="https://play.google.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-block hover:opacity-80 transition-opacity flex items-center"
+                  aria-label="Get it on Google Play"
+                >
+                  <img 
+                    src="/images/android.svg" 
+                    alt="Get it on Google Play" 
+                    className="h-8"
+                  />
+                </a>
+              </div>
+            </div>
           </div>
 
           {/* Druga kolona - Linkovi */}

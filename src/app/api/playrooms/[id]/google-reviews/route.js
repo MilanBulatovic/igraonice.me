@@ -43,8 +43,8 @@ export async function GET(request, { params }) {
 
     const playroom = playroomResult[0];
 
-    // Check if we have cached Google reviews (7 days cache)
-    const CACHE_DURATION_MS = 7 * 24 * 60 * 60 * 1000; // 7 days in milliseconds
+    // Check if we have cached Google reviews (24 hours cache)
+    const CACHE_DURATION_MS = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
     
     if (playroom.google_reviews && Array.isArray(playroom.google_reviews) && playroom.google_reviews.length > 0) {
       const oldestCache = playroom.google_reviews
