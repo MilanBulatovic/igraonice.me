@@ -224,7 +224,7 @@ export default function PlayroomsPage() {
   const [currentOffset, setCurrentOffset] = useState(0);
   const observerTarget = useRef(null);
   const isFetchingRef = useRef(false);
-  const [showBanners, setShowBanners] = useState(true);
+  const [showBanners, setShowBanners] = useState(false);
   const [allPlayroomsForMap, setAllPlayroomsForMap] = useState([]);
   const [isLoadingMapPlayrooms, setIsLoadingMapPlayrooms] = useState(false);
 
@@ -818,7 +818,6 @@ export default function PlayroomsPage() {
           })
         }}
       />
-
       {/* Main Content */}
       <main className="relative py-6">
         <div className="flex gap-4 justify-center items-start">

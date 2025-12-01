@@ -86,6 +86,14 @@ export default function Footer() {
                   {t("footer.newsroom")}
                 </button>
               </li>
+              <li>
+                <button
+                  onClick={() => navigate("/faq")}
+                  className="hover:text-gray-900 text-left"
+                >
+                  {t("footer.faq")}
+                </button>
+              </li>
             </ul>
           </div>
 

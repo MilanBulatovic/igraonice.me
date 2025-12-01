@@ -40,6 +40,8 @@ import { LanguageProvider } from '../i18n/LanguageContext';
 import { SEO_CONFIG } from '../config/seo';
 // @ts-ignore
 import CookieBanner from './components/CookieBanner';
+// @ts-ignore
+import ChatbotWidget from './components/ChatbotWidget';
 
 export const links = () => [
   { rel: "canonical", href: SEO_CONFIG.baseUrl },
@@ -480,6 +482,7 @@ export default function App() {
           <SessionProvider>
             <Outlet />
             <CookieBanner />
+            <ChatbotWidget />
           </SessionProvider>
         </LanguageProvider>
     //   </StackTheme>

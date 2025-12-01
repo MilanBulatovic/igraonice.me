@@ -217,6 +217,7 @@
     "careers": "Careers",
     "about": "About Us",
     "links": "Links",
+    "faq": "FAQ",
     "contact": "Contact",
     "email": "info@igraonice.me",
     "phone": "+382 XX XXX-XXX",
@@ -452,6 +453,47 @@
     "accept": "Accept",
     "reject": "Reject",
     "learnMore": "Learn more"
+  },
+  "faq": {
+    "title": "Frequently Asked Questions",
+    "subtitle": "Find answers to the most common questions about our platform",
+    "howToFind": {
+      "question": "How to find a playroom?",
+      "answer": "You can find playrooms in several ways:\n\n1. On the homepage, use the 'City' filter and select your desired city\n2. You can further filter by neighborhood if you're looking for a specific location\n3. Use the search by name if you know the playroom's name\n4. View the map for a visual display of all playrooms\n\nOnce you select a playroom, you can see all details, reviews, contact information, and working hours."
+    },
+    "howToAdd": {
+      "question": "How to add my playroom?",
+      "answer": "Adding a playroom is simple and free:\n\n1. Click on 'Add playroom' in the navigation (or go to /dodaj-igraonicu)\n2. If you're not logged in, you'll be directed to sign in\n3. Fill out the form with basic information (name, address, contact)\n4. Upload images of your playroom\n5. Set working hours and prices\n6. Submit for approval\n\nOnce the administrator approves your playroom, it will be visible on the site. The approval process usually takes a short time."
+    },
+    "howToSave": {
+      "question": "How to save a favorite playroom?",
+      "answer": "To save a favorite playroom:\n\n1. First, sign in to your account (if you haven't already)\n2. Open the playroom page you want to save\n3. Click on the heart icon (❤️) on the playroom page\n4. The playroom will be added to your favorites\n\nYou can access all favorite playrooms through the 'Favorites' option in the user menu."
+    },
+    "howToSeeReviews": {
+      "question": "How to see reviews?",
+      "answer": "To see reviews:\n\n1. Open the playroom page\n2. Scroll to the 'Reviews' section\n3. There you'll see Google reviews and ratings\n\nReviews are automatically fetched from Google Places API and updated every 24 hours."
+    },
+    "howToContact": {
+      "question": "How to contact a playroom?",
+      "answer": "To contact a playroom:\n\n1. On the playroom page, find the contact information\n2. Phone and/or email are available\n3. You can use the Google Maps link for navigation\n\nAll contact information is visible on each playroom's page."
+    },
+    "isFree": {
+      "question": "Is using the site free?",
+      "answer": "Yes, searching and viewing playrooms is completely free.\n\nAdding a playroom is also free.\n\nThere are no hidden costs - all features are available to all users at no charge."
+    },
+    "howToChangeLanguage": {
+      "question": "How to change the language?",
+      "answer": "Changing the language is simple:\n\n1. Use the language switcher in the header (top right corner)\n2. Choose between Serbian (Latin) and English\n\nThe site automatically switches all text to the selected language."
+    },
+    "areReviewsReliable": {
+      "question": "Are reviews reliable?",
+      "answer": "The reviews you see on our site come directly from Google Places API. These are authentic reviews that users left on Google Maps.\n\nReviews are automatically fetched and updated every 24 hours, so they're always up to date.\n\nYou can also click on the 'Google Maps Terms' link for more information about the data source."
+    },
+    "needMoreHelp": {
+      "title": "Need more help?",
+      "content": "If you haven't found the answer to your question, feel free to contact us. Our team will be happy to help you.",
+      "link": "Contact us"
+    }
   }
 }
 

@@ -217,6 +217,7 @@
     "careers": "Karijere",
     "about": "O nama",
     "links": "Linkovi",
+    "faq": "FAQ",
     "contact": "Kontakt",
     "email": "info@igraonice.me",
     "phone": "+382 XX XXX-XXX",
@@ -452,6 +453,47 @@
     "accept": "Prihvati",
     "reject": "Odbij",
     "learnMore": "Saznajte više"
+  },
+  "faq": {
+    "title": "Često Postavljana Pitanja",
+    "subtitle": "Pronađite odgovore na najčešća pitanja o našoj platformi",
+    "howToFind": {
+      "question": "Kako pronaći igraonicu?",
+      "answer": "Možete pronaći igraonice na nekoliko načina:\n\n1. Na početnoj stranici koristite filter 'Grad' i odaberite željeni grad\n2. Možete dodatno filtrirati po naselju ako tražite specifičnu lokaciju\n3. Koristite pretragu po nazivu ako znate ime igraonice\n4. Pregledajte mapu za vizuelni prikaz svih igraonica\n\nNakon što odaberete igraonicu, možete vidjeti sve detalje, recenzije, kontakt informacije i radno vrijeme."
+    },
+    "howToAdd": {
+      "question": "Kako dodati moju igraonicu?",
+      "answer": "Dodavanje igraonice je jednostavno i besplatno:\n\n1. Kliknite na 'Dodaj igraonicu' u navigaciji (ili idite na /dodaj-igraonicu)\n2. Ako niste prijavljeni, bićete upućeni na prijavu\n3. Popunite formu sa osnovnim informacijama (naziv, adresa, kontakt)\n4. Upload-ujte slike vaše igraonice\n5. Postavite radno vrijeme i cijene\n6. Pošaljite za odobrenje\n\nNakon što administrator odobri vašu igraonicu, ona će biti vidljiva na sajtu. Proces odobrenja obično traje kratko vrijeme."
+    },
+    "howToSave": {
+      "question": "Kako sačuvati omiljenu igraonicu?",
+      "answer": "Da biste sačuvali omiljenu igraonicu:\n\n1. Prvo se prijavite na svoj nalog (ako već niste)\n2. Otvorite stranicu igraonice koju želite sačuvati\n3. Kliknite na ikonu srca (❤️) na stranici igraonice\n4. Igraonica će biti dodana u vaše omiljene\n\nMožete pristupiti svim omiljenim igraonicama preko 'Omiljene' opcije u korisničkom meniju."
+    },
+    "howToSeeReviews": {
+      "question": "Kako vidjeti recenzije?",
+      "answer": "Da biste vidjeli recenzije:\n\n1. Otvorite stranicu igraonice\n2. Scroll-ujte do sekcije 'Recenzije'\n3. Tamo ćete vidjeti Google recenzije i ocjene\n\nRecenzije se automatski dohvaćaju sa Google Places API-ja i ažuriraju se svakih 24 sata."
+    },
+    "howToContact": {
+      "question": "Kako kontaktirati igraonicu?",
+      "answer": "Da biste kontaktirali igraonicu:\n\n1. Na stranici igraonice pronađite kontakt informacije\n2. Dostupan je telefon i/ili email\n3. Možete koristiti link na Google Maps za navigaciju\n\nSve kontakt informacije su vidljive na stranici svake igraonice."
+    },
+    "isFree": {
+      "question": "Da li je korištenje sajta besplatno?",
+      "answer": "Da, pretraga i pregled igraonica je potpuno besplatno.\n\nDodavanje igraonice je takođe besplatno.\n\nNema skrivenih troškova - sve funkcionalnosti su dostupne svim korisnicima bez naknade."
+    },
+    "howToChangeLanguage": {
+      "question": "Kako promijeniti jezik?",
+      "answer": "Promjena jezika je jednostavna:\n\n1. Koristite jezički prekidač u header-u (gornji desni ugao)\n2. Odaberite između srpskog (latinica) i engleskog jezika\n\nSajt automatski prebacuje sve tekstove na odabrani jezik."
+    },
+    "areReviewsReliable": {
+      "question": "Da li su recenzije pouzdane?",
+      "answer": "Recenzije koje vidite na našem sajtu dolaze direktno sa Google Places API-ja. To su autentične recenzije koje su korisnici ostavili na Google Maps-u.\n\nRecenzije se automatski dohvaćaju i ažuriraju svakih 24 sata, tako da su uvijek ažurne.\n\nTakođe možete kliknuti na link 'Google Maps Terms' za više informacija o izvoru podataka."
+    },
+    "needMoreHelp": {
+      "title": "Trebate još pomoći?",
+      "content": "Ako niste pronašli odgovor na vaše pitanje, slobodno nas kontaktirajte. Naš tim će vam rado pomoći.",
+      "link": "Kontaktirajte nas"
+    }
   }
 }
 
