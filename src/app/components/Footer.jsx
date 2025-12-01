@@ -153,6 +153,15 @@ export default function Footer() {
               <a href="/terms" className="hover:text-gray-900 hover:underline">
                 {t("sitemap.terms")}
               </a>
+              <span className="mx-2">·</span>
+              <a 
+                href="https://developers.google.com/maps/terms" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="hover:text-gray-900 hover:underline"
+              >
+                Google Maps Terms
+              </a>
             </div>
             <div className="text-xs text-gray-400 mt-4 md:mt-0 flex items-center gap-1.5">
               <span>by</span>

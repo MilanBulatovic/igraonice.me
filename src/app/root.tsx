@@ -38,6 +38,7 @@ import type { Route } from './+types/root';
 import { useDevServerHeartbeat } from '../__create/useDevServerHeartbeat';
 import { LanguageProvider } from '../i18n/LanguageContext';
 import { SEO_CONFIG } from '../config/seo';
+import CookieBanner from './components/CookieBanner';
 
 export const links = () => [
   { rel: "canonical", href: SEO_CONFIG.baseUrl },
@@ -477,6 +478,7 @@ export default function App() {
         <LanguageProvider>
           <SessionProvider>
             <Outlet />
+            <CookieBanner />
           </SessionProvider>
         </LanguageProvider>
     //   </StackTheme>

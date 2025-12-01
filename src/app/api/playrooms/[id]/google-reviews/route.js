@@ -169,19 +169,19 @@ async function fetchGoogleReviews(lat, lng, name, address) {
   try {
     // Step 1: Use Nearby Search to find places near coordinates
     // Search for establishments within 100m radius
-    const nearbyUrl = `https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=${lat},${lng}&radius=100&type=establishment&language=sr&key=${apiKey}`;
+    const nearbyUrl = `https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=${lat},${lng}&radius=100&type=establishment&language=sr-Latn&key=${apiKey}`;
     
     const nearbyResponse = await fetch(nearbyUrl);
     const nearbyData = await nearbyResponse.json();
 
     if (nearbyData.status !== 'OK' || !nearbyData.results || nearbyData.results.length === 0) {
-      const nearbyUrl500 = `https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=${lat},${lng}&radius=500&type=establishment&language=sr&key=${apiKey}`;
+      const nearbyUrl500 = `https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=${lat},${lng}&radius=500&type=establishment&language=sr-Latn&key=${apiKey}`;
       const nearbyResponse500 = await fetch(nearbyUrl500);
       const nearbyData500 = await nearbyResponse500.json();
       
       if (nearbyData500.status !== 'OK' || !nearbyData500.results || nearbyData500.results.length === 0) {
         const searchQuery = `${name} ${address}`;
-        const textSearchUrl = `https://maps.googleapis.com/maps/api/place/textsearch/json?query=${encodeURIComponent(searchQuery)}&location=${lat},${lng}&radius=1000&language=sr&key=${apiKey}`;
+        const textSearchUrl = `https://maps.googleapis.com/maps/api/place/textsearch/json?query=${encodeURIComponent(searchQuery)}&location=${lat},${lng}&radius=1000&language=sr-Latn&key=${apiKey}`;
         
         const textResponse = await fetch(textSearchUrl);
         const textData = await textResponse.json();
@@ -221,7 +221,7 @@ async function fetchGoogleReviews(lat, lng, name, address) {
 
     // If no good match, try text search as fallback
     const searchQuery = `${name} ${address}`;
-    const textSearchUrl = `https://maps.googleapis.com/maps/api/place/textsearch/json?query=${encodeURIComponent(searchQuery)}&location=${lat},${lng}&radius=1000&language=sr&key=${apiKey}`;
+    const textSearchUrl = `https://maps.googleapis.com/maps/api/place/textsearch/json?query=${encodeURIComponent(searchQuery)}&location=${lat},${lng}&radius=1000&language=sr-Latn&key=${apiKey}`;
     
     const textResponse = await fetch(textSearchUrl);
     const textData = await textResponse.json();
@@ -327,8 +327,8 @@ async function fetchPlaceReviews(placeId, apiKey) {
     
     // Try New Places API first (supports more reviews)
     try {
-      // Google Places API uses 'sr' for Serbian Latin script
-      const newApiUrl = `https://places.googleapis.com/v1/places/${placeId}?languageCode=sr`;
+      // Google Places API uses 'sr-Latn' for Serbian Latin script
+      const newApiUrl = `https://places.googleapis.com/v1/places/${placeId}?languageCode=sr-Latn`;
       const newApiResponse = await fetch(newApiUrl, {
         method: 'GET',
         headers: {
@@ -373,7 +373,7 @@ async function fetchPlaceReviews(placeId, apiKey) {
       // Fallback to legacy API
     }
     
-    const detailsUrl = `https://maps.googleapis.com/maps/api/place/details/json?place_id=${placeId}&fields=reviews,rating,user_ratings_total,name,opening_hours&language=sr&key=${apiKey}`;
+    const detailsUrl = `https://maps.googleapis.com/maps/api/place/details/json?place_id=${placeId}&fields=reviews,rating,user_ratings_total,name,opening_hours&language=sr-Latn&key=${apiKey}`;
     
     const response = await fetch(detailsUrl);
     const data = await response.json();

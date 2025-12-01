@@ -445,6 +445,13 @@
       "submitFailed": "Neuspješno slanje poruke. Molimo pokušajte ponovo.",
       "somethingWentWrong": "Nešto je pošlo po zlu. Molimo pokušajte ponovo."
     }
+  },
+  "cookies": {
+    "title": "Kolačići (Cookies)",
+    "description": "Koristimo kolačiće kako bismo poboljšali vaše iskustvo na našoj stranici, analizirali kako koristite našu uslugu i personalizirali sadržaj. Klikom na 'Prihvati' pristajete na korištenje kolačića. Možete ih odbiti ili saznati više u našoj Politici privatnosti.",
+    "accept": "Prihvati",
+    "reject": "Odbij",
+    "learnMore": "Saznajte više"
   }
 }
 

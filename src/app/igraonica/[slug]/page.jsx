@@ -2042,9 +2042,20 @@ export default function PlayroomDetailPage({ params }) {
 
             {/* Reviews */}
             <div>
-              <h2 className="text-2xl font-semibold text-gray-900 mb-6">
-                {t("common.labels.reviews")}
-              </h2>
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-2xl font-semibold text-gray-900">
+                  {t("common.labels.reviews")}
+                </h2>
+                <a 
+                  href="https://developers.google.com/maps/terms" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="text-xs text-gray-500 hover:text-gray-700 hover:underline flex items-center gap-1"
+                >
+                  Google Maps Terms
+                  <ExternalLink size={12} />
+                </a>
+              </div>
 
               {(() => {
                 const googleReviews = playroom.googleReviews && playroom.googleReviews.length > 0 ? playroom.googleReviews : [];

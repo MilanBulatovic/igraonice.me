@@ -445,6 +445,13 @@
       "submitFailed": "Failed to send message. Please try again.",
       "somethingWentWrong": "Something went wrong. Please try again."
     }
+  },
+  "cookies": {
+    "title": "Cookies",
+    "description": "We use cookies to improve your experience on our website, analyze how you use our service, and personalize content. By clicking 'Accept', you agree to the use of cookies. You can reject them or learn more in our Privacy Policy.",
+    "accept": "Accept",
+    "reject": "Reject",
+    "learnMore": "Learn more"
   }
 }
 
