@@ -38,6 +38,7 @@ import type { Route } from './+types/root';
 import { useDevServerHeartbeat } from '../__create/useDevServerHeartbeat';
 import { LanguageProvider } from '../i18n/LanguageContext';
 import { SEO_CONFIG } from '../config/seo';
+// @ts-ignore
 import CookieBanner from './components/CookieBanner';
 
 export const links = () => [

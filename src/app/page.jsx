@@ -224,7 +224,7 @@ export default function PlayroomsPage() {
   const [currentOffset, setCurrentOffset] = useState(0);
   const observerTarget = useRef(null);
   const isFetchingRef = useRef(false);
-  const [showBanners, setShowBanners] = useState(false);
+  const [showBanners, setShowBanners] = useState(true);
   const [allPlayroomsForMap, setAllPlayroomsForMap] = useState([]);
   const [isLoadingMapPlayrooms, setIsLoadingMapPlayrooms] = useState(false);
 
@@ -820,13 +820,21 @@ export default function PlayroomsPage() {
       />
 
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-6 py-6">
-        <div className="flex gap-6 justify-center">
-          {/* Left Ad Banner - Only visible on XL screens */}
-          <AdsBanner position="left" showBanners={showBanners} />
+      <main className="relative py-6">
+        <div className="flex gap-4 justify-center items-start">
+          {/* Left Ad Banner - Only visible on XL screens - Outside wrapper */}
+          <div className="hidden xl:block flex-shrink-0 sticky" style={{ marginLeft: '100px', top: '10rem', height: 'fit-content', alignSelf: 'flex-start' }}>
+            <div className="flex flex-col gap-4">
+              {/* Horizontal Banner Below */}
+              <AdsBanner position="left" showBanners={showBanners} format="horizontal" />
+              {/* Vertical Banner */}
+              <AdsBanner position="left" showBanners={showBanners} format="vertical" />
+         
+            </div>
+          </div>
           
-          {/* Main Content Area */}
-          <div className="flex-1">
+          {/* Main Content Area - Inside wrapper */}
+          <div className="flex-1 max-w-7xl mx-auto px-6">
             {viewMode === "grid" ? (
               <GridView
                 playrooms={filteredPlayrooms}
@@ -847,8 +855,15 @@ export default function PlayroomsPage() {
             )}
           </div>
           
-          {/* Right Ad Banner - Only visible on XL screens */}
-          <AdsBanner position="right" showBanners={showBanners} />
+          {/* Right Ad Banner - Only visible on XL screens - Outside wrapper */}
+          <div className="hidden xl:block flex-shrink-0 sticky" style={{ marginRight: '100px', top: '10rem', height: 'fit-content', alignSelf: 'flex-start' }}>
+            <div className="flex flex-col gap-4">
+              {/* Vertical Banner */}
+              <AdsBanner position="right" showBanners={showBanners} format="vertical" />
+              {/* Horizontal Banner Below */}
+
+            </div>
+          </div>
         </div>
       </main>
       <Footer />

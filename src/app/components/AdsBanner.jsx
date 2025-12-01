@@ -3,22 +3,35 @@
 import React from "react";
 
 /**
- * Vertical Ads Banner Component
+ * Ads Banner Component
  * Displays placeholder advertisement banners
  * 
  * @param {string} position - 'left' or 'right' to determine banner position
  * @param {string} className - Additional CSS classes
  * @param {boolean} showBanners - Whether to show the banners (default: true)
+ * @param {string} format - 'vertical' or 'horizontal' to determine banner format (default: 'vertical')
  */
-export default function AdsBanner({ position = "left", className = "", showBanners = true }) {
+export default function AdsBanner({ position = "left", className = "", showBanners = true, format = "vertical" }) {
   // Don't render if showBanners is false
   if (!showBanners) {
     return null;
   }
-  // Placeholder banner dimensions - vertical banner
-  // Standard vertical ad sizes: 160x600 (Wide Skyscraper), 300x600 (Half Page)
-  const bannerWidth = 160; // Standard skyscraper width
-  const bannerHeight = 600; // Standard skyscraper height
+  
+  // Placeholder banner dimensions
+  let bannerWidth, bannerHeight, bannerText;
+  
+  if (format === "horizontal") {
+    // Horizontal banner (16:9 aspect ratio)
+    bannerWidth = 180; // 16:9 width
+    bannerHeight = 180; // 16:9 height (320 * 9 / 16 = 180)
+    bannerText = "Horizontalni banner (16:9)";
+  } else {
+    // Vertical banner
+    bannerWidth = 180; // Standard skyscraper width
+    // Use different height based on position (left = 400px, right = 600px)
+    bannerHeight = position === "left" ? 400 : 600;
+    bannerText = "Vertikalni banner";
+  }
 
   return (
     <aside
@@ -29,7 +42,7 @@ export default function AdsBanner({ position = "left", className = "", showBanne
       <div
         className="bg-gray-100 border-2 border-dashed border-gray-300 rounded-lg flex flex-col items-center justify-center text-center p-4"
         style={{
-          width: `${bannerWidth}px`,
+          width: format === "horizontal" ? "100%" : `${bannerWidth}px`,
           minHeight: `${bannerHeight}px`,
         }}
       >
@@ -42,7 +55,7 @@ export default function AdsBanner({ position = "left", className = "", showBanne
             {bannerWidth} × {bannerHeight}
           </div>
           <div className="text-gray-400 text-xs">
-            Vertikalni banner
+            {bannerText}
           </div>
         </div>
       </div>

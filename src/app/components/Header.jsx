@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useNavigate, useLocation } from "react-router";
-import { Store } from "lucide-react";
+import { Store, User, Heart, Shield, LogOut } from "lucide-react";
 import useUser from "@/utils/useUser";
 import { clearFavoritesCache } from "@/utils/favoritesCache";
 import { logout } from "@/utils/auth";
@@ -189,8 +189,9 @@ export default function Header({ showSearch = false, searchTerm = "", onSearchCh
                               navigate("/dodaj-igraonicu");
                               setShowUserMenu(false);
                             }}
-                            className="w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                            className="w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors flex items-center gap-3"
                           >
+                            <Store size={18} className="text-gray-600" />
                             {t("navigation.host")}
                           </button>
                           <button
@@ -198,8 +199,9 @@ export default function Header({ showSearch = false, searchTerm = "", onSearchCh
                               navigate("/account/profile");
                               setShowUserMenu(false);
                             }}
-                            className="w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                            className="w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors flex items-center gap-3"
                           >
+                            <User size={18} className="text-gray-600" />
                             {t("navigation.profile")}
                           </button>
                           <button
@@ -207,8 +209,9 @@ export default function Header({ showSearch = false, searchTerm = "", onSearchCh
                               navigate("/account/favorites");
                               setShowUserMenu(false);
                             }}
-                            className="w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                            className="w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors flex items-center gap-3"
                           >
+                            <Heart size={18} className="text-gray-600" />
                             {t("navigation.favorites")}
                           </button>
                           {/* Admin Panel - only show if user is admin */}
@@ -218,8 +221,9 @@ export default function Header({ showSearch = false, searchTerm = "", onSearchCh
                                 navigate("/account/admin");
                                 setShowUserMenu(false);
                               }}
-                              className="w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                              className="w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors flex items-center gap-3"
                             >
+                              <Shield size={18} className="text-gray-600" />
                               {t("navigation.admin")}
                             </button>
                           )}
@@ -227,8 +231,9 @@ export default function Header({ showSearch = false, searchTerm = "", onSearchCh
                         <div className="border-t border-gray-200 pt-1">
                           <button
                             onClick={handleSignOut}
-                            className="w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                            className="w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors flex items-center gap-3"
                           >
+                            <LogOut size={18} className="text-gray-600" />
                             {t("navigation.signOut")}
                           </button>
                         </div>
