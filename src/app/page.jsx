@@ -34,8 +34,7 @@ const isMainDomain = () => {
   const hostname = window.location.hostname;
   // Remove www. prefix if present
   const cleanHostname = hostname.replace(/^www\./, '');
-  // Check if it's exactly "igraonice.me" (main domain)
-  // If it contains dots before "igraonice.me", it's a subdomain
+
   const parts = cleanHostname.split('.');
   // Main domain: "igraonice.me" (2 parts)
   // Subdomain: "something.igraonice.me" (3+ parts)
