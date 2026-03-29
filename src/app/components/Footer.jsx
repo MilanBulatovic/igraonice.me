@@ -25,7 +25,7 @@ export default function Footer() {
               />
             </a>
             {/* App Store and Google Play Store Links */}
-            <div>
+            {/* <div>
               <h3 className="font-semibold text-gray-900 mb-2">{t("footer.downloadApp")}</h3>
               <div className="flex flex-row gap-3">
                 <a
@@ -49,13 +49,15 @@ export default function Footer() {
                   aria-label="Get it on Google Play"
                 >
                   <img 
-                    src="/images/android.svg" 
-                    alt="Get it on Google Play" 
-                    className="h-8"
+                    src="/images/playstore.png" 
+                    alt="Get it on Google Play"
+                    width={100}
+
+
                   />
                 </a>
               </div>
-            </div>
+            </div> */}
           </div>
 
           {/* Druga kolona - Linkovi */}

@@ -40,6 +40,7 @@ import { APIProvider, Map, Marker } from "@vis.gl/react-google-maps";
 import { useNavigate } from "react-router";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
+import GoogleMapsAttribution from "../../components/GoogleMapsAttribution.jsx";
 import { PlayroomDetailSkeleton } from "../../components/SkeletonLoader";
 import useFavorites from "@/utils/useFavorites";
 import useUser from "@/utils/useUser";
@@ -113,6 +114,43 @@ function formatGoogleOpeningHoursLine(line) {
     .replace(/Sunday/g, "Nedelja")
     .replace(/Closed/g, "Zatvoreno")
     .replace(/Затворено/gi, "Zatvoreno");
+}
+
+/** Same 24h window as GET /api/playrooms/[id]/google-reviews — skip extra request when DB row is already complete and fresh. */
+const GOOGLE_REVIEWS_CACHE_MS = 24 * 60 * 60 * 1000;
+
+function needsGoogleReviewsApiFetch(playroomRow) {
+  if (!playroomRow?.coordinates_lat || !playroomRow?.coordinates_lng) return false;
+
+  let reviews = playroomRow.google_reviews;
+  if (typeof reviews === "string") {
+    try {
+      reviews = JSON.parse(reviews);
+    } catch {
+      reviews = [];
+    }
+  }
+  if (!Array.isArray(reviews)) reviews = [];
+
+  const hasOpeningHours =
+    playroomRow.google_opening_hours != null &&
+    playroomRow.google_opening_hours !== "";
+
+  const rating = playroomRow.google_reviews_rating;
+  const hasRating = rating != null && String(rating).trim() !== "";
+
+  if (reviews.length === 0) return true;
+  if (!hasOpeningHours) return true;
+  if (!hasRating) return true;
+
+  const times = reviews
+    .map((r) => (r.cached_at ? new Date(r.cached_at).getTime() : 0))
+    .filter((t) => t > 0);
+  if (times.length === 0) return true;
+  const oldest = Math.min(...times);
+  if (Date.now() - oldest >= GOOGLE_REVIEWS_CACHE_MS) return true;
+
+  return false;
 }
 
 function PlayroomMapInner({ playroom, t }) {
@@ -344,36 +382,6 @@ export default function PlayroomDetailPage({ params }) {
   const { user } = useUser();
   const [formattedUpdateTime, setFormattedUpdateTime] = useState(null);
 
-  // Function to fetch Google Reviews
-  const fetchGoogleReviews = async (playroomId) => {
-    try {
-      const response = await apiFetch(`/api/playrooms/${playroomId}/google-reviews`);
-      if (response.ok) {
-        const data = await response.json();
-        if (data.reviews && data.reviews.length > 0) {
-          setPlayroom(prev => ({
-            ...prev,
-            googleReviews: data.reviews,
-            googleReviewsRating: data.rating ? parseFloat(data.rating) : null,
-            googleReviewsTotal: data.totalReviews || data.reviews.length,
-            googleOpeningHours: data.openingHours || prev.googleOpeningHours || null
-          }));
-        } else if (data.rating || data.totalReviews || data.openingHours) {
-          // Even if no reviews, update rating, total, and opening hours if available
-          setPlayroom(prev => ({
-            ...prev,
-            googleReviewsRating: data.rating ? parseFloat(data.rating) : null,
-            googleReviewsTotal: data.totalReviews || 0,
-            googleOpeningHours: data.openingHours || prev.googleOpeningHours || null
-          }));
-        }
-      }
-    } catch (error) {
-      console.error('Error fetching Google reviews:', error);
-      // Silently fail - Google reviews are optional
-    }
-  };
-
   // Get slug from params and clean it (remove trailing dashes)
   const slug = React.useMemo(() => {
     if (!params?.slug) return null;
@@ -443,9 +451,10 @@ export default function PlayroomDetailPage({ params }) {
         
         const data = await playroomResponse.json();
         
-        // Fetch Google Reviews API - backend will decide if cache is valid or needs refresh
+        // Optional second request: only when DB row needs refresh or missing Google fields (see needsGoogleReviewsApiFetch).
+        // GET /api/playrooms/:id already returns google_reviews, opening hours, etc. from the same table.
         let googleReviewsData = null;
-        if (data.coordinates_lat && data.coordinates_lng) {
+        if (needsGoogleReviewsApiFetch(data)) {
           try {
             const googleReviewsResponse = await apiFetch(`/api/playrooms/${matchingPlayroom.id}/google-reviews`);
             if (googleReviewsResponse.ok) {
@@ -2014,9 +2023,7 @@ export default function PlayroomDetailPage({ params }) {
             <div className="lg:hidden pb-8 border-b border-gray-200">
               <h2 className="text-2xl font-semibold text-gray-900 mb-6">
                 Cijena: {playroom.price && playroom.price > 0 ? `${playroom.price}€` : t("common.labels.priceOnRequest")}
-                {playroom.price && playroom.price > 0 && (
-                  <span className="text-lg text-gray-600 font-normal"> {t("common.labels.perHour")}</span>
-                )}
+              
               </h2>
               
               {/* Google Opening Hours - Mobile */}
@@ -2065,13 +2072,20 @@ export default function PlayroomDetailPage({ params }) {
                   {t("common.labels.reviews")}
                 </h2>
                 <a 
-                  href="https://developers.google.com/maps/terms" 
+                  href="https://developers.google.com/maps/documentation/places/web-service/policies" 
                   target="_blank" 
                   rel="noopener noreferrer"
-                  className="text-xs text-gray-500 hover:text-gray-700 hover:underline flex items-center gap-1"
+                  className="text-xs text-gray-500 hover:text-gray-700 flex items-center gap-2 shrink-0"
                 >
-                  Google Maps Terms
-                  <ExternalLink size={12} />
+                  <img
+                    src="/images/g-logo.png"
+                    alt=""
+                    width={124}
+                    height={24}
+                    className="shrink-0 object-contain object-left"
+                    loading="lazy"
+                  />
+                 
                 </a>
               </div>
 
@@ -2238,6 +2252,8 @@ export default function PlayroomDetailPage({ params }) {
                   </>
                   );
                 })()}
+
+              <GoogleMapsAttribution className="mt-6 pt-4 border-t border-gray-100" />
             </div>
           </div>
 
@@ -2249,9 +2265,7 @@ export default function PlayroomDetailPage({ params }) {
                 <span className="text-3xl font-semibold text-gray-900">
                   {playroom.price && playroom.price > 0 ? `€${playroom.price}` : t("common.labels.priceOnRequest")}
                 </span>
-                {playroom.price && playroom.price > 0 && (
-                  <span className="text-lg text-gray-600 font-normal"> {t("common.labels.perHour")}</span>
-                )}
+               
               </div>
 
               {/* Google Opening Hours - Desktop */}
@@ -2406,6 +2420,7 @@ export default function PlayroomDetailPage({ params }) {
           >
             <PlayroomMap playroom={playroom} />
           </div>
+          <GoogleMapsAttribution className="mt-3" />
         </div>
       </div>
 

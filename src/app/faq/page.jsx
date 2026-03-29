@@ -42,6 +42,8 @@ export default function FAQPage() {
     {
       question: t("faq.areReviewsReliable.question"),
       answer: t("faq.areReviewsReliable.answer"),
+      answerLinkLabel: t("faq.areReviewsReliable.answerLinkLabel"),
+      answerLinkUrl: t("faq.areReviewsReliable.answerLinkUrl"),
     },
   ];
 
@@ -85,6 +87,18 @@ export default function FAQPage() {
                     <div className="text-gray-700 leading-relaxed whitespace-pre-line">
                       {faq.answer}
                     </div>
+                    {faq.answerLinkUrl && faq.answerLinkLabel && (
+                      <p className="mt-3 text-gray-700">
+                        <a
+                          href={faq.answerLinkUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[#FF5A5F] hover:text-[#E74C3C] hover:underline font-medium"
+                        >
+                          {faq.answerLinkLabel}
+                        </a>
+                      </p>
+                    )}
                   </div>
                 )}
               </div>

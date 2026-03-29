@@ -89,7 +89,11 @@
     "share": "Share",
     "favorite": "Favorite",
     "openInMaps": "Open in Google Maps",
-    "mapNotAvailable": "Map is not available"
+    "mapNotAvailable": "Map is not available",
+    "googleMapsTerms": "Google Maps terms",
+    "googleAttributionNotice": "The map, reviews, and opening hours may include data from Google LLC (Google Maps, Google Places). © Google LLC.",
+    "googleAttributionPlacesLink": "Places API policies",
+    "googleAttributionPlatformLink": "Google Maps Platform Terms"
   },
   "auth": {
     "signIn": "Sign In",
@@ -197,7 +201,7 @@
     "explorePlayrooms": "Explore Playrooms"
   },
   "footer": {
-    "downloadApp": "Download app:",
+    "downloadApp": "Coming soon on:",
     "support": "Support",
     "helpCenter": "Help Center",
     "safetyInfo": "Safety information",
@@ -487,7 +491,9 @@
     },
     "areReviewsReliable": {
       "question": "Are reviews reliable?",
-      "answer": "The reviews you see on our site come directly from Google Places API. These are authentic reviews that users left on Google Maps.\n\nReviews are automatically fetched and updated every 24 hours, so they're always up to date.\n\nYou can also click on the 'Google Maps Terms' link for more information about the data source."
+      "answer": "The reviews you see on our site come directly from Google Places API. These are authentic reviews that users left on Google Maps.\n\nReviews are automatically fetched and updated every 24 hours, so they're always up to date.\n\nMore about Google’s data usage and Places API terms:",
+      "answerLinkLabel": "Places API policies and requirements (Google)",
+      "answerLinkUrl": "https://developers.google.com/maps/documentation/places/web-service/policies"
     },
     "needMoreHelp": {
       "title": "Need more help?",

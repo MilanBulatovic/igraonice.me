@@ -89,7 +89,11 @@
     "share": "Podeli",
     "favorite": "Omiljeni",
     "openInMaps": "Otvori u Google Maps",
-    "mapNotAvailable": "Mapa nije dostupna"
+    "mapNotAvailable": "Mapa nije dostupna",
+    "googleMapsTerms": "Uslovi Google Maps-a",
+    "googleAttributionNotice": "Mapa, recenzije i radno vrijeme mogu uključivati podatke od Google LLC (Google Maps, Google Places). © Google LLC.",
+    "googleAttributionPlacesLink": "Politike za Places API",
+    "googleAttributionPlatformLink": "Uslovi Google Maps Platforme"
   },
   "auth": {
     "signIn": "Prijavi se",
@@ -197,7 +201,7 @@
     "explorePlayrooms": "Istražite igraonice"
   },
   "footer": {
-    "downloadApp": "Preuzmi aplikaciju:",
+    "downloadApp": "Uskoro dostupno na:",
     "support": "Podrška",
     "helpCenter": "Centar za pomoć",
     "safetyInfo": "Informacije o bezbednosti",
@@ -487,7 +491,9 @@
     },
     "areReviewsReliable": {
       "question": "Da li su recenzije pouzdane?",
-      "answer": "Recenzije koje vidite na našem sajtu dolaze direktno sa Google Places API-ja. To su autentične recenzije koje su korisnici ostavili na Google Maps-u.\n\nRecenzije se automatski dohvaćaju i ažuriraju svakih 24 sata, tako da su uvijek ažurne.\n\nTakođe možete kliknuti na link 'Google Maps Terms' za više informacija o izvoru podataka."
+      "answer": "Recenzije koje vidite na našem sajtu dolaze direktno sa Google Places API-ja. To su autentične recenzije koje su korisnici ostavili na Google Maps-u.\n\nRecenzije se automatski dohvaćaju i ažuriraju svakih 24 sata, tako da su uvijek ažurne.\n\nViše o uslovima korišćenja Google podataka i Places API-ja:",
+      "answerLinkLabel": "Politike i uslovi (Google Places)",
+      "answerLinkUrl": "https://developers.google.com/maps/documentation/places/web-service/policies"
     },
     "needMoreHelp": {
       "title": "Trebate još pomoći?",
