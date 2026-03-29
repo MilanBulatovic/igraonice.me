@@ -1,5 +1,21 @@
 import sql from "../../../utils/sql.js";
 
+/** Server-side Places Web Service needs a key allowed for server (IP / none). Browser-referrer-only keys return REQUEST_DENIED here. */
+function getPlacesApiKey() {
+  const fromProcess =
+    typeof process !== "undefined" && process.env
+      ? process.env.GOOGLE_PLACES_API_KEY ||
+          process.env.VITE_PUBLIC_GOOGLE_MAPS_API_KEY ||
+          process.env.GOOGLE_MAPS_API_KEY
+      : "";
+  if (fromProcess) return fromProcess.trim();
+  return String(
+    import.meta.env?.GOOGLE_PLACES_API_KEY ||
+      import.meta.env?.VITE_PUBLIC_GOOGLE_MAPS_API_KEY ||
+      ""
+  ).trim();
+}
+
 /**
  * GET /api/playrooms/[id]/google-reviews
  * Fetches Google Reviews for a playroom using coordinates and Google Places API
@@ -78,12 +94,47 @@ export async function GET(request, { params }) {
       }
     }
 
+    const apiKey = getPlacesApiKey();
+
+    if (playroom.google_place_id && apiKey) {
+      const fromPlaceId = await fetchPlaceReviews(playroom.google_place_id, apiKey);
+      if (
+        fromPlaceId &&
+        ((fromPlaceId.reviews && fromPlaceId.reviews.length > 0) ||
+          fromPlaceId.rating != null ||
+          (fromPlaceId.totalReviews != null && fromPlaceId.totalReviews > 0))
+      ) {
+        const cachedReviews = (fromPlaceId.reviews || []).map((review) => ({
+          ...review,
+          cached_at: new Date().toISOString(),
+        }));
+        await sql`
+          UPDATE playrooms
+          SET 
+            google_reviews = ${JSON.stringify(cachedReviews)}::jsonb,
+            google_reviews_rating = ${fromPlaceId.rating || null},
+            google_reviews_total = ${fromPlaceId.totalReviews ?? cachedReviews.length},
+            google_place_id = ${playroom.google_place_id},
+            google_opening_hours = ${fromPlaceId.openingHours ? JSON.stringify(fromPlaceId.openingHours) : null}::jsonb
+          WHERE id = ${id}
+        `;
+        return Response.json({
+          reviews: cachedReviews,
+          rating: fromPlaceId.rating || null,
+          totalReviews: fromPlaceId.totalReviews ?? cachedReviews.length,
+          openingHours: fromPlaceId.openingHours || null,
+          cached: false,
+        });
+      }
+    }
+
     if (playroom.coordinates_lat && playroom.coordinates_lng) {
       const googleReviewsData = await fetchGoogleReviews(
         playroom.coordinates_lat,
         playroom.coordinates_lng,
         playroom.name,
-        playroom.address
+        playroom.address,
+        apiKey
       );
 
       if (googleReviewsData?.openingHours) {
@@ -154,12 +205,9 @@ export async function GET(request, { params }) {
  * Fetch Google Reviews using Places API
  * Strategy: Use Nearby Search with coordinates, then Place Details for reviews
  */
-async function fetchGoogleReviews(lat, lng, name, address) {
+async function fetchGoogleReviews(lat, lng, name, address, apiKey) {
   const language = 'sr-Latn'; // Serbian Latin script
   console.log(`[Google Reviews] Starting search for: "${name}" at ${lat}, ${lng}`);
-  
-  // Try server-side API key first (for Places API), fallback to public key
-  const apiKey = import.meta.env.GOOGLE_PLACES_API_KEY || import.meta.env.VITE_PUBLIC_GOOGLE_MAPS_API_KEY;
   
   if (!apiKey) {
     console.warn("[Google Reviews] Google Maps API key not configured");
@@ -167,21 +215,26 @@ async function fetchGoogleReviews(lat, lng, name, address) {
   }
   
   try {
-    // Step 1: Use Nearby Search to find places near coordinates
-    // Search for establishments within 100m radius
-    const nearbyUrl = `https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=${lat},${lng}&radius=100&type=establishment&language=sr-Latn&key=${apiKey}`;
+    // Nearby without type=establishment — playrooms are often point_of_interest / other types, not "establishment"
+    const nearbyUrl = `https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=${lat},${lng}&radius=100&language=${language}&key=${apiKey}`;
     
     const nearbyResponse = await fetch(nearbyUrl);
     const nearbyData = await nearbyResponse.json();
 
     if (nearbyData.status !== 'OK' || !nearbyData.results || nearbyData.results.length === 0) {
-      const nearbyUrl500 = `https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=${lat},${lng}&radius=500&type=establishment&language=sr-Latn&key=${apiKey}`;
+      if (nearbyData.status && nearbyData.status !== 'ZERO_RESULTS') {
+        console.warn("[Google Reviews] nearby 100m:", nearbyData.status, nearbyData.error_message || "");
+      }
+      const nearbyUrl500 = `https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=${lat},${lng}&radius=500&language=${language}&key=${apiKey}`;
       const nearbyResponse500 = await fetch(nearbyUrl500);
       const nearbyData500 = await nearbyResponse500.json();
       
       if (nearbyData500.status !== 'OK' || !nearbyData500.results || nearbyData500.results.length === 0) {
+        if (nearbyData500.status && nearbyData500.status !== 'ZERO_RESULTS') {
+          console.warn("[Google Reviews] nearby 500m:", nearbyData500.status, nearbyData500.error_message || "");
+        }
         const searchQuery = `${name} ${address}`;
-        const textSearchUrl = `https://maps.googleapis.com/maps/api/place/textsearch/json?query=${encodeURIComponent(searchQuery)}&location=${lat},${lng}&radius=1000&language=sr-Latn&key=${apiKey}`;
+        const textSearchUrl = `https://maps.googleapis.com/maps/api/place/textsearch/json?query=${encodeURIComponent(searchQuery)}&location=${lat},${lng}&radius=2000&language=${language}&key=${apiKey}`;
         
         const textResponse = await fetch(textSearchUrl);
         const textData = await textResponse.json();
@@ -192,6 +245,9 @@ async function fetchGoogleReviews(lat, lng, name, address) {
             const reviewsData = await fetchPlaceReviews(bestTextMatch.place_id, apiKey);
             return { ...reviewsData, placeId: bestTextMatch.place_id };
           }
+        }
+        if (textData.status && textData.status !== 'OK' && textData.status !== 'ZERO_RESULTS') {
+          console.warn("[Google Reviews] textsearch:", textData.status, textData.error_message || "");
         }
         
         return { reviews: [], rating: null, totalReviews: 0, placeId: null, openingHours: null };
@@ -221,7 +277,7 @@ async function fetchGoogleReviews(lat, lng, name, address) {
 
     // If no good match, try text search as fallback
     const searchQuery = `${name} ${address}`;
-    const textSearchUrl = `https://maps.googleapis.com/maps/api/place/textsearch/json?query=${encodeURIComponent(searchQuery)}&location=${lat},${lng}&radius=1000&language=sr-Latn&key=${apiKey}`;
+    const textSearchUrl = `https://maps.googleapis.com/maps/api/place/textsearch/json?query=${encodeURIComponent(searchQuery)}&location=${lat},${lng}&radius=2000&language=${language}&key=${apiKey}`;
     
     const textResponse = await fetch(textSearchUrl);
     const textData = await textResponse.json();
@@ -328,7 +384,7 @@ async function fetchPlaceReviews(placeId, apiKey) {
     // Try New Places API first (supports more reviews)
     try {
       // Google Places API uses 'sr-Latn' for Serbian Latin script
-      const newApiUrl = `https://places.googleapis.com/v1/places/${placeId}?languageCode=sr-Latn`;
+      const newApiUrl = `https://places.googleapis.com/v1/places/${encodeURIComponent(placeId)}?languageCode=sr-Latn`;
       const newApiResponse = await fetch(newApiUrl, {
         method: 'GET',
         headers: {

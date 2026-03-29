@@ -1386,10 +1386,10 @@ export default function PlayroomDetailPage({ params }) {
         <div className="w-full" ref={bannerRef}>
           {/* Desktop Grid Layout */}
           <div className="hidden md:block">
-            <div className="grid grid-cols-2 gap-2 rounded-none" style={{ height: "80vh" }}>
+            <div className="grid grid-cols-2 gap-2 md:height-50vh rounded-none" style={{ height: "80vh" }}>
               {/* Left side - Full height main image/video */}
               {playroom.images[0] && (
-                <div className="relative overflow-hidden rounded-lg h-full w-full">
+                <div className="relative overflow-hidden rounded-br-lg h-full w-full">
                   <MediaThumbnail
                     src={playroom.images[0]}
                     alt={`${playroom.name} - Main image`}
@@ -1406,7 +1406,7 @@ export default function PlayroomDetailPage({ params }) {
               {/* Right side - 2x2 grid for 4 smaller images (always 4 squares) */}
               <div className="grid grid-cols-2 gap-2 h-full">
                 {/* Top left - Image 2 */}
-                <div className="relative overflow-hidden rounded-lg" style={{ height: "calc((80vh - 0.5rem) / 2)" }}>
+                <div className="relative overflow-hidden rounded-b-lg" style={{ height: "calc((80vh - 0.5rem) / 2)" }}>
                   {playroom.images[1] ? (
                     <MediaThumbnail
                       src={playroom.images[1]}
@@ -1424,7 +1424,7 @@ export default function PlayroomDetailPage({ params }) {
                 </div>
                 
                 {/* Top right - Image 3 */}
-                <div className="relative overflow-hidden rounded-lg" style={{ height: "calc((80vh - 0.5rem) / 2)" }}>
+                <div className="relative overflow-hidden rounded-bl-lg" style={{ height: "calc((80vh - 0.5rem) / 2)" }}>
                   {playroom.images[2] ? (
                     <MediaThumbnail
                       src={playroom.images[2]}
@@ -1460,7 +1460,7 @@ export default function PlayroomDetailPage({ params }) {
                 </div>
                 
                 {/* Bottom right - Image 5 or "Show all" button */}
-                <div className="relative overflow-hidden rounded-lg" style={{ height: "calc((80vh - 0.5rem) / 2)" }}>
+                <div className="relative overflow-hidden rounded-bl-lg rounded-tl-lg" style={{ height: "calc((80vh - 0.5rem) / 2)" }}>
                   {playroom.images.length > 4 ? (
                     <>
                       {playroom.images[4] ? (

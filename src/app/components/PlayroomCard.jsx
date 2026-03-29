@@ -175,7 +175,7 @@ export default function PlayroomCard({
               e.stopPropagation();
               onFavoriteToggle();
             }}
-            className={`absolute top-3 right-3 p-2 hover:scale-110 transition-transform ${favoriteButtonClassName}`}
+            className={`absolute top-2 right-2 p-2 hover:scale-110 transition-transform ${favoriteButtonClassName}`}
           >
             <Heart
               size={24}
@@ -205,7 +205,7 @@ export default function PlayroomCard({
       </div>
 
       <div className="space-y-1">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between">
           <p className="text-sm font-semibold text-gray-900 truncate pr-2">
             {name}
           </p>

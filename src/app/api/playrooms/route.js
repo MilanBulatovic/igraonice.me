@@ -583,6 +583,7 @@ export async function POST(request) {
       amenities,
       instagramUrl,
       facebookUrl,
+      googlePlaceId,
     } = body;
 
     // Validate required fields
@@ -622,6 +623,10 @@ export async function POST(request) {
 
     // Use coordinates from frontend (already geocoded)
     const finalCoordinates = coordinates;
+    const placeId =
+      typeof googlePlaceId === "string" && googlePlaceId.trim() !== ""
+        ? googlePlaceId.trim()
+        : null;
 
     // Start transaction
     const playroomResult = await sql`
@@ -629,13 +634,15 @@ export async function POST(request) {
         user_id, name, location, address, neighborhood, description,
         age_range, capacity, price, phone,
         coordinates_lat, coordinates_lng, status,
-        instagram_url, facebook_url
+        instagram_url, facebook_url,
+        google_place_id
       )
       VALUES (
         ${userId}, ${name}, ${location}, ${address}, ${neighborhood || null}, ${description},
         ${ageRange}, ${capacity}, ${price || null}, ${phone},
         ${finalCoordinates?.lat || null}, ${finalCoordinates?.lng || null}, 'pending',
-        ${instagramUrl || null}, ${facebookUrl || null}
+        ${instagramUrl || null}, ${facebookUrl || null},
+        ${placeId}
       )
       RETURNING *
     `;

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router";
-import { APIProvider, useMapsLibrary, Map, Marker } from "@vis.gl/react-google-maps";
+import { APIProvider, useMapsLibrary, Map, Marker, useApiIsLoaded } from "@vis.gl/react-google-maps";
 import {
   MapPin,
   Camera,
@@ -56,55 +56,63 @@ export const meta = () => {
 // Google Places Autocomplete Component
 function AddressAutocompleteInner({ value, onChange, placeholder, disabled }) {
   const inputRef = useRef(null);
-  const places = useMapsLibrary('places');
+  const places = useMapsLibrary("places");
   const autocompleteRef = useRef(null);
+  const isApiLoaded = useApiIsLoaded();
 
   useEffect(() => {
-    if (!places || !inputRef.current) return;
+    if (!isApiLoaded || !places || !inputRef.current) return;
 
-    // Cleanup previous autocomplete
-    if (autocompleteRef.current) {
-      // Autocomplete cleanup
+    if (autocompleteRef.current && typeof google !== "undefined" && google.maps?.event) {
+      google.maps.event.clearInstanceListeners(autocompleteRef.current);
     }
 
-    const autocompleteInstance = new places.Autocomplete(inputRef.current, {
-      fields: ['formatted_address', 'geometry'],
-      types: ['address'],
-      componentRestrictions: { country: 'me' }, // Restrict to Montenegro
-    });
+    let listener = null;
+    try {
+      const autocompleteInstance = new places.Autocomplete(inputRef.current, {
+        fields: ["place_id", "formatted_address", "geometry", "name", "vicinity"],
+        componentRestrictions: { country: "me" },
+      });
 
-    const listener = autocompleteInstance.addListener('place_changed', () => {
-      const place = autocompleteInstance.getPlace();
-      if (place.formatted_address && place.geometry?.location) {
-        const address = place.formatted_address;
-        const coordinates = {
-          lat: place.geometry.location.lat(),
-          lng: place.geometry.location.lng(),
-        };
-        // Update input value directly
+      listener = autocompleteInstance.addListener("place_changed", () => {
+        const place = autocompleteInstance.getPlace();
+        const loc = place.geometry?.location;
+        if (!loc) return;
+
+        const address =
+          place.formatted_address ||
+          (place.name && place.vicinity ? `${place.name}, ${place.vicinity}` : null) ||
+          place.name ||
+          null;
+        if (!address) return;
+
+        const coordinates = { lat: loc.lat(), lng: loc.lng() };
+        const placeId = place.place_id || null;
+
         if (inputRef.current) {
           inputRef.current.value = address;
         }
-        // Call onChange to update form state
-        onChange(address, coordinates);
-      }
-    });
+        onChange(address, coordinates, placeId);
+      });
 
-    autocompleteRef.current = autocompleteInstance;
+      autocompleteRef.current = autocompleteInstance;
+    } catch (error) {
+      console.error("[Places Autocomplete]", error);
+    }
 
     return () => {
-      if (autocompleteRef.current && listener) {
-        // Listener cleanup is handled by Google Maps
+      if (autocompleteRef.current && listener && typeof google !== "undefined" && google.maps?.event) {
+        google.maps.event.removeListener(listener);
+        google.maps.event.clearInstanceListeners(autocompleteRef.current);
       }
     };
-  }, [places, onChange]);
+  }, [isApiLoaded, places, onChange]);
 
   return (
     <input
       ref={inputRef}
       type="text"
-      value={value}
-      onChange={(e) => onChange(e.target.value, null)}
+      defaultValue={value || ""}
       placeholder={placeholder}
       className="w-full rounded-[0.4rem] border border-gray-300 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
       required
@@ -203,7 +211,7 @@ function AddressAutocomplete({ value, onChange, placeholder, disabled }) {
       <input
         type="text"
         value={value || ''}
-        onChange={(e) => onChange?.(e.target.value)}
+        onChange={(e) => onChange?.(e.target.value, null, null)}
         placeholder={placeholder}
         disabled={disabled}
         className="w-full px-4 py-2 border border-gray-300 rounded-md"
@@ -212,7 +220,7 @@ function AddressAutocomplete({ value, onChange, placeholder, disabled }) {
   }
   
   return (
-    <APIProvider apiKey={apiKey}>
+    <APIProvider apiKey={apiKey} libraries={["places"]}>
       <AddressAutocompleteInner
         value={value}
         onChange={onChange}
@@ -245,6 +253,7 @@ export default function HostPage() {
   });
 
   const [selectedCoordinates, setSelectedCoordinates] = useState({ lat: null, lng: null });
+  const [selectedGooglePlaceId, setSelectedGooglePlaceId] = useState(null);
   const addressInputRef = useRef(null);
 
   const [selectedAmenities, setSelectedAmenities] = useState([]);
@@ -555,6 +564,7 @@ export default function HostPage() {
             lat: selectedCoordinates.lat,
             lng: selectedCoordinates.lng,
           },
+          googlePlaceId: selectedGooglePlaceId || null,
           images: uploadedImageUrls,
           amenities: amenityNames, // Send amenity names instead of IDs
           instagramUrl: formData.instagramUrl || null,
@@ -706,13 +716,14 @@ export default function HostPage() {
                 </label>
                 <AddressAutocomplete
                   value={formData.address}
-                  onChange={(address, coordinates) => {
+                  onChange={(address, coordinates, placeId) => {
                     setFormData(prev => ({ ...prev, address }));
-                    if (coordinates) {
+                    if (coordinates?.lat != null && coordinates?.lng != null) {
                       setSelectedCoordinates(coordinates);
+                      setSelectedGooglePlaceId(placeId || null);
                     } else {
-                      // Clear coordinates if address is cleared
                       setSelectedCoordinates({ lat: null, lng: null });
+                      setSelectedGooglePlaceId(null);
                     }
                   }}
                   placeholder={t("host.placeholders.address")}

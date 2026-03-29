@@ -19,7 +19,7 @@ export default function GridView({
 
   return (
     <>
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4 lg:gap-6">
         {isLoadingPlayrooms ? (
           // Show skeleton loaders while loading/filtering
           Array.from({ length: 8 }).map((_, index) => (
