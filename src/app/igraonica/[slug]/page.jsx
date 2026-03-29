@@ -91,6 +91,30 @@ const isVideoUrl = (url) => {
          /resource_type=video/.test(url);
 };
 
+/** Places API (New): weekdayDescriptions; legacy opening_hours: weekday_text */
+function getGoogleOpeningWeekdayLines(openingHours) {
+  if (!openingHours || typeof openingHours !== "object") return [];
+  const fromNew = openingHours.weekdayDescriptions;
+  if (Array.isArray(fromNew) && fromNew.length > 0) return fromNew;
+  const fromLegacy = openingHours.weekday_text;
+  if (Array.isArray(fromLegacy) && fromLegacy.length > 0) return fromLegacy;
+  return [];
+}
+
+function formatGoogleOpeningHoursLine(line) {
+  if (typeof line !== "string") return String(line);
+  return line
+    .replace(/Monday/g, "Ponedeljak")
+    .replace(/Tuesday/g, "Utorak")
+    .replace(/Wednesday/g, "Sreda")
+    .replace(/Thursday/g, "Četvrtak")
+    .replace(/Friday/g, "Petak")
+    .replace(/Saturday/g, "Subota")
+    .replace(/Sunday/g, "Nedelja")
+    .replace(/Closed/g, "Zatvoreno")
+    .replace(/Затворено/gi, "Zatvoreno");
+}
+
 function PlayroomMapInner({ playroom, t }) {
   const [mapCoordinates, setMapCoordinates] = useState(null);
 
@@ -1989,35 +2013,29 @@ export default function PlayroomDetailPage({ params }) {
             {/* Price - Mobile Only */}
             <div className="lg:hidden pb-8 border-b border-gray-200">
               <h2 className="text-2xl font-semibold text-gray-900 mb-6">
-                Cijena: {playroom.price && playroom.price > 0 ? `€${playroom.price}` : t("common.labels.priceOnRequest")}
+                Cijena: {playroom.price && playroom.price > 0 ? `${playroom.price}€` : t("common.labels.priceOnRequest")}
                 {playroom.price && playroom.price > 0 && (
                   <span className="text-lg text-gray-600 font-normal"> {t("common.labels.perHour")}</span>
                 )}
               </h2>
               
               {/* Google Opening Hours - Mobile */}
-              {playroom.googleOpeningHours?.weekdayDescriptions && playroom.googleOpeningHours.weekdayDescriptions.length > 0 && (
-                <div className="mt-4">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-3">
-                    {t("common.labels.workingHours")}
-                  </h3>
-                  <div className="space-y-1 text-sm text-gray-700">
-                    {playroom.googleOpeningHours.weekdayDescriptions.map((day, index) => {
-                      // Translate day names from English to Serbian
-                      const translatedDay = day
-                        .replace(/Monday/g, 'Ponedeljak')
-                        .replace(/Tuesday/g, 'Utorak')
-                        .replace(/Wednesday/g, 'Sreda')
-                        .replace(/Thursday/g, 'Četvrtak')
-                        .replace(/Friday/g, 'Petak')
-                        .replace(/Saturday/g, 'Subota')
-                        .replace(/Sunday/g, 'Nedelja')
-                        .replace(/Closed/g, 'Zatvoreno');
-                      return <div key={index}>{translatedDay}</div>;
-                    })}
+              {(() => {
+                const weekdayLines = getGoogleOpeningWeekdayLines(playroom.googleOpeningHours);
+                if (weekdayLines.length === 0) return null;
+                return (
+                  <div className="mt-4">
+                    <h3 className="text-lg font-semibold text-gray-900 mb-3">
+                      {t("common.labels.workingHours")}
+                    </h3>
+                    <div className="space-y-1 text-sm text-gray-700">
+                      {weekdayLines.map((day, index) => (
+                        <div key={index}>{formatGoogleOpeningHoursLine(day)}</div>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              )}
+                );
+              })()}
             </div>
 
             {/* Amenities */}
@@ -2237,28 +2255,22 @@ export default function PlayroomDetailPage({ params }) {
               </div>
 
               {/* Google Opening Hours - Desktop */}
-              {playroom.googleOpeningHours?.weekdayDescriptions && playroom.googleOpeningHours.weekdayDescriptions.length > 0 && (
-                <div className="border-t border-gray-200 pt-6 mb-6">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-3">
-                    {t("common.labels.workingHours")}
-                  </h3>
-                  <div className="space-y-1 text-sm text-gray-700">
-                    {playroom.googleOpeningHours.weekdayDescriptions.map((day, index) => {
-                      // Translate day names from English to Serbian
-                      const translatedDay = day
-                        .replace(/Monday/g, 'Ponedeljak')
-                        .replace(/Tuesday/g, 'Utorak')
-                        .replace(/Wednesday/g, 'Sreda')
-                        .replace(/Thursday/g, 'Četvrtak')
-                        .replace(/Friday/g, 'Petak')
-                        .replace(/Saturday/g, 'Subota')
-                        .replace(/Sunday/g, 'Nedelja')
-                        .replace(/Closed/g, 'Zatvoreno');
-                      return <div key={index}>{translatedDay}</div>;
-                    })}
+              {(() => {
+                const weekdayLines = getGoogleOpeningWeekdayLines(playroom.googleOpeningHours);
+                if (weekdayLines.length === 0) return null;
+                return (
+                  <div className="border-t border-gray-200 pt-6 mb-6">
+                    <h3 className="text-lg font-semibold text-gray-900 mb-3">
+                      {t("common.labels.workingHours")}
+                    </h3>
+                    <div className="space-y-1 text-sm text-gray-700">
+                      {weekdayLines.map((day, index) => (
+                        <div key={index}>{formatGoogleOpeningHoursLine(day)}</div>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              )}
+                );
+              })()}
 
 
               {/* Contact Buttons - Desktop Only */}

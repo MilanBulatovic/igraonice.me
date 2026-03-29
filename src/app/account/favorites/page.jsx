@@ -127,7 +127,7 @@ export default function FavoritesPage() {
                 {t("favorites.subtitle")}
               </p>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
               {Array.from({ length: 8 }).map((_, index) => (
                 <PlayroomCardSkeleton key={`skeleton-${index}`} />
               ))}
@@ -167,7 +167,7 @@ export default function FavoritesPage() {
           </div>
 
           {isLoading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
               {Array.from({ length: 8 }).map((_, index) => (
                 <PlayroomCardSkeleton key={`skeleton-${index}`} />
               ))}
@@ -189,7 +189,7 @@ export default function FavoritesPage() {
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-3 md:gap-4 lg:gap-6">
               {favorites.map((favorite) => {
                 // Parse images - could be JSON string or array
                 let images = [];

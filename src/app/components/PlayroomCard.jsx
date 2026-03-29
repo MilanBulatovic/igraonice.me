@@ -232,11 +232,9 @@ export default function PlayroomCard({
 
         <div className="pt-1">
           <span className="text-sm font-semibold text-gray-900">
-            {price && price > 0 ? `€${price}` : t("common.labels.priceOnRequest")}
+            {price && price > 0 ? `${price}€` : t("common.labels.priceOnRequest")}
           </span>
-          {price && price > 0 && (
-            <span className="text-sm text-gray-600"> {t("common.labels.perHour")}</span>
-          )}
+         
         </div>
       </div>
     </div>
