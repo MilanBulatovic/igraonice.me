@@ -41,6 +41,7 @@ const customLogger = {
 };
 
 export default defineConfig({
+  assetsInclude: ['**/*.lottie'],
   // Keep them available via import.meta.env.VITE_PUBLIC_* or NEXT_PUBLIC_*
   envPrefix: ['VITE_PUBLIC_', 'NEXT_PUBLIC_'],
   customLogger: process.env.NODE_ENV === 'production' ? customLogger : undefined,

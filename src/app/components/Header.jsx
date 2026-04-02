@@ -9,6 +9,7 @@ import { logout } from "@/utils/auth";
 import { clearUserData } from "@/utils/userStorage";
 import { useTranslation } from "@/i18n/useTranslation";
 import LanguageSwitcher from "./LanguageSwitcher";
+import LottieHover from "./LottieHover.jsx";
 import { getCitiesWithAll, getNeighborhoodsWithAll } from "@/config/locations";
 
 export default function Header({ showSearch = false, searchTerm = "", onSearchChange = () => {}, selectedCity = "all", onCityChange = () => {}, selectedNeighborhood = "all", onNeighborhoodChange = () => {} }) {
@@ -70,13 +71,15 @@ export default function Header({ showSearch = false, searchTerm = "", onSearchCh
           <div className="flex items-center">
             <a
               href="/"
-              className="hover:opacity-80 transition-opacity"
+              className="flex items-center"
             >
-              <img 
-                src="/images/logo1.svg" 
-                alt="igraonice.me logo" 
-                className="h-[1.5rem] md:h-[2rem] w-auto"
-              />
+              <LottieHover>
+                <img
+                  src="/images/logo1.svg"
+                  alt="igraonice.me logo"
+                  className="h-[1.5rem] md:h-[2rem] w-auto"
+                />
+              </LottieHover>
             </a>
           </div>
 
