@@ -1,259 +1,164 @@
 "use client";
 
-import * as React from 'react';
-import useUser from './useUser';
-import { showSuccessToast, showErrorToast } from './toast.jsx';
-import { getFavoritesCache, setFavoritesCache, clearFavoritesCache } from './favoritesCache';
-import { authFetch } from './fetch';
+import { useCallback, useEffect, useRef, useState } from "react";
+import useUser from "./useUser";
+import { showSuccessToast, showErrorToast } from "./toast.jsx";
+import { getFavoritesCache, setFavoritesCache, clearFavoritesCache } from "./favoritesCache";
+import { authFetch } from "./fetch";
+import { normalizeFavoritePlayroomId } from "./favoritePlayroomId.js";
+
+function playroomIdFromRow(row) {
+  return normalizeFavoritePlayroomId(row?.playroom_id ?? row?.playroom_id_full);
+}
 
 /**
- * Custom hook for managing favorites
- * Efficiently manages favorite state with API integration and localStorage caching
- * 
- * Strategy:
- * 1. Load from cache immediately for instant UI
- * 2. Fetch from API in background to sync (silent, no loading state)
- * 3. Update cache on every successful API response
- * 4. Optimistic updates on toggle with cache sync
+ * Jedan izvor istine za ID-jeve omiljenih: Set<number>, keš, GET /api/favorites.
+ * toggleFavorite čita prethodno stanje preko ref-a (izbegava Strict Mode / batch greške).
  */
 export default function useFavorites() {
   const { user } = useUser();
-  const [favorites, setFavorites] = React.useState(new Set());
-  const [isLoading, setIsLoading] = React.useState(false);
-  const [isInitialized, setIsInitialized] = React.useState(false);
-  
-  // Track if we're currently fetching to prevent duplicate calls
-  const isFetchingRef = React.useRef(false);
-  const hasFetchedRef = React.useRef(false);
-  const currentUserIdRef = React.useRef(null);
+  const [favorites, setFavorites] = useState(() => new Set());
+  const favoritesRef = useRef(favorites);
 
-  // Fetch favorites from API (silent sync in background if cache exists)
-  const fetchFavorites = React.useCallback(async (forceRefresh = false, showLoading = false) => {
-    if (!user) {
-      setFavorites(new Set());
-      clearFavoritesCache();
-      setIsInitialized(true);
-      hasFetchedRef.current = false;
-      currentUserIdRef.current = null;
-      return;
-    }
+  useEffect(() => {
+    favoritesRef.current = favorites;
+  }, [favorites]);
 
-    // Ensure we have a token before making API call
-    const token = typeof window !== 'undefined' ? localStorage.getItem('playbnb_auth_token') : null;
+  const syncFromServer = useCallback(async () => {
+    const userId = user?.id;
+    if (!userId) return;
+
+    const token = typeof window !== "undefined" ? localStorage.getItem("playbnb_auth_token") : null;
     if (!token) {
       setFavorites(new Set());
-      clearFavoritesCache();
-      setIsInitialized(true);
       return;
-    }
-
-    // Prevent duplicate fetches
-    if (isFetchingRef.current && !forceRefresh) {
-      return;
-    }
-
-    // Reset fetch tracking if user changed
-    if (currentUserIdRef.current !== user.id) {
-      hasFetchedRef.current = false;
-      currentUserIdRef.current = user.id;
-    }
-
-    // If we already fetched for this user and not forcing refresh, skip
-    if (hasFetchedRef.current && !forceRefresh) {
-      return;
-    }
-
-    isFetchingRef.current = true;
-    
-    if (showLoading) {
-      setIsLoading(true);
     }
 
     try {
-      const response = await authFetch('/api/favorites');
-      
-      if (!response.ok) {
-        if (response.status === 401) {
-          // Not authenticated, clear favorites and cache
-          setFavorites(new Set());
-          clearFavoritesCache(user.id);
-          setIsInitialized(true);
-          hasFetchedRef.current = true;
-          return;
+      const res = await authFetch("/api/favorites");
+      if (res.status === 401) {
+        setFavorites(new Set());
+        clearFavoritesCache(userId);
+        return;
+      }
+      if (!res.ok) throw new Error("Failed to fetch favorites");
+
+      const data = await res.json();
+      const next = new Set();
+      for (const row of data.favorites || []) {
+        const id = playroomIdFromRow(row);
+        if (Number.isFinite(id) && id > 0) next.add(id);
+      }
+      setFavorites(next);
+      setFavoritesCache(userId, next);
+      favoritesRef.current = next;
+    } catch (e) {
+      console.error("useFavorites sync:", e);
+      const cached = getFavoritesCache(userId);
+      if (cached) {
+        const normalized = new Set();
+        for (const x of cached) {
+          const id = normalizeFavoritePlayroomId(x);
+          if (Number.isFinite(id) && id > 0) normalized.add(id);
         }
-        throw new Error('Failed to fetch favorites');
+        setFavorites(normalized);
+        favoritesRef.current = normalized;
       }
-
-      const data = await response.json();
-      const favoriteIds = new Set(data.favorites.map(f => f.playroom_id));
-      setFavorites(favoriteIds);
-      
-      // Save to cache
-      setFavoritesCache(user.id, favoriteIds);
-      hasFetchedRef.current = true;
-    } catch (error) {
-      console.error('Error fetching favorites:', error);
-      // Don't show error toast on initial silent load
-      if (showLoading || isInitialized) {
-        showErrorToast('Failed to load favorites');
-      }
-      // If we have cache, keep using it (don't overwrite with empty set)
-      const cachedFavorites = getFavoritesCache(user.id);
-      if (cachedFavorites) {
-        // Only use cache if current favorites is empty (initial state)
-        setFavorites(prev => prev.size === 0 ? cachedFavorites : prev);
-      }
-    } finally {
-      setIsLoading(false);
-      setIsInitialized(true);
-      isFetchingRef.current = false;
     }
-  }, [user?.id, isInitialized]);
+  }, [user?.id]);
 
-  // Initialize favorites on mount and when user changes
-  // Only fetch if we're not on the favorites page (which has its own fetch)
-  React.useEffect(() => {
-    if (!user) {
-      // Clear favorites and cache when user logs out
+  useEffect(() => {
+    if (!user?.id) {
       setFavorites(new Set());
+      favoritesRef.current = new Set();
       clearFavoritesCache();
-      setIsInitialized(false);
-      hasFetchedRef.current = false;
-      currentUserIdRef.current = null;
       return;
     }
 
-    // Skip fetch if we're on favorites page (it has its own fetch)
-    if (typeof window !== 'undefined' && window.location.pathname === '/account/favorites') {
-      // Just load from cache for toggle functionality
-      const cachedFavorites = getFavoritesCache(user.id);
-      if (cachedFavorites) {
-        setFavorites(cachedFavorites);
-        setIsInitialized(true);
+    const cached = getFavoritesCache(user.id);
+    if (cached) {
+      const normalized = new Set();
+      for (const x of cached) {
+        const id = normalizeFavoritePlayroomId(x);
+        if (Number.isFinite(id) && id > 0) normalized.add(id);
       }
-      return;
-    }
-
-    // Reset tracking if user changed
-    if (currentUserIdRef.current !== user.id) {
-      hasFetchedRef.current = false;
-      currentUserIdRef.current = user.id;
-    }
-
-    // Ensure we have a token before fetching
-    const token = typeof window !== 'undefined' ? localStorage.getItem('playbnb_auth_token') : null;
-    if (!token) {
-      setIsInitialized(true);
-      return;
-    }
-
-    // Load from cache immediately for instant UI
-    const cachedFavorites = getFavoritesCache(user.id);
-    if (cachedFavorites) {
-      setFavorites(cachedFavorites);
-      setIsInitialized(true);
-      
-      // Fetch from API in background to sync (silent, no loading state)
-      if (!hasFetchedRef.current) {
-        fetchFavorites(false, false);
-      }
+      setFavorites(normalized);
+      favoritesRef.current = normalized;
     } else {
-      // No cache, fetch from API with loading state
-      if (!hasFetchedRef.current) {
-        fetchFavorites(false, true);
-      }
-    }
-  }, [user?.id, fetchFavorites]);
-
-  // Toggle favorite - optimistic update with API sync
-  const toggleFavorite = React.useCallback(async (playroomId) => {
-    if (!user) {
-      showErrorToast('Please sign in to add favorites');
-      return;
+      setFavorites(new Set());
+      favoritesRef.current = new Set();
     }
 
-    const isFavorite = favorites.has(playroomId);
-    const playroomIdNum = typeof playroomId === 'string' ? parseInt(playroomId) : playroomId;
+    void syncFromServer();
+  }, [user?.id, syncFromServer]);
 
-    // Optimistic update
-    setFavorites(prev => {
-      const newFavorites = new Set(prev);
-      if (isFavorite) {
-        newFavorites.delete(playroomIdNum);
-      } else {
-        newFavorites.add(playroomIdNum);
+  const toggleFavorite = useCallback(
+    /** @returns {Promise<boolean>} */
+    async (playroomId) => {
+      const userId = user?.id;
+      if (!userId) {
+        showErrorToast("Please sign in to add favorites");
+        return false;
       }
-      
-      // Update cache immediately
-      setFavoritesCache(user.id, newFavorites);
-      
-      return newFavorites;
-    });
 
-    try {
-      if (isFavorite) {
-        // Remove favorite
-        const response = await authFetch(`/api/favorites?playroomId=${playroomIdNum}`, {
-          method: 'DELETE',
-        });
-
-        if (!response.ok) {
-          throw new Error('Failed to remove favorite');
-        }
-
-        showSuccessToast('Removed from favorites');
-      } else {
-        // Add favorite
-        const response = await authFetch('/api/favorites', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ playroomId: playroomIdNum }),
-        });
-
-        if (!response.ok) {
-          const errorData = await response.json();
-          throw new Error(errorData.error || 'Failed to add favorite');
-        }
-
-        showSuccessToast('Added to favorites');
+      const id = normalizeFavoritePlayroomId(playroomId);
+      if (!Number.isFinite(id) || id <= 0) {
+        showErrorToast("Invalid playroom");
+        return false;
       }
-    } catch (error) {
-      console.error('Error toggling favorite:', error);
-      
-      // Revert optimistic update
-      setFavorites(prev => {
-        const newFavorites = new Set(prev);
-        if (isFavorite) {
-          newFavorites.add(playroomIdNum);
+
+      const wasFavorite = favoritesRef.current.has(id);
+
+      const next = new Set(favoritesRef.current);
+      if (wasFavorite) next.delete(id);
+      else next.add(id);
+      favoritesRef.current = next;
+      setFavorites(next);
+      setFavoritesCache(userId, next);
+
+      try {
+        if (wasFavorite) {
+          const res = await authFetch(`/api/favorites?playroomId=${id}`, { method: "DELETE" });
+          if (!res.ok) throw new Error("Failed to remove favorite");
+          showSuccessToast("Removed from favorites");
         } else {
-          newFavorites.delete(playroomIdNum);
+          const res = await authFetch("/api/favorites", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ playroomId: id }),
+          });
+          if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            throw new Error(err.error || "Failed to add favorite");
+          }
+          showSuccessToast("Added to favorites");
         }
-        
-        // Update cache with reverted state
-        setFavoritesCache(user.id, newFavorites);
-        
-        return newFavorites;
-      });
+        return true;
+      } catch (err) {
+        console.error("toggleFavorite:", err);
+        const reverted = new Set(favoritesRef.current);
+        if (wasFavorite) reverted.add(id);
+        else reverted.delete(id);
+        favoritesRef.current = reverted;
+        setFavorites(reverted);
+        setFavoritesCache(userId, reverted);
+        showErrorToast(err.message || "Failed to update favorite");
+        return false;
+      }
+    },
+    [user?.id]
+  );
 
-      showErrorToast(error.message || 'Failed to update favorite');
-    }
-  }, [user, favorites]);
-
-  // Check if a playroom is favorited
-  const isFavorite = React.useCallback((playroomId) => {
-    const playroomIdNum = typeof playroomId === 'string' ? parseInt(playroomId) : playroomId;
-    return favorites.has(playroomIdNum);
+  const isFavorite = useCallback((playroomId) => {
+    const id = normalizeFavoritePlayroomId(playroomId);
+    if (!Number.isFinite(id) || id <= 0) return false;
+    return favorites.has(id);
   }, [favorites]);
 
   return {
     favorites,
     isFavorite,
     toggleFavorite,
-    isLoading,
-    isInitialized,
-    refetch: (forceRefresh = false) => fetchFavorites(forceRefresh, true),
+    refetch: () => syncFromServer(),
   };
 }
-

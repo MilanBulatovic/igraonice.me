@@ -88,6 +88,8 @@
     "contactHost": "Contact Host",
     "share": "Share",
     "favorite": "Favorite",
+    "addToFavorites": "Add to favorites",
+    "removeFromFavorites": "Remove from favorites",
     "openInMaps": "Open in Google Maps",
     "mapNotAvailable": "Map is not available",
     "googleMapsTerms": "Google Maps terms",

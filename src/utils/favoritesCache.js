@@ -25,8 +25,8 @@ export function getFavoritesCache(userId) {
 
     const parsed = JSON.parse(cacheData);
     
-    // Check if cache is for current user
-    if (parsed.userId !== userId) {
+    // Isti korisnik bez obzira na string vs number (npr. JWT sub vs DB id)
+    if (String(parsed.userId) !== String(userId)) {
       return null;
     }
 
@@ -67,7 +67,7 @@ export function setFavoritesCache(userId, favorites) {
     const favoritesArray = Array.from(favorites || []);
 
     const cacheData = {
-      userId,
+      userId: String(userId),
       favorites: favoritesArray,
       timestamp: Date.now(),
       version: CACHE_VERSION,
@@ -94,7 +94,7 @@ export function clearFavoritesCache(userId = null) {
       const cacheData = localStorage.getItem(CACHE_KEY);
       if (cacheData) {
         const parsed = JSON.parse(cacheData);
-        if (parsed.userId === userId) {
+        if (String(parsed.userId) === String(userId)) {
           localStorage.removeItem(CACHE_KEY);
         }
       }

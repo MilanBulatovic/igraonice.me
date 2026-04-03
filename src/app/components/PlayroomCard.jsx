@@ -1,9 +1,12 @@
 "use client";
 
 import React from "react";
-import { MapPin, Star, Heart, Play } from "lucide-react";
+import { MapPin, Star, Play } from "lucide-react";
 import { useTranslation } from "@/i18n/useTranslation";
 import { getOptimizedImageUrl } from "@/utils/imageOptimization";
+import { LOTTIE } from "@/lottie";
+import LottieInteractive from "./LottieInteractive.jsx";
+
 
 // Helper function to detect if URL is a video
 const isVideoUrl = (url) => {
@@ -170,18 +173,16 @@ export default function PlayroomCard({
           )}
         </div>
         {onFavoriteToggle && (
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onFavoriteToggle();
-            }}
+          <LottieInteractive
+            mode="burst"
+            src={LOTTIE.favorites}
+            isFavorite={isFavorite}
+            onFavoriteToggle={onFavoriteToggle}
             className={`absolute top-2 right-2 p-2 hover:scale-110 transition-transform ${favoriteButtonClassName}`}
-          >
-            <Heart
-              size={24}
-              className={`${isFavorite ? "fill-red-500 text-red-500" : "fill-white/70 text-white stroke-2"} drop-shadow-sm`}
-            />
-          </button>
+            ariaLabel={
+              isFavorite ? t("playroom.removeFromFavorites") : t("playroom.addToFavorites")
+            }
+          />
         )}
         {/* Live Crowd Status Indicator - Simple colored circle */}
         {playroom.live_crowd && playroom.live_crowd.status && playroom.live_crowd.status !== 'unknown' && (

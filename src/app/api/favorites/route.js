@@ -292,31 +292,28 @@ export async function DELETE(request) {
     }
 
     // Delete favorite
+    const pid = parseInt(String(playroomId), 10);
+    if (Number.isNaN(pid) || pid <= 0) {
+      return Response.json({ error: "Invalid playroom ID" }, { status: 400 });
+    }
+
     const result = await sql`
       DELETE FROM favorites
-      WHERE user_id = ${userId} AND playroom_id = ${parseInt(playroomId)}
+      WHERE user_id = ${userId} AND playroom_id = ${pid}
       RETURNING *
     `;
 
+    // Idempotentno: već uklonjeno = i dalje uspeh (klijent može ponoviti zahtev)
     if (result.length === 0) {
       return Response.json(
-        { error: "Favorite not found" },
-        { 
-          status: 404,
-          headers: { 'Content-Type': 'application/json' }
-        }
+        { success: true, message: "Already removed", removed: false },
+        { status: 200, headers: { "Content-Type": "application/json" } }
       );
     }
 
     return Response.json(
-      { 
-        success: true,
-        message: "Removed from favorites"
-      },
-      { 
-        status: 200,
-        headers: { 'Content-Type': 'application/json' }
-      }
+      { success: true, message: "Removed from favorites", removed: true },
+      { status: 200, headers: { "Content-Type": "application/json" } }
     );
   } catch (error) {
     console.error("Error removing favorite:", error);

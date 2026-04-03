@@ -9,7 +9,8 @@ import { logout } from "@/utils/auth";
 import { clearUserData } from "@/utils/userStorage";
 import { useTranslation } from "@/i18n/useTranslation";
 import LanguageSwitcher from "./LanguageSwitcher";
-import LottieHover from "./LottieHover.jsx";
+import { LOTTIE } from "@/lottie";
+import LottieInteractive from "./LottieInteractive.jsx";
 import { getCitiesWithAll, getNeighborhoodsWithAll } from "@/config/locations";
 
 export default function Header({ showSearch = false, searchTerm = "", onSearchChange = () => {}, selectedCity = "all", onCityChange = () => {}, selectedNeighborhood = "all", onNeighborhoodChange = () => {} }) {
@@ -73,13 +74,13 @@ export default function Header({ showSearch = false, searchTerm = "", onSearchCh
               href="/"
               className="flex items-center"
             >
-              <LottieHover>
+              <LottieInteractive mode="hover" src={LOTTIE.logo}>
                 <img
                   src="/images/logo1.svg"
                   alt="igraonice.me logo"
                   className="h-[1.5rem] md:h-[2rem] w-auto"
                 />
-              </LottieHover>
+              </LottieInteractive>
             </a>
           </div>
 

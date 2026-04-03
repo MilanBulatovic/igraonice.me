@@ -88,6 +88,8 @@
     "contactHost": "Kontaktiraj domaćina",
     "share": "Podeli",
     "favorite": "Omiljeni",
+    "addToFavorites": "Dodaj u omiljene",
+    "removeFromFavorites": "Ukloni iz omiljenih",
     "openInMaps": "Otvori u Google Maps",
     "mapNotAvailable": "Mapa nije dostupna",
     "googleMapsTerms": "Uslovi Google Maps-a",
