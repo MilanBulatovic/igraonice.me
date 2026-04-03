@@ -2,7 +2,8 @@
 // Zameni putanje ispod ako želiš druge fajlove (uvek `?url` za .lottie / .json).
 
 // import logoLottieUrl from "./Jiggling Giraffe.lottie?url";
-import logoLottieUrl from "./Sample Animation.json?url";
+// import logoLottieUrl from "./Sample Animation.json?url";
+import logoLottieUrl from "./Cat Crying emojiSticker animation.lottie?url";
 import favoritesLottieUrl from "./Tiktok Heart.lottie?url";
 
 /**
