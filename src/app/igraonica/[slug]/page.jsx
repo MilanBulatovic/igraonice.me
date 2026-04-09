@@ -2210,7 +2210,7 @@ export default function PlayroomDetailPage({ params }) {
                                   rel="noopener noreferrer"
                                   className="inline-flex items-center gap-2 px-4 py-2 bg-[#FF5A5F] text-white rounded-[100px] font-medium hover:bg-[#E74C3C] transition-colors shadow-md hover:shadow-lg"
                                 >
-                                  <span>Pogledajte sve recenzije</span>
+                                  <span>{t("playroom.viewAllReviews")}</span>
                                   <ExternalLink size={18} />
                                 </a>
                               );

@@ -95,7 +95,8 @@
     "googleMapsTerms": "Google Maps terms",
     "googleAttributionNotice": "The map, reviews, and opening hours may include data from Google LLC (Google Maps, Google Places). © Google LLC.",
     "googleAttributionPlacesLink": "Places API policies",
-    "googleAttributionPlatformLink": "Google Maps Platform Terms"
+    "googleAttributionPlatformLink": "Google Maps Platform Terms",
+    "viewAllReviews": "All reviews on Google"
   },
   "auth": {
     "signIn": "Sign In",

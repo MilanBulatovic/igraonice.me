@@ -95,7 +95,8 @@
     "googleMapsTerms": "Uslovi Google Maps-a",
     "googleAttributionNotice": "Mapa, recenzije i radno vrijeme mogu uključivati podatke od Google LLC (Google Maps, Google Places). © Google LLC.",
     "googleAttributionPlacesLink": "Politike za Places API",
-    "googleAttributionPlatformLink": "Uslovi Google Maps Platforme"
+    "googleAttributionPlatformLink": "Uslovi Google Maps Platforme",
+    "viewAllReviews": "Recenzije na Google"
   },
   "auth": {
     "signIn": "Prijavi se",
