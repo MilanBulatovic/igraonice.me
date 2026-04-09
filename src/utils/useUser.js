@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { getCurrentUser, isAuthenticated, getAuthToken } from './auth';
+import { getCurrentUser, isAuthenticated, getAuthToken, isTokenExpired } from './auth';
 import { removeAuthToken } from './auth';
 import { getUserData, saveUserData, clearUserData } from './userStorage';
 
@@ -33,10 +33,11 @@ const useUser = () => {
       try {
         const token = getAuthToken();
         
-        if (!token) {
+        if (!token || isTokenExpired(token)) {
           // No token - user is logged out
           setUser(null);
           clearUserData();
+          removeAuthToken();
           hasLoadedRef.current = true;
           setLoading(false);
           return;
@@ -72,9 +73,7 @@ const useUser = () => {
     const handleUserUpdate = () => {
       // Reload from localStorage (which was updated by the component that triggered the event)
       const updatedUser = getUserData();
-      if (updatedUser) {
-        setUser(updatedUser);
-      }
+      setUser(updatedUser || null);
     };
 
     const handleLoginSuccess = () => {

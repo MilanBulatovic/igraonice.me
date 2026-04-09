@@ -1900,14 +1900,14 @@ export default function PlayroomDetailPage({ params }) {
           {/* Live Crowd Controls - Only for owner */}
           {isOwner && (
             <div className="mt-3 space-y-2">
-              <h3 className="text-sm font-medium text-gray-700">Ažuriraj status posjete</h3>
+              <h3 className="text-sm font-medium text-gray-700">{t("playroom.updateLiveCrowdStatus")}</h3>
               <div className="flex flex-wrap gap-2">
                 {['green', 'yellow', 'red', 'unknown'].map((status) => {
                   const statusConfig = {
-                    green: { label: 'Nema gužve', color: 'bg-green-600 hover:bg-green-700', emoji: '🟢' },
-                    yellow: { label: 'Umjerena', color: 'bg-yellow-600 hover:bg-yellow-700', emoji: '🟡' },
-                    red: { label: 'Velika gužva', color: 'bg-red-600 hover:bg-red-700', emoji: '🔴' },
-                    unknown: { label: 'Bez statusa', color: 'bg-gray-600 hover:bg-gray-700', emoji: '⚪' },
+                    green: { label: t("playroom.noCrowd"), color: 'bg-green-600 hover:bg-green-700', emoji: '🟢' },
+                    yellow: { label: t("playroom.moderateCrowd"), color: 'bg-yellow-600 hover:bg-yellow-700', emoji: '🟡' },
+                    red: { label: t("playroom.largeCrowd"), color: 'bg-red-600 hover:bg-red-700', emoji: '🔴' },
+                    unknown: { label: t("playroom.noStatus"), color: 'bg-gray-600 hover:bg-gray-700', emoji: '⚪' },
                   };
                   const config = statusConfig[status];
                   const isActive = playroom.liveCrowd?.status === status;
@@ -1946,7 +1946,7 @@ export default function PlayroomDetailPage({ params }) {
                   playroom.status === 'rejected' ? 'bg-red-100 text-red-800' :
                   'bg-yellow-100 text-yellow-800'
                 }`}>
-                  Status: {playroom.status === 'approved' ? 'Odobren' : playroom.status === 'rejected' ? 'Odbijen' : 'Na čekanju'}
+              {t("playroom.status")}: {playroom.status === 'approved' ? t("playroom.approved") : playroom.status === 'rejected' ? t("playroom.rejected") : t("playroom.pending")}
                 </span>
               </div>
               

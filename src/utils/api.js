@@ -3,7 +3,8 @@
  * Automatically adds Authorization header to all API requests
  */
 
-import { getAuthToken } from './auth';
+import { getAuthToken, removeAuthToken } from './auth';
+import { clearUserData } from './userStorage';
 
 /**
  * Global fetch wrapper that automatically adds Authorization header
@@ -37,7 +38,16 @@ export async function apiFetch(input, init = {}) {
   };
   
   // Call native fetch
-  return fetch(input, options);
+  const response = await fetch(input, options);
+
+  // If token is stale/invalid, clear local auth state so UI stops treating user as logged in.
+  if (response.status === 401 && token && typeof window !== 'undefined') {
+    removeAuthToken();
+    clearUserData();
+    window.dispatchEvent(new CustomEvent('user:updated'));
+  }
+
+  return response;
 }
 
 /**

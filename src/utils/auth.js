@@ -14,6 +14,32 @@ export function getAuthToken() {
 }
 
 /**
+ * Best-effort JWT expiration check.
+ * Returns true when token is missing, malformed, or expired.
+ *
+ * @param {string|null} token
+ * @returns {boolean}
+ */
+export function isTokenExpired(token = getAuthToken()) {
+  if (!token || typeof token !== 'string') return true;
+
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return true;
+
+    const payloadRaw = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const payloadJson = atob(payloadRaw);
+    const payload = JSON.parse(payloadJson);
+    const exp = Number(payload?.exp);
+
+    if (!Number.isFinite(exp)) return true;
+    return Date.now() >= exp * 1000;
+  } catch {
+    return true;
+  }
+}
+
+/**
  * Save JWT token to localStorage
  * @param {string} token - JWT token
  */
@@ -131,7 +157,7 @@ export function logout() {
  */
 export function getCurrentUser() {
   const token = getAuthToken();
-  if (!token) {
+  if (!token || isTokenExpired(token)) {
     return null;
   }
   
@@ -144,7 +170,8 @@ export function getCurrentUser() {
  * @returns {boolean} True if token exists
  */
 export function isAuthenticated() {
-  return !!getAuthToken();
+  const token = getAuthToken();
+  return !!token && !isTokenExpired(token);
 }
 
 /**
@@ -153,7 +180,7 @@ export function isAuthenticated() {
  */
 export function getAuthHeader() {
   const token = getAuthToken();
-  if (!token) {
+  if (!token || isTokenExpired(token)) {
     return null;
   }
   return `Bearer ${token}`;
@@ -171,6 +198,7 @@ const auth = {
   logout,
   getCurrentUser,
   isAuthenticated,
+  isTokenExpired,
   getAuthHeader,
 };
 

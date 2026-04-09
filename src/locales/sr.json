@@ -96,7 +96,12 @@
     "googleAttributionNotice": "Mapa, recenzije i radno vrijeme mogu uključivati podatke od Google LLC (Google Maps, Google Places). © Google LLC.",
     "googleAttributionPlacesLink": "Politike za Places API",
     "googleAttributionPlatformLink": "Uslovi Google Maps Platforme",
-    "viewAllReviews": "Recenzije na Google"
+    "viewAllReviews": "Recenzije na Google",
+    "updateLiveCrowdStatus": "Ažuriraj status posjete",
+    "noCrowd": "Nema gužve",
+    "moderateCrowd": "Umjerena gužva",
+    "largeCrowd": "Velika gužva",
+    "noStatus": "Bez statusa"
   },
   "auth": {
     "signIn": "Prijavi se",
