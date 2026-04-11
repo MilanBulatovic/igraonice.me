@@ -160,7 +160,7 @@ function LocationMap({ coordinates, address }) {
     }
     return (
       <div className="w-full h-64 bg-gray-100 rounded-[0.4rem] flex items-center justify-center border border-gray-300">
-        <p className="text-gray-500 text-sm">Izaberite adresu da vidite lokaciju na mapi</p>
+        <p className="text-gray-500 text-sm">{t("playroom.selectAddressToSeeLocationOnMap")}</p>
       </div>
     );
   }

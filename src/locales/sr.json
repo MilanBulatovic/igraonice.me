@@ -101,7 +101,8 @@
     "noCrowd": "Nema gužve",
     "moderateCrowd": "Umjerena gužva",
     "largeCrowd": "Velika gužva",
-    "noStatus": "Bez statusa"
+    "noStatus": "Bez statusa",
+    "selectAddressToSeeLocationOnMap": "Izaberite adresu da vidite lokaciju na mapi"
   },
   "auth": {
     "signIn": "Prijavi se",
@@ -407,7 +408,7 @@
     "legal": "Pravni dokumenti",
     "support": "Podrška",
     "privacy": "Politika privatnosti",
-    "terms": "Uslovi korišćenja",
+    "terms": "Uslovi korištenja",
     "sitemap": "Mapa sajta"
   },
   "about": {

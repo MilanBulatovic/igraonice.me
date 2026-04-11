@@ -101,7 +101,8 @@
     "noCrowd": "No crowd",
     "moderateCrowd": "Moderate crowd",
     "largeCrowd": "Large crowd",
-    "noStatus": "No status"
+    "noStatus": "No status",
+    "selectAddressToSeeLocationOnMap": "Select address to see location on map"
   },
   "auth": {
     "signIn": "Sign In",
