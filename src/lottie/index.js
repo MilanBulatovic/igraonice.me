@@ -5,7 +5,7 @@
 import logoLottieUrl from "./skatergirl.lottie?url";
 // import logoLottieUrl from "./Cat Crying emojiSticker animation.lottie?url";
 import favoritesLottieUrl from "./Tiktok Heart.lottie?url";
-import shopOpenLottieUrl from "./store.lottie?url";
+import shopOpenLottieUrl from "./Store.lottie?url";
 
 /**
  * - `logo` → header hover (`LottieInteractive mode="hover" src={LOTTIE.logo}`)
