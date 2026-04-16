@@ -21,6 +21,8 @@ import AdsBanner from "./components/AdsBanner";
 import { getCitiesWithAll, getNeighborhoodsWithAll, neighborhoodsByCity } from "@/config/locations";
 import GridView from "./components/GridView";
 import MapView from "./components/MapView";
+import LottieInteractive from "./components/LottieInteractive.jsx";
+import { LOTTIE } from "@/lottie";
 
 // Helper to check if production
 const isProduction = () => {
@@ -226,6 +228,8 @@ export default function PlayroomsPage() {
   const [showBanners, setShowBanners] = useState(false);
   const [allPlayroomsForMap, setAllPlayroomsForMap] = useState([]);
   const [isLoadingMapPlayrooms, setIsLoadingMapPlayrooms] = useState(false);
+  /** Total rows matching current filters (from API), not just loaded page size */
+  const [playroomsTotal, setPlayroomsTotal] = useState(null);
 
   // Test skeleton loader - remove this in production
   // Set to true to see skeleton loaders
@@ -344,6 +348,10 @@ export default function PlayroomsPage() {
         limit: ITEMS_PER_PAGE.toString(),
         offset: offset.toString(),
       });
+      // Ask server for total count only on the first page (same filters)
+      if (offset === 0 && !append) {
+        queryParams.set('includeTotal', 'true');
+      }
       
       if (selectedCity && selectedCity !== 'all') {
         queryParams.append('location', selectedCity);
@@ -374,13 +382,21 @@ export default function PlayroomsPage() {
         throw new Error('API did not return JSON');
       }
       
-      const data = await response.json();
+      const payload = await response.json();
       
-      // Handle case where API returns error object instead of array
-      if (!Array.isArray(data)) {
-        console.error('[Playrooms] API did not return an array:', data);
-        if (data.error) {
-          throw new Error(data.error);
+      let data;
+      let totalFromApi = null;
+      if (Array.isArray(payload)) {
+        data = payload;
+      } else if (payload && Array.isArray(payload.data)) {
+        data = payload.data;
+        if (payload.total != null) {
+          totalFromApi = Number(payload.total);
+        }
+      } else {
+        console.error('[Playrooms] Unexpected API shape:', payload);
+        if (payload?.error) {
+          throw new Error(payload.error);
         }
         throw new Error('Invalid response format from API');
       }
@@ -405,6 +421,7 @@ export default function PlayroomsPage() {
         setCurrentOffset(offset + ITEMS_PER_PAGE);
       } else {
         setPlayrooms(transformedPlayrooms);
+        setPlayroomsTotal(totalFromApi != null && !Number.isNaN(totalFromApi) ? totalFromApi : null);
         setCurrentOffset(ITEMS_PER_PAGE);
         setHasMore(data.length === ITEMS_PER_PAGE);
       }
@@ -412,6 +429,7 @@ export default function PlayroomsPage() {
       console.error('Error fetching playrooms:', error);
       if (!append) {
         setPlayrooms([]);
+        setPlayroomsTotal(null);
       }
     } finally {
       setIsLoadingPlayrooms(false);
@@ -426,6 +444,7 @@ export default function PlayroomsPage() {
     setHasMore(true);
     // Reset playrooms state before fetching and show loading
     setPlayrooms([]);
+    setPlayroomsTotal(null);
     setIsLoadingPlayrooms(true); // Show skeleton immediately when filters change
     
     // Debounce search to avoid too many API calls
@@ -662,14 +681,31 @@ export default function PlayroomsPage() {
       )}
 
       {/* Filter Bar */}
-      <div className="sticky top-16 md:top-16 z-40 bg-white border-b border-gray-200">
+      <div className="sticky top-[calc(4rem+10px)] z-40 bg-white border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-6 py-4">
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center space-x-4 lg:space-x-8 flex-1 min-w-0">
-              <div className="flex items-center space-x-2 text-sm text-gray-600">
-                <span className="font-medium">
-                  {filteredPlayrooms.length} {t("playroom.title")}
-                </span>
+              <div className="relative flex min-w-[88px] flex-1 items-center text-sm text-gray-600">
+                <div className="absolute -left-5 top-1 z-10 flex -translate-y-1/2">
+                  <div className="relative inline-flex">
+                    <LottieInteractive mode="once" src={LOTTIE.shopOpen} />
+                    <span
+                      role="status"
+                      aria-label={
+                        playroomsTotal != null
+                          ? `${playroomsTotal} ${t("playroom.title")}`
+                          : t("playroom.title")
+                      }
+                      className="absolute -right-1 -top-1 flex min-h-[22px] min-w-[22px] -translate-x-[5px] translate-y-[10px] items-center justify-center rounded-full bg-[#FF5A5F] px-1 text-[11px] font-bold tabular-nums leading-none text-white shadow-sm ring-2 ring-white"
+                    >
+                      {playroomsTotal != null
+                        ? playroomsTotal
+                        : isLoadingPlayrooms
+                          ? "…"
+                          : filteredPlayrooms.length}
+                    </span>
+                  </div>
+                </div>
               </div>
 
               {/* Desktop Filters - same design as Header */}

@@ -3,8 +3,15 @@
 import React, { useState } from "react";
 import { MessageCircle, X } from "lucide-react";
 
+/** Isključeno dok god nije eksplicitno uključeno env-om (ne briši komponentu). */
+const CHATBOT_ENABLED =
+  import.meta.env.VITE_PUBLIC_CHATBOT_ENABLED === "true" ||
+  import.meta.env.NEXT_PUBLIC_CHATBOT_ENABLED === "true";
+
 export default function ChatbotWidget() {
   const [isChatbotOpen, setIsChatbotOpen] = useState(false);
+
+  if (!CHATBOT_ENABLED) return null;
 
   const chatbotId = import.meta.env.NEXT_PUBLIC_CHATBOT_ID || import.meta.env.VITE_PUBLIC_CHATBOT_ID || 'GJDpWED_S5rTtAV6TKvuy';
 

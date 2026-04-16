@@ -9,6 +9,7 @@ export async function GET(request) {
     const neighborhood = searchParams.get("neighborhood"); // Neighborhood filter
     const search = searchParams.get("search"); // Search term for name, address, location
     const hasCoordinates = searchParams.get("hasCoordinates") === "true"; // Filter for playrooms with coordinates
+    const includeTotal = searchParams.get("includeTotal") === "true"; // Return { data, total } instead of a bare array
     const limit = parseInt(searchParams.get("limit") || "50");
     const offset = parseInt(searchParams.get("offset") || "0");
 
@@ -28,6 +29,7 @@ export async function GET(request) {
     // Build WHERE conditions - create complete query for each case
     // We need to handle all combinations: location, neighborhood, search
     let query;
+    let countQuery;
     
     // Use CTE to apply LIMIT before GROUP BY to ensure correct pagination
     // Case 1: location + neighborhood + search
@@ -77,6 +79,21 @@ export async function GET(request) {
           GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.instagram_url, p.facebook_url, p.google_reviews, p.google_reviews_rating, p.google_reviews_total, p.google_place_id, p.google_opening_hours, p.live_crowd, u.name, u.email
           ORDER BY p.created_at DESC
         `;
+        if (includeTotal) {
+          countQuery = sql`
+            SELECT COUNT(*)::int AS total
+            FROM playrooms p
+            WHERE p.status = ANY(${statuses}) 
+              AND (p.location = ${location} OR p.location = ${location + ', Montenegro'} OR p.location LIKE ${location + ',%'})
+              AND TRIM(p.neighborhood) ILIKE TRIM(${neighborhood})
+              AND (
+                p.name ILIKE ${searchTerm} OR 
+                p.address ILIKE ${searchTerm} OR 
+                p.location ILIKE ${searchTerm}
+              )
+              AND p.coordinates_lat IS NOT NULL AND p.coordinates_lng IS NOT NULL
+          `;
+        }
       } else {
         query = sql`
           WITH paginated_playrooms AS (
@@ -120,6 +137,20 @@ export async function GET(request) {
           GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.instagram_url, p.facebook_url, p.google_reviews, p.google_reviews_rating, p.google_reviews_total, p.google_place_id, p.google_opening_hours, p.live_crowd, u.name, u.email
           ORDER BY p.created_at DESC
         `;
+        if (includeTotal) {
+          countQuery = sql`
+            SELECT COUNT(*)::int AS total
+            FROM playrooms p
+            WHERE p.status = ANY(${statuses}) 
+              AND (p.location = ${location} OR p.location = ${location + ', Montenegro'} OR p.location LIKE ${location + ',%'})
+              AND TRIM(p.neighborhood) ILIKE TRIM(${neighborhood})
+              AND (
+                p.name ILIKE ${searchTerm} OR 
+                p.address ILIKE ${searchTerm} OR 
+                p.location ILIKE ${searchTerm}
+              )
+          `;
+        }
       }
     } 
     // Case 2: location + neighborhood (no search)
@@ -164,6 +195,16 @@ export async function GET(request) {
           GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.instagram_url, p.facebook_url, p.google_reviews, p.google_reviews_rating, p.google_reviews_total, p.google_place_id, p.google_opening_hours, p.live_crowd, u.name, u.email
           ORDER BY p.created_at DESC
         `;
+        if (includeTotal) {
+          countQuery = sql`
+            SELECT COUNT(*)::int AS total
+            FROM playrooms p
+            WHERE p.status = ANY(${statuses}) 
+              AND (p.location = ${location} OR p.location = ${location + ', Montenegro'} OR p.location LIKE ${location + ',%'})
+              AND TRIM(p.neighborhood) ILIKE TRIM(${neighborhood})
+              AND p.coordinates_lat IS NOT NULL AND p.coordinates_lng IS NOT NULL
+          `;
+        }
       } else {
         query = sql`
           WITH paginated_playrooms AS (
@@ -202,6 +243,15 @@ export async function GET(request) {
           GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.instagram_url, p.facebook_url, p.google_reviews, p.google_reviews_rating, p.google_reviews_total, p.google_place_id, p.google_opening_hours, p.live_crowd, u.name, u.email
           ORDER BY p.created_at DESC
         `;
+        if (includeTotal) {
+          countQuery = sql`
+            SELECT COUNT(*)::int AS total
+            FROM playrooms p
+            WHERE p.status = ANY(${statuses}) 
+              AND (p.location = ${location} OR p.location = ${location + ', Montenegro'} OR p.location LIKE ${location + ',%'})
+              AND TRIM(p.neighborhood) ILIKE TRIM(${neighborhood})
+          `;
+        }
       }
     }
     // Case 3: location + search (no neighborhood)
@@ -251,6 +301,20 @@ export async function GET(request) {
           GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.instagram_url, p.facebook_url, p.google_reviews, p.google_reviews_rating, p.google_reviews_total, p.google_place_id, p.google_opening_hours, p.live_crowd, u.name, u.email
           ORDER BY p.created_at DESC
         `;
+        if (includeTotal) {
+          countQuery = sql`
+            SELECT COUNT(*)::int AS total
+            FROM playrooms p
+            WHERE p.status = ANY(${statuses}) 
+              AND (p.location = ${location} OR p.location = ${location + ', Montenegro'} OR p.location LIKE ${location + ',%'})
+              AND (
+                p.name ILIKE ${searchTerm} OR 
+                p.address ILIKE ${searchTerm} OR 
+                p.location ILIKE ${searchTerm}
+              )
+              AND p.coordinates_lat IS NOT NULL AND p.coordinates_lng IS NOT NULL
+          `;
+        }
       } else {
         query = sql`
           WITH paginated_playrooms AS (
@@ -293,6 +357,19 @@ export async function GET(request) {
           GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.instagram_url, p.facebook_url, p.google_reviews, p.google_reviews_rating, p.google_reviews_total, p.google_place_id, p.google_opening_hours, p.live_crowd, u.name, u.email
           ORDER BY p.created_at DESC
         `;
+        if (includeTotal) {
+          countQuery = sql`
+            SELECT COUNT(*)::int AS total
+            FROM playrooms p
+            WHERE p.status = ANY(${statuses}) 
+              AND (p.location = ${location} OR p.location = ${location + ', Montenegro'} OR p.location LIKE ${location + ',%'})
+              AND (
+                p.name ILIKE ${searchTerm} OR 
+                p.address ILIKE ${searchTerm} OR 
+                p.location ILIKE ${searchTerm}
+              )
+          `;
+        }
       }
     } else if (location && location !== "all") {
       // Only location filter
@@ -334,6 +411,15 @@ export async function GET(request) {
           GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.instagram_url, p.facebook_url, p.google_reviews, p.google_reviews_rating, p.google_reviews_total, p.google_place_id, p.google_opening_hours, p.live_crowd, u.name, u.email
           ORDER BY p.created_at DESC
         `;
+        if (includeTotal) {
+          countQuery = sql`
+            SELECT COUNT(*)::int AS total
+            FROM playrooms p
+            WHERE p.status = ANY(${statuses}) 
+              AND (p.location = ${location} OR p.location = ${location + ', Montenegro'} OR p.location LIKE ${location + ',%'})
+              AND p.coordinates_lat IS NOT NULL AND p.coordinates_lng IS NOT NULL
+          `;
+        }
       } else {
         query = sql`
           WITH paginated_playrooms AS (
@@ -371,6 +457,14 @@ export async function GET(request) {
           GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.instagram_url, p.facebook_url, p.google_reviews, p.google_reviews_rating, p.google_reviews_total, p.google_place_id, p.google_opening_hours, p.live_crowd, u.name, u.email
           ORDER BY p.created_at DESC
         `;
+        if (includeTotal) {
+          countQuery = sql`
+            SELECT COUNT(*)::int AS total
+            FROM playrooms p
+            WHERE p.status = ANY(${statuses}) 
+              AND (p.location = ${location} OR p.location = ${location + ', Montenegro'} OR p.location LIKE ${location + ',%'})
+          `;
+        }
       }
     } else if (search && search.trim()) {
       // Only search filter
@@ -417,6 +511,19 @@ export async function GET(request) {
           GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.instagram_url, p.facebook_url, p.google_reviews, p.google_reviews_rating, p.google_reviews_total, p.google_place_id, p.google_opening_hours, p.live_crowd, u.name, u.email
           ORDER BY p.created_at DESC
         `;
+        if (includeTotal) {
+          countQuery = sql`
+            SELECT COUNT(*)::int AS total
+            FROM playrooms p
+            WHERE p.status = ANY(${statuses})
+              AND (
+                p.name ILIKE ${searchTerm} OR 
+                p.address ILIKE ${searchTerm} OR 
+                p.location ILIKE ${searchTerm}
+              )
+              AND p.coordinates_lat IS NOT NULL AND p.coordinates_lng IS NOT NULL
+          `;
+        }
       } else {
         query = sql`
           WITH paginated_playrooms AS (
@@ -458,6 +565,18 @@ export async function GET(request) {
           GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.instagram_url, p.facebook_url, p.google_reviews, p.google_reviews_rating, p.google_reviews_total, p.google_place_id, p.google_opening_hours, p.live_crowd, u.name, u.email
           ORDER BY p.created_at DESC
         `;
+        if (includeTotal) {
+          countQuery = sql`
+            SELECT COUNT(*)::int AS total
+            FROM playrooms p
+            WHERE p.status = ANY(${statuses})
+              AND (
+                p.name ILIKE ${searchTerm} OR 
+                p.address ILIKE ${searchTerm} OR 
+                p.location ILIKE ${searchTerm}
+              )
+          `;
+        }
       }
     } else {
       // No filters - only status
@@ -498,6 +617,14 @@ export async function GET(request) {
           GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.instagram_url, p.facebook_url, p.google_reviews, p.google_reviews_rating, p.google_reviews_total, p.google_place_id, p.google_opening_hours, p.live_crowd, u.name, u.email
           ORDER BY p.created_at DESC
         `;
+        if (includeTotal) {
+          countQuery = sql`
+            SELECT COUNT(*)::int AS total
+            FROM playrooms p
+            WHERE p.status = ANY(${statuses})
+              AND p.coordinates_lat IS NOT NULL AND p.coordinates_lng IS NOT NULL
+          `;
+        }
       } else {
         query = sql`
           WITH paginated_playrooms AS (
@@ -534,17 +661,32 @@ export async function GET(request) {
           GROUP BY p.id, p.name, p.location, p.address, p.neighborhood, p.description, p.age_range, p.capacity, p.price, p.phone, p.coordinates_lat, p.coordinates_lng, p.rating, p.reviews_count, p.status, p.user_id, p.created_at, p.updated_at, p.instagram_url, p.facebook_url, p.google_reviews, p.google_reviews_rating, p.google_reviews_total, p.google_place_id, p.google_opening_hours, p.live_crowd, u.name, u.email
           ORDER BY p.created_at DESC
         `;
+        if (includeTotal) {
+          countQuery = sql`
+            SELECT COUNT(*)::int AS total
+            FROM playrooms p
+            WHERE p.status = ANY(${statuses})
+          `;
+        }
       }
     }
 
-    const result = await query;
+    const [result, countRows] = await Promise.all([
+      query,
+      includeTotal && countQuery ? countQuery : Promise.resolve(null),
+    ]);
     
     // Add slug to each playroom
     const resultWithSlugs = result.map(playroom => ({
       ...playroom,
       slug: generateSlug(playroom.name)
     }));
-    
+
+    if (includeTotal) {
+      const total = Number(countRows?.[0]?.total ?? 0);
+      return Response.json({ data: resultWithSlugs, total });
+    }
+
     return Response.json(resultWithSlugs);
   } catch (error) {
     console.error("Error fetching playrooms:", error);

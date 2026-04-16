@@ -1765,32 +1765,44 @@ export default function PlayroomDetailPage({ params }) {
                 </button>
           </div>
 
-          <div className="flex items-center space-x-1 text-sm mb-2">
-                {(() => {
-                  // Use Google Reviews rating and total if available, otherwise use placeholder
+          {(() => {
                   const googleRating = playroom.googleReviewsRating != null ? Number(playroom.googleReviewsRating) : null;
                   const googleTotalReviews = playroom.googleReviewsTotal != null ? Number(playroom.googleReviewsTotal) : null;
                   const rating = googleRating || parseFloat(playroom.rating) || 0;
                   const totalReviews = googleTotalReviews || playroom.reviews || 0;
-                  
-                  // Render stars based on rating
+
+                  let googleMapsUrl;
+                  if (playroom.googlePlaceId) {
+                    googleMapsUrl = `https://www.google.com/maps/place/?q=place_id:${encodeURIComponent(playroom.googlePlaceId)}`;
+                  } else {
+                    const searchQuery = playroom.address
+                      ? playroom.address
+                      : playroom.name && playroom.location
+                      ? `${playroom.name}, ${playroom.location}`
+                      : playroom.coordinates && playroom.coordinates.lat && playroom.coordinates.lng
+                      ? `${playroom.coordinates.lat},${playroom.coordinates.lng}`
+                      : playroom.name || playroom.location || "";
+                    googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(searchQuery)}`;
+                  }
+
+                  const locationLine =
+                    playroom.location?.replace(/, Montenegro$/, "").trim() || playroom.location;
+
                   const renderStars = (ratingValue) => {
                     const stars = [];
                     const fullStars = Math.floor(ratingValue);
                     const remainder = ratingValue % 1;
-                    
+
                     for (let i = 0; i < 5; i++) {
                       if (i < fullStars) {
-                        // Full star
                         stars.push(
                           <Star key={i} size={14} className="text-yellow-400 fill-yellow-400" />
                         );
                       } else if (i === fullStars && remainder > 0) {
-                        // Half star
                         stars.push(
                           <div key={i} className="relative inline-block">
                             <Star size={14} className="text-gray-300 fill-gray-300" />
-                            <div 
+                            <div
                               className="absolute top-0 left-0 overflow-hidden"
                               style={{ width: `${remainder * 100}%` }}
                             >
@@ -1799,7 +1811,6 @@ export default function PlayroomDetailPage({ params }) {
                           </div>
                         );
                       } else {
-                        // Empty star
                         stars.push(
                           <Star key={i} size={14} className="text-gray-300 fill-gray-300" />
                         );
@@ -1807,62 +1818,70 @@ export default function PlayroomDetailPage({ params }) {
                     }
                     return stars;
                   };
-                  
+
                   return (
                     <>
-                      <div className="flex items-center space-x-0.5">
-                        {rating > 0 ? renderStars(rating) : <Star size={14} className="text-gray-300 fill-gray-300" />}
+                      {/* Ispod lg: kolona samo na užem mobilnom; od sm — ratings + lokacija u jednom redu */}
+                      <div className="lg:hidden flex flex-col sm:flex-row sm:items-center sm:justify-start sm:gap-4 gap-3 text-sm mt-3 mb-4 min-w-0">
+                        <div className="flex flex-row flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-1 min-w-0">
+                          <div className="flex flex-row items-center gap-2 shrink-0 min-w-0">
+                            <div className="flex flex-row items-center space-x-0.5">
+                              {rating > 0 ? renderStars(rating) : <Star size={14} className="text-gray-300 fill-gray-300" />}
+                            </div>
+                            <span className="font-medium tabular-nums">
+                              {rating > 0 ? rating.toFixed(1) : playroom.rating}
+                            </span>
+                          </div>
+                          {totalReviews > 0 && (
+                            <a
+                              href={googleMapsUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-gray-500 hover:text-[#FF5A5F] hover:underline transition-colors inline-flex items-center gap-1 w-fit shrink-0"
+                            >
+                              ({totalReviews} {t("common.labels.reviews")})
+                              <ExternalLink size={12} className="inline shrink-0" />
+                            </a>
+                          )}
+                        </div>
+                        <p className="text-gray-500 underline leading-snug min-w-0 sm:flex-1">
+                          {locationLine}
+                          {playroom.neighborhood && (
+                            <span className="text-gray-500"> • {playroom.neighborhood}</span>
+                          )}
+                        </p>
                       </div>
-                      <span className="font-medium ml-1">{rating > 0 ? rating.toFixed(1) : playroom.rating}</span>
-                      {totalReviews > 0 && (() => {
-                        // Build Google Maps URL - use place_id if available for better place info
-                        let googleMapsUrl;
-                        if (playroom.googlePlaceId) {
-                          googleMapsUrl = `https://www.google.com/maps/place/?q=place_id:${encodeURIComponent(playroom.googlePlaceId)}`;
-                        } else {
-                          // Use address if available, otherwise use name + location, fallback to coordinates
-                          const searchQuery = playroom.address 
-                            ? playroom.address
-                            : playroom.name && playroom.location
-                            ? `${playroom.name}, ${playroom.location}`
-                            : playroom.coordinates && playroom.coordinates.lat && playroom.coordinates.lng
-                            ? `${playroom.coordinates.lat},${playroom.coordinates.lng}`
-                            : playroom.name || playroom.location || '';
-                          googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(searchQuery)}`;
-                        }
-                        
-                        return (
-                          <a 
-                            href={googleMapsUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-gray-500 hover:text-[#FF5A5F] hover:underline transition-colors inline-flex items-center gap-1"
-                          >
-                            ({totalReviews} {t("common.labels.reviews")})
-                            <ExternalLink size={12} className="inline" />
-                          </a>
-                        );
-                      })()}
-                      {/* Location and Neighborhood - Inline on screens >= 375px, below on smaller screens */}
-                      <span className="hidden min-[375px]:inline text-gray-500">•</span>
-                      <span className="hidden min-[375px]:inline text-gray-500 underline">
-                        {playroom.location?.replace(/, Montenegro$/, "").trim() || playroom.location}
-                        {playroom.neighborhood && (
-                          <span className="text-gray-500"> • {playroom.neighborhood}</span>
-                        )}
-                      </span>
+
+                      {/* Desktop: jedan red bez prelamanja */}
+                      <div className="hidden lg:flex lg:flex-nowrap lg:items-center lg:gap-x-1 text-sm mb-2">
+                        <div className="flex items-center flex-nowrap gap-x-1 min-w-0">
+                          <div className="flex items-center space-x-0.5">
+                            {rating > 0 ? renderStars(rating) : <Star size={14} className="text-gray-300 fill-gray-300" />}
+                          </div>
+                          <span className="font-medium ml-1">{rating > 0 ? rating.toFixed(1) : playroom.rating}</span>
+                          {totalReviews > 0 && (
+                            <a
+                              href={googleMapsUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-gray-500 hover:text-[#FF5A5F] hover:underline transition-colors inline-flex items-center gap-1"
+                            >
+                              ({totalReviews} {t("common.labels.reviews")})
+                              <ExternalLink size={12} className="inline" />
+                            </a>
+                          )}
+                        </div>
+                        <span className="text-gray-500">•</span>
+                        <span className="text-gray-500 underline">
+                          {locationLine}
+                          {playroom.neighborhood && (
+                            <span className="text-gray-500"> • {playroom.neighborhood}</span>
+                          )}
+                        </span>
+                      </div>
                     </>
                   );
                 })()}
-            </div>
-
-            {/* Location and Neighborhood - Below reviews on screens < 375px only */}
-            <div className="min-[375px]:hidden text-sm text-gray-500 mb-2">
-              {playroom.location?.replace(/, Montenegro$/, "").trim() || playroom.location}
-              {playroom.neighborhood && (
-                <span className="text-gray-500"> • {playroom.neighborhood}</span>
-              )}
-            </div>
 
             {/* Open/Closed Status - Below all (Desktop and Mobile) */}
             {(() => {

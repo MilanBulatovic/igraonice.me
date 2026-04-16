@@ -112,6 +112,66 @@ function HoverMode({ children, src, className = "" }) {
   );
 }
 
+/** Jednokratna reprodukcija — eksplicitne px dimenzije + layout „contain“ (DotLottie često kvari prikaz sa samo %). */
+const ONCE_SIZE_PX = 72;
+
+function kickOncePlayback(instance) {
+  if (!instance) return;
+  try {
+    if (typeof instance.unfreeze === "function") instance.unfreeze();
+  } catch {
+    /* ignore */
+  }
+  try {
+    if (typeof instance.resize === "function") instance.resize();
+  } catch {
+    /* ignore */
+  }
+  try {
+    instance.play();
+  } catch {
+    /* ignore */
+  }
+}
+
+function OnceMode({ src, className = "" }) {
+  const handleDotLottieRef = (instance) => {
+    if (!instance) return;
+
+    const run = () => kickOncePlayback(instance);
+
+    if (isLottieReady(instance)) {
+      run();
+      return;
+    }
+
+    const onReady = () => run();
+    instance.addEventListener("load", onReady, { once: true });
+    instance.addEventListener("ready", onReady, { once: true });
+  };
+
+  return (
+    <span
+      className={`inline-flex shrink-0 items-center justify-center overflow-hidden ${className}`}
+      style={{ width: ONCE_SIZE_PX, height: ONCE_SIZE_PX }}
+      aria-hidden
+    >
+      <DotLottieReact
+        src={src}
+        loop={false}
+        autoplay
+        layout={{ fit: "contain", align: [0.5, 0.5] }}
+        renderConfig={{
+          freezeOnOffscreen: false,
+          autoResize: true,
+        }}
+        dotLottieRefCallback={handleDotLottieRef}
+        style={{ width: ONCE_SIZE_PX, height: ONCE_SIZE_PX, display: "block" }}
+      />
+    </span>
+  );
+}
+
 function BurstMode({ src, isFavorite, onFavoriteToggle, className = "", ariaLabel }) {
   const [burstKey, setBurstKey] = useState(0);
   const [burstPlay, setBurstPlay] = useState(false);
@@ -219,14 +279,15 @@ function BurstMode({ src, isFavorite, onFavoriteToggle, className = "", ariaLabe
 }
 
 /**
- * Jedna komponenta: DotLottie na hover (logo) ili na klik / burst (favorite).
+ * Jedna komponenta: DotLottie na hover (logo), na klik / burst (favorite), ili jednokratno (npr. brojač).
  *
  * @param {object} props
- * @param {'hover'|'burst'} props.mode
- * @param {string} [props.src] — URL animacije (`?url` import); ako nema: `LOTTIE.logo` ili `LOTTIE.favorites` po modu
+ * @param {'hover'|'burst'|'once'} props.mode
+ * @param {string} [props.src] — URL animacije (`?url` import); podrazumevano po modu: logo / favorites / shopOpen
  *
  * **hover:** `children` (jedan element), opciono `className`
  * **burst:** `isFavorite`, `onFavoriteToggle`, `ariaLabel`, opciono `className`
+ * **once:** opciono `className` — jednom, bez petlje; fiksno 72×72 px, „contain“ layout
  */
 export default function LottieInteractive(props) {
   const { mode, src: srcProp, className = "", children, ...rest } = props;
@@ -235,7 +296,9 @@ export default function LottieInteractive(props) {
       ? srcProp
       : mode === "hover"
         ? LOTTIE.logo
-        : LOTTIE.favorites;
+        : mode === "once"
+          ? LOTTIE.shopOpen
+          : LOTTIE.favorites;
 
   if (mode === "burst") {
     const { isFavorite, onFavoriteToggle, ariaLabel } = rest;
@@ -248,6 +311,10 @@ export default function LottieInteractive(props) {
         ariaLabel={ariaLabel}
       />
     );
+  }
+
+  if (mode === "once") {
+    return <OnceMode src={src} className={className} />;
   }
 
   return (

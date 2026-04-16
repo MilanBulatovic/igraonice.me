@@ -42,6 +42,8 @@ import { SEO_CONFIG } from '../config/seo';
 import CookieBanner from './components/CookieBanner';
 // @ts-ignore
 import ChatbotWidget from './components/ChatbotWidget';
+// @ts-ignore
+import AddPlayroomFab from './components/AddPlayroomFab';
 
 export const links = () => [
   { rel: "canonical", href: SEO_CONFIG.baseUrl },
@@ -483,6 +485,7 @@ export default function App() {
             <Outlet />
             <CookieBanner />
             <ChatbotWidget />
+            <AddPlayroomFab />
           </SessionProvider>
         </LanguageProvider>
     //   </StackTheme>

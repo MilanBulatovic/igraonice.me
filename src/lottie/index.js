@@ -5,14 +5,19 @@
 import logoLottieUrl from "./skatergirl.lottie?url";
 // import logoLottieUrl from "./Cat Crying emojiSticker animation.lottie?url";
 import favoritesLottieUrl from "./Tiktok Heart.lottie?url";
+import shopOpenLottieUrl from "./store.lottie?url";
 
 /**
  * - `logo` → header hover (`LottieInteractive mode="hover" src={LOTTIE.logo}`)
  * - `favorites` → srce na kartici (`LottieInteractive mode="burst" src={LOTTIE.favorites}`)
+ * - `shopOpen` → broj igraonica (`LottieInteractive mode="once"` ili eksplicitno `src={LOTTIE.shopOpen}`)
  */
 export const LOTTIE = {
   logo: logoLottieUrl,
   favorites: favoritesLottieUrl,
+  /** Pored broja igraonica u filter baru — zameni putanju po želji */
+  countBadge: logoLottieUrl,
+  shopOpen: shopOpenLottieUrl,
 };
 
 /** @deprecated koristi `LOTTIE.logo` */
