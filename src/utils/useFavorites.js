@@ -11,6 +11,32 @@ function playroomIdFromRow(row) {
   return normalizeFavoritePlayroomId(row?.playroom_id ?? row?.playroom_id_full);
 }
 
+function getCurrentLanguage() {
+  if (typeof window === "undefined") return "sr";
+  const language = localStorage.getItem("language");
+  return language === "en" ? "en" : "sr";
+}
+
+function getFavoriteToastMessages(language) {
+  if (language === "en") {
+    return {
+      signInRequired: "Please sign in to add favorites",
+      invalidPlayroom: "Invalid playroom",
+      removed: "Removed from favorites",
+      added: "Added to favorites",
+      updateFailed: "Failed to update favorite",
+    };
+  }
+
+  return {
+    signInRequired: "Prijavi se da dodaš omiljene",
+    invalidPlayroom: "Nevažeća igraonica",
+    removed: "Uklonjeno iz omiljenih",
+    added: "Dodato u omiljene",
+    updateFailed: "Neuspešno ažuriranje omiljenih",
+  };
+}
+
 /**
  * Jedan izvor istine za ID-jeve omiljenih: Set<number>, keš, GET /api/favorites.
  * toggleFavorite čita prethodno stanje preko ref-a (izbegava Strict Mode / batch greške).
@@ -95,15 +121,16 @@ export default function useFavorites() {
   const toggleFavorite = useCallback(
     /** @returns {Promise<boolean>} */
     async (playroomId) => {
+      const messages = getFavoriteToastMessages(getCurrentLanguage());
       const userId = user?.id;
       if (!userId) {
-        showErrorToast("Please sign in to add favorites");
+        showErrorToast(messages.signInRequired);
         return false;
       }
 
       const id = normalizeFavoritePlayroomId(playroomId);
       if (!Number.isFinite(id) || id <= 0) {
-        showErrorToast("Invalid playroom");
+        showErrorToast(messages.invalidPlayroom);
         return false;
       }
 
@@ -120,7 +147,7 @@ export default function useFavorites() {
         if (wasFavorite) {
           const res = await authFetch(`/api/favorites?playroomId=${id}`, { method: "DELETE" });
           if (!res.ok) throw new Error("Failed to remove favorite");
-          showSuccessToast("Removed from favorites");
+          showSuccessToast(messages.removed);
         } else {
           const res = await authFetch("/api/favorites", {
             method: "POST",
@@ -131,7 +158,7 @@ export default function useFavorites() {
             const err = await res.json().catch(() => ({}));
             throw new Error(err.error || "Failed to add favorite");
           }
-          showSuccessToast("Added to favorites");
+          showSuccessToast(messages.added);
         }
         return true;
       } catch (err) {
@@ -142,7 +169,7 @@ export default function useFavorites() {
         favoritesRef.current = reverted;
         setFavorites(reverted);
         setFavoritesCache(userId, reverted);
-        showErrorToast(err.message || "Failed to update favorite");
+        showErrorToast(err.message || messages.updateFailed);
         return false;
       }
     },
