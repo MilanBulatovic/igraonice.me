@@ -233,9 +233,11 @@
     "faq": "FAQ",
     "contact": "Kontakt",
     "email": "info@igraonice.me",
-    "phone": "+382 XX XXX-XXX",
+    "phone": "+382 69 014 244",
+    "phoneMasked": "+382 XX XXX XXX",
+    "revealPhone": "Prikaži broj telefona",
     "address": "Crna Gora",
-    "copyright": "© 2024 Playbnb, Inc. · Privatnost · Uslovi · Mapa sajta"
+    "copyright": "© 2026 igraonice.me · Privatnost · Uslovi · Mapa sajta"
   },
   "profile": {
     "title": "Podešavanja profila",

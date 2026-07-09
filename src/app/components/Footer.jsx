@@ -1,12 +1,13 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router";
 import { useTranslation } from "@/i18n/useTranslation";
 
 export default function Footer() {
   const navigate = useNavigate();
   const { t } = useTranslation();
+  const [phoneRevealed, setPhoneRevealed] = useState(false);
 
   return (
     <footer className="border-t border-gray-200 bg-gray-50">
@@ -140,9 +141,20 @@ export default function Footer() {
                 </a>
               </li>
               <li>
-                <a href={`tel:${t("footer.phone")}`} className="hover:text-gray-900">
-                  {t("footer.phone")}
-                </a>
+                {phoneRevealed ? (
+                  <a href={`tel:${t("footer.phone")}`} className="hover:text-gray-900">
+                    {t("footer.phone")}
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setPhoneRevealed(true)}
+                    className="hover:text-gray-900 text-left"
+                    aria-label={t("footer.revealPhone")}
+                  >
+                    {t("footer.phoneMasked")}
+                  </button>
+                )}
               </li>
               <li className="text-gray-600">
                 {t("footer.address")}

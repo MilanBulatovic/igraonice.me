@@ -233,9 +233,11 @@
     "faq": "FAQ",
     "contact": "Contact",
     "email": "info@igraonice.me",
-    "phone": "+382 XX XXX-XXX",
+    "phone": "+382 69 014 244",
+    "phoneMasked": "+382 XX XXX XXX",
+    "revealPhone": "Show phone number",
     "address": "Montenegro",
-    "copyright": "© 2024 Playbnb, Inc. · Privacy · Terms · Sitemap"
+    "copyright": "© 2026 igraonice.me · Privacy · Terms · Sitemap"
   },
   "profile": {
     "title": "Profile Settings",
