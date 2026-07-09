@@ -25,23 +25,23 @@ import LottieInteractive from "./components/LottieInteractive.jsx";
 import { LOTTIE } from "@/lottie";
 
 // Helper to check if production
-const isProduction = () => {
-  if (typeof import.meta === 'undefined') return false;
-  return import.meta.env?.PROD === true || import.meta.env?.MODE === 'production';
-};
+// const isProduction = () => {
+//   if (typeof import.meta === 'undefined') return false;
+//   return import.meta.env?.PROD === true || import.meta.env?.MODE === 'production';
+// };
 
 // Helper to check if current hostname is main domain (not subdomain)
-const isMainDomain = () => {
-  if (typeof window === 'undefined') return true; // Server-side: default to main domain
-  const hostname = window.location.hostname;
-  // Remove www. prefix if present
-  const cleanHostname = hostname.replace(/^www\./, '');
+// const isMainDomain = () => {
+//   if (typeof window === 'undefined') return true; // Server-side: default to main domain
+//   const hostname = window.location.hostname;
+//   // Remove www. prefix if present
+//   const cleanHostname = hostname.replace(/^www\./, '');
 
-  const parts = cleanHostname.split('.');
-  // Main domain: "igraonice.me" (2 parts)
-  // Subdomain: "something.igraonice.me" (3+ parts)
-  return parts.length === 2 && cleanHostname === 'igraonice.me';
-};
+//   const parts = cleanHostname.split('.');
+//   // Main domain: "igraonice.me" (2 parts)
+//   // Subdomain: "something.igraonice.me" (3+ parts)
+//   return parts.length === 2 && cleanHostname === 'igraonice.me';
+// };
 
 // Server-side meta function - executed on server before rendering
 // This ensures meta tags are in the initial HTML for optimal SEO
@@ -125,39 +125,39 @@ const ITEMS_PER_PAGE = 12; // Number of playrooms per page
 
 export default function PlayroomsPage() {
   // Check if production and main domain - show "U izradi" page only on main domain
-  const isProd = isProduction();
-  const isMain = isMainDomain();
+  // const isProd = isProduction();
+  // const isMain = isMainDomain();
   
   // Show "U izradi" page only if:
   // 1. We're in production AND
   // 2. We're on the main domain (not subdomain)
-  if (isProd && isMain) {
-    return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
-        <div className="max-w-2xl mx-auto px-6 py-16 text-center">
-          <div className="mb-8 flex justify-center">
-            <div className="w-24 h-24 bg-[#FF5A5F]/10 rounded-full flex items-center justify-center">
-              <Construction size={48} className="text-[#FF5A5F]" />
-            </div>
-          </div>
+  // if (isProd && isMain) {
+  //   return (
+  //     <div className="min-h-screen bg-white flex items-center justify-center">
+  //       <div className="max-w-2xl mx-auto px-6 py-16 text-center">
+  //         <div className="mb-8 flex justify-center">
+  //           <div className="w-24 h-24 bg-[#FF5A5F]/10 rounded-full flex items-center justify-center">
+  //             <Construction size={48} className="text-[#FF5A5F]" />
+  //           </div>
+  //         </div>
           
-          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
-            U izradi
-          </h1>
+  //         <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
+  //           U izradi
+  //         </h1>
           
-          <p className="text-xl text-gray-600 mb-8 leading-relaxed">
-            Sajt je trenutno u izradi. Uskoro ćemo biti online!
-          </p>
+  //         <p className="text-xl text-gray-600 mb-8 leading-relaxed">
+  //           Sajt je trenutno u izradi. Uskoro ćemo biti online!
+  //         </p>
           
-          <div className="bg-gray-50 border border-gray-200 rounded-xl p-6 md:p-8">
-            <p className="text-base text-gray-700 leading-relaxed">
-              Radimo na tome da vam pružimo najbolje iskustvo.
-            </p>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  //         <div className="bg-gray-50 border border-gray-200 rounded-xl p-6 md:p-8">
+  //           <p className="text-base text-gray-700 leading-relaxed">
+  //             Radimo na tome da vam pružimo najbolje iskustvo.
+  //           </p>
+  //         </div>
+  //       </div>
+  //     </div>
+  //   );
+  // }
 
   const navigate = useNavigate();
   const location = useLocation();
