@@ -198,7 +198,7 @@ export default function Footer() {
           </div>
         </div>
       </div>
-      <AccessibilityWidget />
+      {/* <AccessibilityWidget /> */}
     </footer>
   );
 }
