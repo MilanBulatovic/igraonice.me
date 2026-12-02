@@ -1,5 +1,6 @@
 import sql from "../utils/sql.js";
 import generateSlug from "@/utils/slug.js";
+import { areListingsActive } from "../utils/listingsActive.js";
 
 export async function GET(request) {
   try {
@@ -24,6 +25,13 @@ export async function GET(request) {
     } else {
       // Single status
       statuses = [statusParam];
+    }
+
+    if (!(await areListingsActive())) {
+      if (includeTotal) {
+        return Response.json({ data: [], total: 0 });
+      }
+      return Response.json([]);
     }
 
     // Build WHERE conditions - create complete query for each case

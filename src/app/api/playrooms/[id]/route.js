@@ -1,5 +1,6 @@
 import sql from "../../utils/sql.js";
 import generateSlug from "@/utils/slug.js";
+import { areListingsActive } from "../../utils/listingsActive.js";
 
 export async function GET(request, { params }) {
   try {
@@ -11,6 +12,10 @@ export async function GET(request, { params }) {
         { error: "Invalid playroom ID" },
         { status: 400 }
       );
+    }
+
+    if (!(await areListingsActive())) {
+      return Response.json({ error: "Playroom not found" }, { status: 404 });
     }
 
     const playroomResult = await sql`

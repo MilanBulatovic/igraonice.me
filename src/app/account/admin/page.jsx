@@ -20,6 +20,8 @@ export default function AdminPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState(null);
   const [selectedPlayroom, setSelectedPlayroom] = useState(null);
+  const [listingsActive, setListingsActive] = useState(null);
+  const [updatingListings, setUpdatingListings] = useState(false);
 
   // Redirect if not admin
   useEffect(() => {
@@ -58,12 +60,53 @@ export default function AdminPage() {
     }
   }, [navigate]);
 
+  const fetchListingsVisibility = useCallback(async () => {
+    try {
+      const response = await apiFetch("/api/admin/listings-visibility");
+      if (!response.ok) return;
+      const data = await response.json();
+      setListingsActive(data.active === true);
+    } catch (error) {
+      console.error("Error fetching listings visibility:", error);
+    }
+  }, []);
+
   // Fetch playrooms when user is admin
   useEffect(() => {
     if (user?.isAdmin && !userLoading) {
       fetchPendingPlayrooms();
+      fetchListingsVisibility();
     }
-  }, [user?.isAdmin, userLoading, fetchPendingPlayrooms]);
+  }, [user?.isAdmin, userLoading, fetchPendingPlayrooms, fetchListingsVisibility]);
+
+  const setAllListingsActive = async (active) => {
+    if (!active && !window.confirm(t("admin.deactivateConfirm"))) {
+      return;
+    }
+
+    try {
+      setUpdatingListings(true);
+      const response = await apiFetch("/api/admin/listings-visibility", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ active }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.error || "Failed to update listings visibility");
+      }
+
+      const data = await response.json();
+      setListingsActive(data.active === true);
+      showSuccessToast(t("admin.listingsUpdated"));
+    } catch (error) {
+      console.error("Error updating listings visibility:", error);
+      showErrorToast(error.message || t("common.messages.error"));
+    } finally {
+      setUpdatingListings(false);
+    }
+  };
 
   const updatePlayroomStatus = async (playroomId, status) => {
     try {
@@ -131,6 +174,44 @@ export default function AdminPage() {
             <p className="text-xs sm:text-sm text-gray-600 mt-1">
               {t("admin.pendingPlayrooms")}
             </p>
+          </div>
+        </div>
+
+        <div className="mb-3 sm:mb-4 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+          <p className="text-xs sm:text-sm text-gray-700">
+            {listingsActive === null
+              ? ""
+              : listingsActive
+                ? t("admin.listingsVisible")
+                : t("admin.listingsHidden")}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setAllListingsActive(true)}
+              disabled={updatingListings || listingsActive !== false}
+              className="flex items-center justify-center gap-1.5 px-3 py-2 bg-green-600 text-white rounded-[0.4rem] text-xs font-medium hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed h-fit"
+            >
+              {updatingListings && listingsActive === false ? (
+                <Loader2 className="animate-spin" size={14} />
+              ) : (
+                <Check size={14} />
+              )}
+              <span>{t("admin.activateAll")}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setAllListingsActive(false)}
+              disabled={updatingListings || listingsActive !== true}
+              className="flex items-center justify-center gap-1.5 px-3 py-2 bg-red-600 text-white rounded-[0.4rem] text-xs font-medium hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed h-fit"
+            >
+              {updatingListings && listingsActive === true ? (
+                <Loader2 className="animate-spin" size={14} />
+              ) : (
+                <X size={14} />
+              )}
+              <span>{t("admin.deactivateAll")}</span>
+            </button>
           </div>
         </div>
 

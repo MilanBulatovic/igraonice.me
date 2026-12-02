@@ -89,6 +89,10 @@ async function registerProductionRoutes() {
     // Admin routes
     const adminPendingPlayrooms = await import('../src/app/api/admin/pending-playrooms/route.js');
     if (adminPendingPlayrooms.GET) api.get('/admin/pending-playrooms', createRouteHandler(adminPendingPlayrooms, 'GET'));
+
+    const adminListingsVisibility = await import('../src/app/api/admin/listings-visibility/route.js');
+    if (adminListingsVisibility.GET) api.get('/admin/listings-visibility', createRouteHandler(adminListingsVisibility, 'GET'));
+    if (adminListingsVisibility.PUT) api.put('/admin/listings-visibility', createRouteHandler(adminListingsVisibility, 'PUT'));
     
     const adminUpdateCoordinates = await import('../src/app/api/admin/update-coordinates/route.js');
     if (adminUpdateCoordinates.POST) api.post('/admin/update-coordinates', createRouteHandler(adminUpdateCoordinates, 'POST'));

@@ -25,8 +25,8 @@
       "noResults": "Nema rezultata",
       "error": "Greška",
       "success": "Uspešno",
-      "noPlayroomsFound": "Nema igraonica. Pokušajte da prilagodite filtere pretrage.",
-      "makeSureApproved": "Proverite da li postoje odobrene igraonice u bazi podataka.",
+      "noPlayroomsFound": "Još uvijek nema igraonica.",
+      "makeSureApproved": "Dodajte svoju igraonicu.",
       "loadingMore": "Učitavanje više igraonica...",
       "scrollToLoad": "Skrolujte dole da učitete više",
       "noMorePlayrooms": "Nema više igraonica za učitavanje",
@@ -135,7 +135,13 @@
     "updatingCoordinates": "Ažuriranje...",
     "coordinatesUpdated": "Koordinate ažurirane",
     "updated": "ažurirano",
-    "failed": "neuspešno"
+    "failed": "neuspešno",
+    "activateAll": "Aktiviraj sve",
+    "deactivateAll": "Deaktiviraj sve",
+    "listingsVisible": "Igraonice su vidljive na sajtu",
+    "listingsHidden": "Igraonice su sakrivene sa sajta",
+    "deactivateConfirm": "Sakriti sve odobrene igraonice sa javnog sajta? Status odobrenja se ne mijenja.",
+    "listingsUpdated": "Vidljivost igraonica je ažurirana"
   },
   "host": {
     "title": "Dodaj igraonicu",

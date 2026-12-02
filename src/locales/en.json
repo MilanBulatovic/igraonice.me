@@ -135,7 +135,13 @@
     "updatingCoordinates": "Updating...",
     "coordinatesUpdated": "Coordinates updated",
     "updated": "updated",
-    "failed": "failed"
+    "failed": "failed",
+    "activateAll": "Activate all",
+    "deactivateAll": "Deactivate all",
+    "listingsVisible": "Playrooms are visible on the site",
+    "listingsHidden": "Playrooms are hidden from the site",
+    "deactivateConfirm": "Hide every approved playroom from the public site? Their approval status will not change.",
+    "listingsUpdated": "Listing visibility updated"
   },
   "host": {
     "title": "Add Playroom",
