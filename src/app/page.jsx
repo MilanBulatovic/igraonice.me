@@ -225,6 +225,7 @@ export default function PlayroomsPage() {
   const [currentOffset, setCurrentOffset] = useState(0);
   const observerTarget = useRef(null);
   const isFetchingRef = useRef(false);
+  const mapFetchedRef = useRef(false);
   const [showBanners, setShowBanners] = useState(false);
   const [allPlayroomsForMap, setAllPlayroomsForMap] = useState([]);
   const [isLoadingMapPlayrooms, setIsLoadingMapPlayrooms] = useState(false);
@@ -460,8 +461,6 @@ export default function PlayroomsPage() {
 
   // Fetch all playrooms with coordinates for map view
   const fetchAllPlayroomsForMap = useCallback(async () => {
-    if (isLoadingMapPlayrooms) return;
-    
     try {
       setIsLoadingMapPlayrooms(true);
       
@@ -510,14 +509,15 @@ export default function PlayroomsPage() {
     } finally {
       setIsLoadingMapPlayrooms(false);
     }
-  }, [transformPlayroom, isLoadingMapPlayrooms]);
+  }, [transformPlayroom]);
 
-  // Fetch all playrooms for map when switching to map view
+  // Fetch once when map view opens. An empty result must not retrigger this,
+  // otherwise the request loops while there are no playrooms with coordinates.
   useEffect(() => {
-    if (viewMode === 'map' && allPlayroomsForMap.length === 0 && !isLoadingMapPlayrooms) {
-      fetchAllPlayroomsForMap();
-    }
-  }, [viewMode, allPlayroomsForMap.length, isLoadingMapPlayrooms, fetchAllPlayroomsForMap]);
+    if (viewMode !== "map" || mapFetchedRef.current) return;
+    mapFetchedRef.current = true;
+    fetchAllPlayroomsForMap();
+  }, [viewMode, fetchAllPlayroomsForMap]);
 
   // Load more playrooms
   const loadMore = useCallback(() => {
