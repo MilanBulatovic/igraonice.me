@@ -1,3 +1,8 @@
+// The server bundle imports this module, but its loader uses a multiline
+// import() that Vercel file tracing does not follow. A static import puts
+// react-router-dom and the other server-build dependencies into the function.
+import "../build/server/assets/server-build.js";
+
 export default async function handler(req, res) {
   try {
     // Lazy load build to avoid timeout
