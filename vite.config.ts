@@ -64,6 +64,16 @@ export default defineConfig({
   plugins: [
     // React Router plugin must be first
     reactRouter(),
+    {
+      name: 'ssr-react-router-dom-alias',
+      enforce: 'pre',
+      async resolveId(source, importer, options) {
+        if (!options?.ssr || source !== 'react-router-dom') return null;
+        // Vercel resolves this package to dist/index.js, which is not shipped
+        // with the function. useParams lives on react-router, which is.
+        return this.resolve('react-router', importer, { ...options, skipSelf: true });
+      },
+    },
     stackAuthResolve(),
     nextPublicProcessEnv(),
     restartEnvFileChange(),
@@ -112,11 +122,6 @@ export default defineConfig({
     dedupe: ['react', 'react-dom'],
   },
   clearScreen: false,
-  ssr: {
-    // Keep these inside the server bundle. Vercel does not ship
-    // node_modules/react-router-dom/dist/index.js with the function.
-    noExternal: ['react-router-dom', 'react-router'],
-  },
   build: {
     sourcemap: false, // Disable sourcemaps in production to avoid build warnings
     rollupOptions: {
