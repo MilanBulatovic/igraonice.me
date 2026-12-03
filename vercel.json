@@ -4,11 +4,7 @@
   "outputDirectory": "build/client",
   "functions": {
     "api/server.js": {
-      "includeFiles": [
-        "build/server/**",
-        "node_modules/react-router-dom/**",
-        "node_modules/react-router/**"
-      ],
+      "includeFiles": "build/server/**",
       "maxDuration": 10
     }
   },
