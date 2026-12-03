@@ -14,46 +14,88 @@ const toastStyle = {
   gap: '6px',
 };
 
-const successToastStyle = {
-  padding: '16px',
-  background: '#10B981',
-  border: '1px solid #059669',
-  color: 'white',
-  borderRadius: '8px',
-  boxShadow: '0 4px 12px rgba(16, 185, 129, 0.2)',
-  fontSize: '13px',
+const accentToastStyle = (border, shadow) => ({
   display: 'flex',
   alignItems: 'center',
   gap: '8px',
-  fontWeight: '500',
-};
+  padding: '6px 10px',
+  background: '#ffffff',
+  border: `1px solid ${border}`,
+  borderRadius: '10px',
+  boxShadow: `0 4px 14px ${shadow}`,
+  overflow: 'hidden',
+  color: '#1F2937',
+  fontSize: '12px',
+  fontWeight: 500,
+  lineHeight: 1.3,
+});
+
+const closeButtonStyle = (color) => ({
+  marginLeft: '4px',
+  padding: 0,
+  border: 'none',
+  background: 'transparent',
+  color,
+  cursor: 'pointer',
+  display: 'flex',
+  flexShrink: 0,
+  lineHeight: 0,
+});
+
+const AccentToast = ({ id, message, accent, border, shadow, iconPath, iconTitle }) => (
+  <div style={accentToastStyle(border, shadow)}>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 20 20"
+      fill={accent}
+      height="14"
+      width="14"
+      style={{ flexShrink: 0 }}
+    >
+      <title>{iconTitle}</title>
+      <path fillRule="evenodd" d={iconPath} clipRule="evenodd" />
+    </svg>
+    <span>{message}</span>
+    <button
+      type="button"
+      aria-label="Zatvori"
+      onClick={() => toast.dismiss(id)}
+      style={closeButtonStyle(accent)}
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 20 20"
+        fill="currentColor"
+        height="14"
+        width="14"
+      >
+        <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
+      </svg>
+    </button>
+  </div>
+);
+
+const successIconPath =
+  'M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z';
+
+const errorIconPath =
+  'M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z';
 
 /**
  * Show success toast notification
  */
-export const showSuccessToast = (message, useGreenStyle = false) => {
-  const style = useGreenStyle ? successToastStyle : toastStyle;
-  
+export const showSuccessToast = (message) => {
   toast.custom(
-    () => (
-      <div style={style}>
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 20 20"
-          fill="currentColor"
-          height="20"
-          width="20"
-          style={{ flexShrink: 0 }}
-        >
-          <title>Success</title>
-          <path
-            fillRule="evenodd"
-            d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z"
-            clipRule="evenodd"
-          />
-        </svg>
-        <span>{message}</span>
-      </div>
+    (id) => (
+      <AccentToast
+        id={id}
+        message={message}
+        accent="#059669"
+        border="#A7F3D0"
+        shadow="rgba(16, 185, 129, 0.12)"
+        iconPath={successIconPath}
+        iconTitle="Success"
+      />
     ),
     {
       duration: 5000,
@@ -66,24 +108,16 @@ export const showSuccessToast = (message, useGreenStyle = false) => {
  */
 export const showErrorToast = (message) => {
   toast.custom(
-    () => (
-      <div style={toastStyle}>
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 20 20"
-          fill="currentColor"
-          height="20"
-          width="20"
-        >
-          <title>Error</title>
-          <path
-            fillRule="evenodd"
-            d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z"
-            clipRule="evenodd"
-          />
-        </svg>
-        <span>{message}</span>
-      </div>
+    (id) => (
+      <AccentToast
+        id={id}
+        message={message}
+        accent="#E74C3C"
+        border="#FECACA"
+        shadow="rgba(231, 76, 60, 0.12)"
+        iconPath={errorIconPath}
+        iconTitle="Error"
+      />
     ),
     {
       duration: 5000,

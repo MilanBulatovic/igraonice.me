@@ -508,7 +508,7 @@
     },
     "areReviewsReliable": {
       "question": "Da li su recenzije pouzdane?",
-      "answer": "Recenzije koje vidite na našem sajtu dolaze direktno sa Google Places API-ja. To su autentične recenzije koje su korisnici ostavili na Google Maps-u.\n\nRecenzije se automatski dohvaćaju i ažuriraju svakih 24 sata, tako da su uvijek ažurne.\n\nViše o uslovima korišćenja Google podataka i Places API-ja:",
+      "answer": "Recenzije koje vidite na našem sajtu dolaze direktno sa Google Places API-ja. To su autentične recenzije koje su korisnici ostavili na Google/u.\n\nRecenzije se automatski dohvaćaju i ažuriraju svakih 24 sata, tako da su uvijek ažurne.\n\nViše o uslovima korišćenja Google podataka i Places API-ja:",
       "answerLinkLabel": "Politike i uslovi (Google Places)",
       "answerLinkUrl": "https://developers.google.com/maps/documentation/places/web-service/policies"
     },

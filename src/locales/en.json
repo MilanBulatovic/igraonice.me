@@ -508,7 +508,7 @@
     },
     "areReviewsReliable": {
       "question": "Are reviews reliable?",
-      "answer": "The reviews you see on our site come directly from Google Places API. These are authentic reviews that users left on Google Maps.\n\nReviews are automatically fetched and updated every 24 hours, so they're always up to date.\n\nMore about Google’s data usage and Places API terms:",
+      "answer": "The reviews you see on our site come directly from Google Places API. These are authentic reviews that users left on Google.\n\nReviews are automatically fetched and updated every 24 hours, so they're always up to date.\n\nMore about Google’s data usage and Places API terms:",
       "answerLinkLabel": "Places API policies and requirements (Google)",
       "answerLinkUrl": "https://developers.google.com/maps/documentation/places/web-service/policies"
     },
