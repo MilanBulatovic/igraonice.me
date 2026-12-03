@@ -112,6 +112,11 @@ export default defineConfig({
     dedupe: ['react', 'react-dom'],
   },
   clearScreen: false,
+  ssr: {
+    // Keep these inside the server bundle. Vercel does not ship
+    // node_modules/react-router-dom/dist/index.js with the function.
+    noExternal: ['react-router-dom', 'react-router'],
+  },
   build: {
     sourcemap: false, // Disable sourcemaps in production to avoid build warnings
     rollupOptions: {
