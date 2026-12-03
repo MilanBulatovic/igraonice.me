@@ -6,11 +6,13 @@ import logoLottieUrl from "./skatergirl.lottie?url";
 // import logoLottieUrl from "./Cat Crying emojiSticker animation.lottie?url";
 import favoritesLottieUrl from "./Tiktok Heart.lottie?url";
 import shopOpenLottieUrl from "./Store.lottie?url";
+import footballLottieUrl from "./football.lottie?url";
 
 /**
  * - `logo` → header hover (`LottieInteractive mode="hover" src={LOTTIE.logo}`)
  * - `favorites` → srce na kartici (`LottieInteractive mode="burst" src={LOTTIE.favorites}`)
  * - `shopOpen` → broj igraonica (`LottieInteractive mode="once"` ili eksplicitno `src={LOTTIE.shopOpen}`)
+ * - `football` → prazna lista na početnoj (`LottieInteractive mode="loop" src={LOTTIE.football}`)
  */
 export const LOTTIE = {
   logo: logoLottieUrl,
@@ -18,6 +20,7 @@ export const LOTTIE = {
   /** Pored broja igraonica u filter baru — zameni putanju po želji */
   countBadge: logoLottieUrl,
   shopOpen: shopOpenLottieUrl,
+  football: footballLottieUrl,
 };
 
 /** @deprecated koristi `LOTTIE.logo` */

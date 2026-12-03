@@ -172,6 +172,30 @@ function OnceMode({ src, className = "" }) {
   );
 }
 
+const LOOP_SIZE_PX = 280;
+
+function LoopMode({ src, className = "", size = LOOP_SIZE_PX }) {
+  return (
+    <span
+      className={`inline-flex shrink-0 items-center justify-center overflow-hidden ${className}`}
+      style={{ width: size, height: size }}
+      aria-hidden
+    >
+      <DotLottieReact
+        src={src}
+        loop
+        autoplay
+        layout={{ fit: "contain", align: [0.5, 0.5] }}
+        renderConfig={{
+          freezeOnOffscreen: false,
+          autoResize: true,
+        }}
+        style={{ width: size, height: size, display: "block" }}
+      />
+    </span>
+  );
+}
+
 function BurstMode({ src, isFavorite, onFavoriteToggle, className = "", ariaLabel }) {
   const [burstKey, setBurstKey] = useState(0);
   const [burstPlay, setBurstPlay] = useState(false);
@@ -282,8 +306,9 @@ function BurstMode({ src, isFavorite, onFavoriteToggle, className = "", ariaLabe
  * Jedna komponenta: DotLottie na hover (logo), na klik / burst (favorite), ili jednokratno (npr. brojač).
  *
  * @param {object} props
- * @param {'hover'|'burst'|'once'} props.mode
+ * @param {'hover'|'burst'|'once'|'loop'} props.mode
  * @param {string} [props.src] — URL animacije (`?url` import); podrazumevano po modu: logo / favorites / shopOpen
+ * @param {number} [props.size] — samo za `loop` (px, podrazumevano 280)
  *
  * **hover:** `children` (jedan element), opciono `className`
  * **burst:** `isFavorite`, `onFavoriteToggle`, `ariaLabel`, opciono `className`
@@ -315,6 +340,11 @@ export default function LottieInteractive(props) {
 
   if (mode === "once") {
     return <OnceMode src={src} className={className} />;
+  }
+
+  if (mode === "loop") {
+    const { size } = rest;
+    return <LoopMode src={src} className={className} size={size} />;
   }
 
   return (

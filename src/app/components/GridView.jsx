@@ -4,6 +4,8 @@ import React from "react";
 import { useTranslation } from "@/i18n/useTranslation";
 import PlayroomCard from "./PlayroomCard";
 import { PlayroomCardSkeleton } from "./SkeletonLoader";
+import LottieInteractive from "./LottieInteractive.jsx";
+import { LOTTIE } from "@/lottie";
 
 export default function GridView({
   playrooms,
@@ -26,9 +28,12 @@ export default function GridView({
             <PlayroomCardSkeleton key={`skeleton-${index}`} />
           ))
         ) : playrooms.length === 0 ? (
-          <div className="col-span-full text-center py-12">
+          <div className="col-span-full flex flex-col items-center justify-center py-8">
+            <LottieInteractive mode="loop" src={LOTTIE.logo} />
+            
             <p className="text-gray-600 text-lg">{t("common.messages.noPlayroomsFound")}</p>
-            <p className="text-gray-400 text-sm mt-2">{t("common.messages.makeSureApproved")}</p>
+            {/* <p className="text-gray-400 text-sm mt-2">{t("common.messages.makeSureApproved")}</p> */}
+           
           </div>
         ) : (
           playrooms.map((playroom) => (
