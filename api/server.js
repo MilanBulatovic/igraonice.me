@@ -74,7 +74,7 @@ export default async function handler(req, res) {
           // This shouldn't happen, but provides a fallback
           body = req.body;
         }
-      } else if (req.body !== undefined) {
+      } else if (req.body !== undefined && req.body !== null) {
         // For other content types, use req.body
         if (typeof req.body === 'string') {
           body = req.body;
@@ -89,6 +89,15 @@ export default async function handler(req, res) {
         } else {
           // For other types, try to use as-is
           body = req.body;
+        }
+      } else {
+        // Vercel leaves JSON on the raw stream. Without this, login gets an empty body.
+        const chunks = [];
+        for await (const chunk of req) {
+          chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+        }
+        if (chunks.length > 0) {
+          body = Buffer.concat(chunks);
         }
       }
     }
