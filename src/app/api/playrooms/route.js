@@ -1,6 +1,64 @@
 import sql from "../utils/sql.js";
 import generateSlug from "@/utils/slug.js";
 import { areListingsActive } from "../utils/listingsActive.js";
+import { sendMail } from "../utils/mail.js";
+
+const PENDING_PLAYROOM_EMAIL = "tester.milan@proton.me";
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+async function notifyPendingPlayroom({ playroom, hostName, hostEmail }) {
+  const name = playroom.name || "";
+  const location = playroom.location || "";
+  const address = playroom.address || "";
+  const phone = playroom.phone || "";
+  const ownerName = hostName || "";
+  const ownerEmail = hostEmail || "";
+  const adminUrl = "https://igraonice.me/account/admin";
+
+  const text = `
+Nova igraonica čeka odobrenje.
+
+Ime: ${name}
+Grad: ${location}
+Adresa: ${address}
+Telefon: ${phone}
+Vlasnik: ${ownerName || "Nepoznato"}
+Email vlasnika: ${ownerEmail || "Nema"}
+
+Pregled: ${adminUrl}
+  `.trim();
+
+  const html = `
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+      <h2 style="color: #333;">Nova igraonica čeka odobrenje</h2>
+      <div style="background-color: #f5f5f5; padding: 20px; border-radius: 5px; margin: 20px 0;">
+        <p><strong>Ime:</strong> ${escapeHtml(name)}</p>
+        <p><strong>Grad:</strong> ${escapeHtml(location)}</p>
+        <p><strong>Adresa:</strong> ${escapeHtml(address)}</p>
+        <p><strong>Telefon:</strong> ${escapeHtml(phone)}</p>
+        <p><strong>Vlasnik:</strong> ${escapeHtml(ownerName || "Nepoznato")}</p>
+        <p><strong>Email vlasnika:</strong> ${ownerEmail ? `<a href="mailto:${escapeHtml(ownerEmail)}">${escapeHtml(ownerEmail)}</a>` : "Nema"}</p>
+      </div>
+      <p><a href="${adminUrl}">Otvori admin panel</a></p>
+    </div>
+  `;
+
+  return sendMail({
+    to: PENDING_PLAYROOM_EMAIL,
+    subject: `Nova igraonica čeka odobrenje: ${name}`,
+    text,
+    html,
+    replyTo: ownerEmail || undefined,
+  });
+}
 
 export async function GET(request) {
   try {
@@ -830,6 +888,20 @@ export async function POST(request) {
           VALUES (${playroom.id}, ${amenity})
         `;
       }
+    }
+
+    try {
+      const hosts = await sql`
+        SELECT name, email FROM auth_users WHERE id = ${userId} LIMIT 1
+      `;
+      const host = hosts[0];
+      await notifyPendingPlayroom({
+        playroom,
+        hostName: host?.name,
+        hostEmail: host?.email,
+      });
+    } catch (emailError) {
+      console.error("Failed to send pending playroom email:", emailError);
     }
 
     return Response.json({ success: true, playroom }, { status: 201 });

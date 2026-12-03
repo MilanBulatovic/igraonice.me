@@ -1,35 +1,12 @@
 import sql from "../utils/sql.js";
-import nodemailer from "nodemailer";
-
-// Create Proton SMTP transporter
-const createTransporter = () => {
-  if (!process.env.PROTON_SMTP_USER || !process.env.PROTON_SMTP_TOKEN) {
-    return null;
-  }
-
-  return nodemailer.createTransport({
-    host: process.env.PROTON_SMTP_HOST || "mail.protonmail.com",
-    port: parseInt(process.env.PROTON_SMTP_PORT || "587"),
-    secure: false,
-    requireTLS: true,
-    auth: {
-      user: process.env.PROTON_SMTP_USER,
-      pass: process.env.PROTON_SMTP_TOKEN,
-    },
-    tls: {
-      rejectUnauthorized: false
-    }
-  });
-};
+import { sendMail } from "../utils/mail.js";
 
 // Send email via Proton SMTP
 const sendEmail = async ({ name, email, subject, message }) => {
-  const transporter = createTransporter();
-  if (!transporter) {
+  const recipientEmail = process.env.CONTACT_EMAIL || process.env.PROTON_SMTP_USER;
+  if (!recipientEmail) {
     return;
   }
-
-  const recipientEmail = process.env.CONTACT_EMAIL || process.env.PROTON_SMTP_USER;
   
   const mailOptions = {
     from: `"${name}" <${process.env.PROTON_SMTP_USER}>`,
@@ -64,7 +41,7 @@ ${message || "Nema poruke"}
     `,
   };
 
-  return await transporter.sendMail(mailOptions);
+  return sendMail(mailOptions);
 };
 
 // Verify reCAPTCHA token
