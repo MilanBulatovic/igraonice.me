@@ -151,7 +151,7 @@ export default function Footer() {
                     type="button"
                     onClick={() => setPhoneRevealed(true)}
                     className="hover:text-gray-900 text-left"
-                    aria-label={t("footer.revealPhone")}
+                    aria-label={`${t("footer.revealPhone")}: ${t("footer.phoneMasked")}`}
                   >
                     {t("footer.phoneMasked")}
                   </button>
@@ -186,7 +186,7 @@ export default function Footer() {
                 Google Maps Terms
               </a>
             </div>
-            <div className="text-xs text-gray-400 mt-4 md:mt-0 flex items-center gap-1.5">
+            <div className="text-xs text-gray-600 mt-4 md:mt-0 flex items-center gap-1.5">
               <span>by</span>
               <img 
                 src="/images/Kinoqi.svg" 

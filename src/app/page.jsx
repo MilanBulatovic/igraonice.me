@@ -725,6 +725,7 @@ export default function PlayroomsPage() {
                     onChange={(e) => {
                       handleCityChange(e.target.value);
                     }}
+                    aria-label={t("common.labels.city")}
                     className="text-sm font-medium focus:outline-none bg-transparent"
                   >
                     {cities.map((city) => (
@@ -739,6 +740,7 @@ export default function PlayroomsPage() {
                     value={selectedNeighborhood}
                     onChange={(e) => handleNeighborhoodChange(e.target.value)}
                     disabled={!selectedCity || selectedCity === "all"}
+                    aria-label={t("common.labels.neighborhood")}
                     className="text-sm font-medium focus:outline-none bg-transparent disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <option value="all">{t("common.labels.anyNeighborhood")}</option>
@@ -772,40 +774,52 @@ export default function PlayroomsPage() {
               {/* Mobile View Mode Toggle */}
               <div className="md:hidden flex items-center border border-gray-300 rounded-xl overflow-hidden">
                 <button
+                  type="button"
                   onClick={() => setViewMode("grid")}
+                  aria-label={t("common.buttons.viewGrid")}
+                  aria-pressed={viewMode === "grid"}
                   className={`view-mode-button p-2 text-sm font-medium transition-colors ${
                     viewMode === "grid" ? "bg-gray-100" : "hover:bg-gray-50"
                   }`}
                 >
-                  <Grid size={16} />
+                  <Grid size={16} aria-hidden="true" />
                 </button>
                 <button
+                  type="button"
                   onClick={() => setViewMode("map")}
+                  aria-label={t("common.buttons.viewMap")}
+                  aria-pressed={viewMode === "map"}
                   className={`view-mode-button p-2 text-sm font-medium transition-colors border-l border-gray-300 ${
                     viewMode === "map" ? "bg-gray-100" : "hover:bg-gray-50"
                   }`}
                 >
-                  <MapIcon size={16} />
+                  <MapIcon size={16} aria-hidden="true" />
                 </button>
               </div>
 
               {/* Desktop View Mode Toggle */}
               <div className="hidden md:flex items-center border border-gray-300 rounded-xl overflow-hidden">
                 <button
+                  type="button"
                   onClick={() => setViewMode("grid")}
+                  aria-label={t("common.buttons.viewGrid")}
+                  aria-pressed={viewMode === "grid"}
                   className={`view-mode-button p-2 text-sm font-medium transition-colors ${
                     viewMode === "grid" ? "bg-gray-100" : "hover:bg-gray-50"
                   }`}
                 >
-                  <Grid size={16} />
+                  <Grid size={16} aria-hidden="true" />
                 </button>
                 <button
+                  type="button"
                   onClick={() => setViewMode("map")}
+                  aria-label={t("common.buttons.viewMap")}
+                  aria-pressed={viewMode === "map"}
                   className={`view-mode-button p-2 text-sm font-medium transition-colors border-l border-gray-300 ${
                     viewMode === "map" ? "bg-gray-100" : "hover:bg-gray-50"
                   }`}
                 >
-                  <MapIcon size={16} />
+                  <MapIcon size={16} aria-hidden="true" />
                 </button>
               </div>
             </div>

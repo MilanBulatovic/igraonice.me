@@ -141,7 +141,7 @@ export default function Header({ showSearch = false, searchTerm = "", onSearchCh
                     {!isOnHostPage && (
                     <button
                       onClick={() => navigate("/dodaj-igraonicu")}
-                      className="hidden md:flex items-center space-x-2 text-sm font-semibold text-white bg-[#FF5A5F] hover:bg-[#E74C3C] px-5 py-2 rounded-[0.4rem] transition-all"
+                      className="hidden md:flex items-center space-x-2 text-sm font-semibold text-white bg-[#D63A3F] hover:bg-[#C23035] px-5 py-2 rounded-[0.4rem] transition-all"
                     >
                         <Store size={18} />
                         <span>{t("navigation.host")}</span>
@@ -249,7 +249,7 @@ export default function Header({ showSearch = false, searchTerm = "", onSearchCh
                   <div className="flex items-center gap-3">
                     <button
                       onClick={() => navigate("/account/signin?callbackUrl=/dodaj-igraonicu")}
-                      className="hidden md:flex items-center space-x-2 text-sm font-semibold text-white bg-[#FF5A5F] hover:bg-[#E74C3C] px-5 py-2 rounded-[0.4rem] transition-all"
+                      className="hidden md:flex items-center space-x-2 text-sm font-semibold text-white bg-[#D63A3F] hover:bg-[#C23035] px-5 py-2 rounded-[0.4rem] transition-all"
                     >
                       <Store size={18} />
                       <span>{t("navigation.host")}</span>

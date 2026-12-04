@@ -18,7 +18,9 @@
       "back": "Nazad",
       "next": "Sledeće",
       "previous": "Prethodno",
-      "close": "Zatvori"
+      "close": "Zatvori",
+      "viewGrid": "Prikaz mreže",
+      "viewMap": "Prikaz mape"
     },
     "messages": {
       "loading": "Učitavanje...",
