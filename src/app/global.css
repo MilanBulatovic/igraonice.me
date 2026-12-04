@@ -38,6 +38,25 @@
     background-size: 200% 100%;
   }
 
+  .ig-toast {
+    width: max-content;
+    max-width: 100%;
+  }
+
+  @media (max-width: 600px) {
+    [data-sonner-toaster] [data-sonner-toast] [data-content],
+    [data-sonner-toaster] [data-sonner-toast] [data-title] {
+      display: flex;
+      justify-content: flex-end;
+      width: 100%;
+    }
+
+    .ig-toast {
+      width: max-content;
+      max-width: 100%;
+    }
+  }
+
   .sixtyfour-convergence {
     font-family: "Sixtyfour Convergence", sans-serif;
     font-optical-sizing: auto;

@@ -17,13 +17,15 @@ const toastStyle = {
 const accentToastStyle = (border, shadow) => ({
   display: 'flex',
   alignItems: 'center',
+  flexWrap: 'nowrap',
   gap: '8px',
+  boxSizing: 'border-box',
+  maxWidth: '100%',
   padding: '6px 10px',
   background: '#ffffff',
   border: `1px solid ${border}`,
   borderRadius: '10px',
   boxShadow: `0 4px 14px ${shadow}`,
-  overflow: 'hidden',
   color: '#1F2937',
   fontSize: '12px',
   fontWeight: 500,
@@ -31,19 +33,23 @@ const accentToastStyle = (border, shadow) => ({
 });
 
 const closeButtonStyle = (color) => ({
-  marginLeft: '4px',
+  marginLeft: 'auto',
   padding: 0,
   border: 'none',
   background: 'transparent',
   color,
   cursor: 'pointer',
   display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
   flexShrink: 0,
+  width: '16px',
+  height: '16px',
   lineHeight: 0,
 });
 
 const AccentToast = ({ id, message, accent, border, shadow, iconPath, iconTitle }) => (
-  <div style={accentToastStyle(border, shadow)}>
+  <div className="ig-toast" style={accentToastStyle(border, shadow)}>
     <svg
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 20 20"
@@ -55,9 +61,10 @@ const AccentToast = ({ id, message, accent, border, shadow, iconPath, iconTitle 
       <title>{iconTitle}</title>
       <path fillRule="evenodd" d={iconPath} clipRule="evenodd" />
     </svg>
-    <span>{message}</span>
+    <span style={{ flex: '1 1 auto', minWidth: 0 }}>{message}</span>
     <button
       type="button"
+      className="no-border-radius"
       aria-label="Zatvori"
       onClick={() => toast.dismiss(id)}
       style={closeButtonStyle(accent)}

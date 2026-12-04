@@ -466,7 +466,10 @@ export function Layout({ children }: { children: ReactNode }) {
       <body>
         <ClientOnly loader={() => children} />
         <HotReloadIndicator />
-        <Toaster position="bottom-right" />
+        <Toaster
+          position="bottom-right"
+          mobileOffset={{ top: '16px', right: '16px', bottom: '96px', left: '16px' }}
+        />
         <ScrollRestoration />
         <Scripts />
         {/* Font Awesome removed - not used in the application, only lucide-react icons are used */}
