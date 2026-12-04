@@ -3,7 +3,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router";
 import { useTranslation } from "@/i18n/useTranslation";
-import AccessibilityWidget from "./AccessibilityWidget";
 
 export default function Footer() {
   const navigate = useNavigate();
@@ -198,7 +197,6 @@ export default function Footer() {
           </div>
         </div>
       </div>
-      {/* <AccessibilityWidget /> */}
     </footer>
   );
 }

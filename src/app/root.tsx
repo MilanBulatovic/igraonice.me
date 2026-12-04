@@ -41,6 +41,8 @@ import { SEO_CONFIG } from '../config/seo';
 // @ts-ignore
 import CookieBanner from './components/CookieBanner';
 // @ts-ignore
+import AccessibilityWidget from './components/AccessibilityWidget';
+// @ts-ignore
 import ChatbotWidget from './components/ChatbotWidget';
 // @ts-ignore
 import AddPlayroomFab from './components/AddPlayroomFab';
@@ -487,6 +489,7 @@ export default function App() {
           <SessionProvider>
             <Outlet />
             <CookieBanner />
+            <AccessibilityWidget />
             <ChatbotWidget />
             <AddPlayroomFab />
           </SessionProvider>

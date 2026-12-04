@@ -4,7 +4,7 @@ import { useEffect } from "react";
 
 const ACCESSIBILITY_SCRIPT_ID = "cookieyes-accessibility-widget";
 const ACCESSIBILITY_SCRIPT_SRC =
-  "https://cdn-cookieyes.com/widgets/accessibility.js?id=c7fbafd2-2157-4c74-8b1d-e830a5d6e5c6";
+  "https://cdn-cookieyes.com/widgets/accessibility.js?id=f6270b40-32b6-42c1-89e0-999f97bc0475";
 
 export default function AccessibilityWidget() {
   useEffect(() => {
@@ -15,8 +15,8 @@ export default function AccessibilityWidget() {
         desktop: "bottom-left",
       },
       language: {
-        default: "en",
-        selected: ["en"],
+        default: "sr",
+        selected: [],
       },
       keyboard: {
         enabled: true,
