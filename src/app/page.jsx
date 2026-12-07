@@ -621,11 +621,14 @@ export default function PlayroomsPage() {
               <div className="overflow-y-auto px-6 py-6 space-y-6">
               {/* Search Input */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="home-search-mobile" className="block text-sm font-medium text-gray-700 mb-2">
                   {t("common.labels.search")}
                 </label>
                 <input
+                  id="home-search-mobile"
+                  name="q"
                   type="text"
+                  autoComplete="off"
                   placeholder={t("common.labels.search")}
                   value={searchTerm}
                   onChange={(e) => handleSearchChange(e.target.value)}
@@ -635,10 +638,13 @@ export default function PlayroomsPage() {
 
               {/* City Select */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="home-city-mobile" className="block text-sm font-medium text-gray-700 mb-2">
                   {t("common.labels.city")}
                 </label>
                 <select
+                  id="home-city-mobile"
+                  name="city"
+                  autoComplete="off"
                   value={selectedCity}
                   onChange={(e) => {
                     handleCityChange(e.target.value);
@@ -655,10 +661,13 @@ export default function PlayroomsPage() {
 
               {/* Neighborhood Select */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="home-neighborhood-mobile" className="block text-sm font-medium text-gray-700 mb-2">
                   {t("common.labels.neighborhood")}
                 </label>
                 <select
+                  id="home-neighborhood-mobile"
+                  name="neighborhood"
+                  autoComplete="off"
                   value={selectedNeighborhood}
                   onChange={(e) => handleNeighborhoodChange(e.target.value)}
                   disabled={!selectedCity || selectedCity === "all"}
@@ -712,7 +721,11 @@ export default function PlayroomsPage() {
               <div className="hidden md:flex items-center border border-gray-300 rounded-full shadow-sm hover:shadow-md transition-shadow flex-shrink-0">
                 <div className="flex items-center px-4 lg:px-6 py-3 border-r border-gray-300">
                   <input
+                    id="home-search"
+                    name="q"
                     type="text"
+                    autoComplete="off"
+                    aria-label={t("common.labels.search")}
                     placeholder={t("common.labels.search")}
                     value={searchTerm}
                     onChange={(e) => handleSearchChange(e.target.value)}
@@ -721,6 +734,9 @@ export default function PlayroomsPage() {
                 </div>
                 <div className="px-4 lg:px-6 py-3 border-r border-gray-300">
                   <select
+                    id="home-city"
+                    name="city"
+                    autoComplete="off"
                     value={selectedCity}
                     onChange={(e) => {
                       handleCityChange(e.target.value);
@@ -737,6 +753,9 @@ export default function PlayroomsPage() {
                 </div>
                 <div className="px-4 lg:px-6 py-3">
                   <select
+                    id="home-neighborhood"
+                    name="neighborhood"
+                    autoComplete="off"
                     value={selectedNeighborhood}
                     onChange={(e) => handleNeighborhoodChange(e.target.value)}
                     disabled={!selectedCity || selectedCity === "all"}

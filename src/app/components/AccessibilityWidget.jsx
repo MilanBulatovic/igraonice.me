@@ -18,10 +18,14 @@ export default function AccessibilityWidget() {
         default: "sr",
         selected: [],
       },
+      primaryColor: "#665CAC",
       keyboard: {
         enabled: true,
         shortcut: "alt+a",
       },
+      // modules: {
+      //   pageRead: { enabled: false },
+      // },
     };
 
     if (document.getElementById(ACCESSIBILITY_SCRIPT_ID)) {

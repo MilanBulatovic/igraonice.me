@@ -458,7 +458,9 @@ export function Layout({ children }: { children: ReactNode }) {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <Meta />
         <Links />
-        <script type="module" src="/src/__create/dev-error-overlay.js"></script>
+        {import.meta.env.DEV ? (
+          <script type="module" src="/src/__create/dev-error-overlay.js"></script>
+        ) : null}
         <link rel="icon" href="/favicon.ico" type="image/x-icon" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -489,7 +491,7 @@ export default function App() {
           <SessionProvider>
             <Outlet />
             <CookieBanner />
-            <AccessibilityWidget />
+            {/* <AccessibilityWidget /> */}
             <ChatbotWidget />
             <AddPlayroomFab />
           </SessionProvider>

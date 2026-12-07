@@ -5,6 +5,7 @@ import { defineConfig } from 'vite';
 import babel from 'vite-plugin-babel';
 import tsconfigPaths from 'vite-tsconfig-paths';
 import { addRenderIds } from './plugins/addRenderIds';
+import { fixDotlottieEmptyAnimationId } from './plugins/fixDotlottieEmptyAnimationId';
 import { aliases } from './plugins/aliases';
 import consoleToParent from './plugins/console-to-parent';
 import { layoutWrapperPlugin } from './plugins/layouts';
@@ -58,6 +59,8 @@ export default defineConfig({
       '@auth/core/errors',
       'fsevents',
       'lightningcss',
+      // Served through the Vite transform so the empty animationId call is stripped.
+      '@lottiefiles/dotlottie-react',
     ],
   },
   logLevel: 'info', // Show build info but warnings are suppressed via sourceMaps: false
@@ -102,6 +105,7 @@ export default defineConfig({
       ],
     }),
     consoleToParent(),
+    fixDotlottieEmptyAnimationId(),
     loadFontsFromTailwindSource(),
     addRenderIds(),
     tsconfigPaths(),

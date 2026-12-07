@@ -292,6 +292,18 @@ export default function AdminPage() {
                         {amenities.length > 3 && ` +${amenities.length - 3}`}
                       </p>
                     )}
+                    {playroom.created_at && (
+                      <p className="text-xs text-gray-500">
+                        {t("playroom.createdAt")}:{" "}
+                        {new Date(playroom.created_at).toLocaleString("sr-RS", {
+                          day: "numeric",
+                          month: "numeric",
+                          year: "numeric",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </p>
+                    )}
                   </div>
 
                   {/* Actions */}
