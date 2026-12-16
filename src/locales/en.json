@@ -424,6 +424,12 @@
   },
   "about": {
     "title": "Playroom Platform",
+    "headline": "Playroom information in one place",
+    "intro": "A parent looking for a playroom in Montenegro rarely has all the facts in one place. Address, opening hours, age range, price, and amenities are often split across social media, search results, and recommendations. That makes it hard to compare what is on offer and choose a place to play or celebrate with confidence.",
+    "solution": "brings those facts into one overview. Each playroom has a profile with location, contact details, amenities, opening hours, and reviews, so offers can be compared on the same terms.",
+    "benefit": "For parents, that shortens the search and makes it less likely that a decision rests on incomplete information. For playrooms, it provides a lasting public profile that does not depend on whether a social media post is still visible. If you run a playroom, you can add it and present your offer in the same way.",
+    "viewAll": "See all playrooms",
+    "metaDescription": "igraonice.me brings information about children's playrooms in Montenegro into one place: location, contact details, amenities, opening hours, and reviews, so parents can compare what is on offer and choose.",
     "subtitle": "Who we are and why we are here for you and your children",
     "paragraph1": {
       "part1": "When it comes to children, safety, fun, and creativity are priorities.",

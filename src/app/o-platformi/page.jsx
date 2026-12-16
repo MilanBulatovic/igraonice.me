@@ -12,13 +12,13 @@ export const meta = () => {
   const baseUrl = "https://igraonice.me";
   return [
     { title: "Platforma igraonice - igraonice.me" },
-    { name: "description", content: "Saznajte više o igraonice.me - vašoj destinaciji za pronalaženje dječijih igraonica u Crnoj Gori. Naša misija je da roditeljima i djeci olakšamo pronalazak idealnog mjesta za igru i zabavu." },
+    { name: "description", content: "igraonice.me okuplja podatke o dječijim igraonicama u Crnoj Gori na jednom mjestu: lokacija, kontakt, sadržaji, radno vrijeme i recenzije, kako bi roditelji mogli da uporede ponudu i izaberu." },
     { name: "keywords", content: "o nama, igraonice.me, misija, Crna Gora, dječije igraonice" },
     { rel: "canonical", href: `${baseUrl}/o-platfromi` },
     
     // Open Graph
     { property: "og:title", content: "O nama - igraonice.me" },
-    { property: "og:description", content: "Saznajte više o igraonice.me - vašoj destinaciji za pronalaženje dječijih igraonica u Crnoj Gori." },
+    { property: "og:description", content: "igraonice.me okuplja podatke o dječijim igraonicama u Crnoj Gori na jednom mjestu: lokacija, kontakt, sadržaji, radno vrijeme i recenzije." },
     { property: "og:url", content: `${baseUrl}/o-nama` },
     { property: "og:type", content: "website" },
     { property: "og:image", content: `${baseUrl}/og-image.jpg` },
@@ -26,7 +26,7 @@ export const meta = () => {
     
     // Twitter Card
     { name: "twitter:title", content: "O nama - igraonice.me" },
-    { name: "twitter:description", content: "Saznajte više o igraonice.me - vašoj destinaciji za pronalaženje dječijih igraonica u Crnoj Gori." },
+    { name: "twitter:description", content: "igraonice.me okuplja podatke o dječijim igraonicama u Crnoj Gori na jednom mjestu: lokacija, kontakt, sadržaji, radno vrijeme i recenzije." },
     { name: "twitter:card", content: "summary_large_image" },
   ];
 };
@@ -39,8 +39,8 @@ export default function AboutPage() {
   // In production, meta function handles this server-side
   useEffect(() => {
     if (typeof document !== 'undefined') {
-      const title = "Platforma igraonice - igraonice.me";
-      const description = "Saznajte više o igraonice.me - vašoj destinaciji za pronalaženje dječijih igraonica u Crnoj Gori. Naša misija je da roditeljima i djeci olakšamo pronalazak idealnog mjesta za igru i zabavu.";
+      const title = `${t("about.title")} - igraonice.me`;
+      const description = t("about.metaDescription");
       const baseUrl = "https://igraonice.me";
       
       // Only update if title hasn't been set by SSR
@@ -92,7 +92,7 @@ export default function AboutPage() {
       updateTwitterTag('twitter:title', title);
       updateTwitterTag('twitter:description', description);
     }
-  }, []);
+  }, [t]);
 
   return (
     <div className="min-h-screen bg-white flex flex-col">
@@ -106,25 +106,25 @@ export default function AboutPage() {
           <div className="prose prose-lg max-w-none">
             <section className="mb-8">
               <h2 className="text-3xl font-semibold text-gray-900 mb-6">
-                Sve igraonice na jednom mjestu
+                {t("about.headline")}
               </h2>
             </section>
 
             <section className="mb-8">
               <p className="text-gray-700 leading-relaxed text-lg mb-6">
-                Traženje igraonice može izgledati različito za svakog roditelja – ali jedno je sigurno: lutanje po pet različitih aplikacija, direktorijuma i društvenih mreža je frustrirajuće i gubi se vrijeme.
+                {t("about.intro")}
               </p>
             </section>
 
             <section className="mb-8">
               <p className="text-gray-700 leading-relaxed text-lg mb-6">
-                <strong>Igraonice.me</strong> rješava to jednom jednostavnom logikom – sve igraonice u Crnoj Gori na jednom mjestu. Adrese, kontakti, sadržaji, rođendaonice – pregledno i brzo. Nema skitanja, nema frustracija, samo par klikova do potrebne informacije.
+                <strong>{t("about.paragraph1.brand")}</strong> {t("about.solution")}
               </p>
             </section>
 
             <section className="mb-8">
               <p className="text-gray-700 leading-relaxed text-lg mb-6">
-                Za roditelje znači manje gubljenja vremena i manje stresa. Za igraonice znači vidljivost, priliku da pokažu šta nude i više posjeta. Dodaj svoju igraonicu i postani dio platforme koja olakšava svima.
+                {t("about.benefit")}
               </p>
             </section>
 
@@ -133,13 +133,13 @@ export default function AboutPage() {
                 onClick={() => navigate("/dodaj-igraonicu")}
                 className="bg-[#FF5A5F] text-white px-6 py-3 rounded-lg font-medium hover:bg-[#E74C3C] transition-colors"
               >
-                Dodaj igraonicu
+                {t("host.title")}
               </button>
               <button
                 onClick={() => navigate("/")}
                 className="bg-white border-2 border-[#FF5A5F] text-[#FF5A5F] px-6 py-3 rounded-lg font-medium hover:bg-[#FF5A5F]/5 transition-colors"
               >
-                Pogledaj sve igraonice
+                {t("about.viewAll")}
               </button>
             </section>
           </div>

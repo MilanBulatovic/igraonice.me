@@ -424,6 +424,12 @@
   },
   "about": {
     "title": "Platforma igraonice",
+    "headline": "Informacije o igraonicama na jednom mjestu",
+    "intro": "Roditelj koji traži igraonicu u Crnoj Gori rijetko ima sve podatke na jednom mjestu. Adresa, radno vrijeme, uzrast, cijena i sadržaj često su raspoređeni između društvenih mreža, pretrage i preporuka. Zbog toga je teško uporediti ponudu i pouzdano izabrati mjesto za igru ili proslavu.",
+    "solution": "okuplja te podatke u jedan pregled. Svaka igraonica ima profil sa lokacijom, kontaktom, sadržajima, radnim vremenom i recenzijama, pa se ponude mogu uporediti po istim kriterijumima.",
+    "benefit": "Roditeljima to skraćuje traženje i smanjuje mogućnost da odluka počiva na nepotpunoj informaciji. Igraonicama daje trajan, javan profil koji ne zavisi od toga da li je objava na društvenoj mreži još vidljiva. Ako vodite igraonicu, možete je dodati i predstaviti ponudu na isti način.",
+    "viewAll": "Pogledaj sve igraonice",
+    "metaDescription": "igraonice.me okuplja podatke o dječijim igraonicama u Crnoj Gori na jednom mjestu: lokacija, kontakt, sadržaji, radno vrijeme i recenzije, kako bi roditelji mogli da uporede ponudu i izaberu.",
     "subtitle": "Ko smo mi i zašto smo tu za vas i vašu djecu",
     "paragraph1": {
       "part1": "Kada je riječ o djeci, sigurnost, zabava i kreativnost su prioritet.",
