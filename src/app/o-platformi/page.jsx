@@ -11,10 +11,10 @@ import { useTranslation } from "@/i18n/useTranslation";
 export const meta = () => {
   const baseUrl = "https://igraonice.me";
   return [
-    { title: "O nama - igraonice.me" },
+    { title: "Platforma igraonice - igraonice.me" },
     { name: "description", content: "Saznajte više o igraonice.me - vašoj destinaciji za pronalaženje dječijih igraonica u Crnoj Gori. Naša misija je da roditeljima i djeci olakšamo pronalazak idealnog mjesta za igru i zabavu." },
     { name: "keywords", content: "o nama, igraonice.me, misija, Crna Gora, dječije igraonice" },
-    { rel: "canonical", href: `${baseUrl}/o-nama` },
+    { rel: "canonical", href: `${baseUrl}/o-platfromi` },
     
     // Open Graph
     { property: "og:title", content: "O nama - igraonice.me" },
@@ -39,7 +39,7 @@ export default function AboutPage() {
   // In production, meta function handles this server-side
   useEffect(() => {
     if (typeof document !== 'undefined') {
-      const title = "O nama - igraonice.me";
+      const title = "Platforma igraonice - igraonice.me";
       const description = "Saznajte više o igraonice.me - vašoj destinaciji za pronalaženje dječijih igraonica u Crnoj Gori. Naša misija je da roditeljima i djeci olakšamo pronalazak idealnog mjesta za igru i zabavu.";
       const baseUrl = "https://igraonice.me";
       
@@ -74,7 +74,7 @@ export default function AboutPage() {
       
       updateOGTag('og:title', title);
       updateOGTag('og:description', description);
-      updateOGTag('og:url', `${baseUrl}/o-nama`);
+      updateOGTag('og:url', `${baseUrl}/o-platformi`);
       
       // Update Twitter Card tags
       const updateTwitterTag = (name, content) => {

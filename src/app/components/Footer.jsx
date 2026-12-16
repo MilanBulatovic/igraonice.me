@@ -67,7 +67,7 @@ export default function Footer() {
             <ul className="space-y-2 text-sm text-gray-600">
               <li>
                 <button
-                  onClick={() => navigate("/o-nama")}
+                  onClick={() => navigate("/o-platformi")}
                   className="hover:text-gray-900 text-left"
                 >
                   {t("footer.about")}

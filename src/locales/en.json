@@ -237,6 +237,7 @@
     "announcement": "Here you will find announcements and news about children's playrooms in Montenegro.",
     "careers": "Careers",
     "about": "About Us",
+    "platform": "Playroom Platform",
     "links": "Links",
     "faq": "FAQ",
     "contact": "Contact",
@@ -422,7 +423,7 @@
     "sitemap": "Sitemap"
   },
   "about": {
-    "title": "About Us",
+    "title": "Playroom Platform",
     "subtitle": "Who we are and why we are here for you and your children",
     "paragraph1": {
       "part1": "When it comes to children, safety, fun, and creativity are priorities.",

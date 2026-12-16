@@ -237,6 +237,7 @@
     "announcement": "Ovde će biti objavljivana obavještenja i vijesti o dječijim igraonicama u Crnoj Gori.",
     "careers": "Karijere",
     "about": "O nama",
+    "platform": "Platforma igraonice",
     "links": "Linkovi",
     "faq": "FAQ",
     "contact": "Kontakt",
@@ -422,7 +423,7 @@
     "sitemap": "Mapa sajta"
   },
   "about": {
-    "title": "O nama",
+    "title": "Platforma igraonice",
     "subtitle": "Ko smo mi i zašto smo tu za vas i vašu djecu",
     "paragraph1": {
       "part1": "Kada je riječ o djeci, sigurnost, zabava i kreativnost su prioritet.",
